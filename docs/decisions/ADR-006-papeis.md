@@ -56,15 +56,34 @@ ser fácil de mudar.
 
 ### Regras de acesso
 
-| Endpoint | Acesso |
-|---|---|
-| `GET /api/health` | Público |
-| `GET /api/me` | Qualquer utilizador autenticado |
-| `POST /api/users` | Apenas `SERVICOS_ACADEMICOS` |
-| Restantes `/api/**` | Qualquer utilizador autenticado |
+SA = Serviços Académicos. "Próprio" = o estudante ligado ao utilizador.
 
-Neste sprint, os endpoints do Sprint 2 exigem apenas autenticação. A distinção por
-papel nesses endpoints fica para a S3-28.
+| Endpoint | Estudante | Docente | SA |
+|---|---|---|---|
+| `GET /api/health` | público | público | público |
+| `GET /api/me`, `GET /api/course-units` | sim | sim | sim |
+| `POST /api/users` | não | não | sim |
+| `POST /api/students`, `PUT /api/students/{id}` | não | não | sim |
+| `GET /api/students` | não | sim, sem email | sim |
+| `GET /api/students/{id}` e `/profile` | próprio | se estiver num contexto seu | sim |
+| `GET /api/students/{id}/records` | próprio | não | sim |
+| `POST /api/students/{id}/records` | não | não | sim |
+| `GET /api/students/{id}/self-assessment` | próprio | não | sim |
+| `PUT /api/students/{id}/self-assessment` | próprio | não | não |
+| `POST /api/grouping-contexts` | não | sim, fica dono | não |
+| `GET /api/grouping-contexts` | não | os seus | todos |
+| `GET /api/grouping-contexts/{id}` | não | se for dono | sim |
+| `PUT /api/grouping-contexts/{id}/students` | não | se for dono | não |
+
+Os papéis são verificados com `@PreAuthorize`. A propriedade é verificada pela
+`AccessPolicy`. Um recurso de outra pessoa responde **403**, sem o esconder com 404.
+
+O dono de um contexto é guardado em `grouping_context.owner_user_id` (migração `V9`).
+Os contextos criados antes desta migração não têm dono: só os Serviços Académicos os
+consultam.
+
+Os endpoints de grupos (S3-16) e dos testes de nível (S3-02) devem seguir estas regras
+quando forem integrados.
 
 ### Respostas de erro
 
@@ -100,7 +119,7 @@ utilizadores são criados por `POST /api/users`.
 - O frontend tem de guardar as credenciais para as enviar em cada pedido.
 - Cada utilizador tem um único papel.
 - Não há recuperação nem alteração de password.
-- Os endpoints do Sprint 2 ainda não distinguem papéis (só autenticação).
+- A pesquisa de estudantes também procura no email, por isso um Docente consegue confirmar um email adivinhando-o.
 - Os testes de controllers do Sprint 2 tiveram de ser adaptados ao novo contexto
   de segurança (ver `docs/decisoes-sprint3.md`).
 
@@ -129,4 +148,4 @@ no âmbito do projeto.
   `config`.
 - **ADR-003**: `SecurityConfig` em `config`, `UserService` em `service`,
   `AppUserRepository` em `repository`, `AppUser` e `Role` em `domain`.
-- **S3-28**: define as permissões por papel nos endpoints existentes.
+- **S3-10**: define as permissões por papel e por propriedade nos endpoints.
