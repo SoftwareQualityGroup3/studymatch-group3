@@ -1,0 +1,648 @@
+{
+  "competency": "SOFTWARE_ENGINEERING",
+  "questions": [
+    {
+      "id": "software-engineering-l01-v01",
+      "competency": "SOFTWARE_ENGINEERING",
+      "level": 1,
+      "variant": 1,
+      "type": "SCENARIO",
+      "statement": "Uma equipa só começa o desenho depois de fechar os requisitos, só implementa depois de fechar o desenho e só testa no fim. Que modelo de ciclo de vida está a seguir?",
+      "options": [
+        {"id": "A", "text": "Modelo em espiral"},
+        {"id": "B", "text": "Modelo em cascata"},
+        {"id": "C", "text": "Modelo incremental"},
+        {"id": "D", "text": "Prototipagem evolutiva"}
+      ],
+      "correctOption": "B",
+      "explanation": "No modelo em cascata as fases são sequenciais: cada uma começa quando a anterior termina."
+    },
+    {
+      "id": "software-engineering-l01-v02",
+      "competency": "SOFTWARE_ENGINEERING",
+      "level": 1,
+      "variant": 2,
+      "type": "SCENARIO",
+      "statement": "Uma equipa entrega de duas em duas semanas uma versão funcional com mais funcionalidades e ajusta o plano com o feedback do cliente. Que abordagem descreve melhor este processo?",
+      "options": [
+        {"id": "A", "text": "Modelo em cascata"},
+        {"id": "B", "text": "Modelo em V"},
+        {"id": "C", "text": "Desenvolvimento sem processo definido"},
+        {"id": "D", "text": "Desenvolvimento iterativo e incremental"}
+      ],
+      "correctOption": "D",
+      "explanation": "Há ciclos curtos repetidos (iterativo) e o produto cresce em cada entrega (incremental)."
+    },
+    {
+      "id": "software-engineering-l02-v01",
+      "competency": "SOFTWARE_ENGINEERING",
+      "level": 2,
+      "variant": 1,
+      "type": "SCENARIO",
+      "statement": "Um documento diz: 'A pesquisa de disciplinas deve responder em menos de 2 segundos com 100 utilizadores em simultâneo'. Que tipo de requisito é?",
+      "options": [
+        {"id": "A", "text": "Requisito funcional"},
+        {"id": "B", "text": "Requisito de domínio sobre as disciplinas"},
+        {"id": "C", "text": "Requisito não funcional de desempenho"},
+        {"id": "D", "text": "Caso de teste"}
+      ],
+      "correctOption": "C",
+      "explanation": "Não descreve uma funcionalidade nova, mas a qualidade com que deve funcionar: o desempenho."
+    },
+    {
+      "id": "software-engineering-l02-v02",
+      "competency": "SOFTWARE_ENGINEERING",
+      "level": 2,
+      "variant": 2,
+      "type": "SCENARIO",
+      "statement": "Um documento diz: 'O estudante pode pedir a recuperação da password através do seu email'. Que tipo de requisito é?",
+      "options": [
+        {"id": "A", "text": "Requisito funcional"},
+        {"id": "B", "text": "Requisito não funcional de usabilidade"},
+        {"id": "C", "text": "Requisito não funcional de desempenho"},
+        {"id": "D", "text": "Restrição tecnológica"}
+      ],
+      "correctOption": "A",
+      "explanation": "Descreve um comportamento que o sistema tem de oferecer, logo é funcional."
+    },
+    {
+      "id": "software-engineering-l03-v01",
+      "competency": "SOFTWARE_ENGINEERING",
+      "level": 3,
+      "variant": 1,
+      "type": "SCENARIO",
+      "statement": "Alterou um ficheiro já seguido pelo Git e quer que essa alteração entre no próximo commit. Que comando executa primeiro?",
+      "options": [
+        {"id": "A", "text": "git add"},
+        {"id": "B", "text": "git push"},
+        {"id": "C", "text": "git pull"},
+        {"id": "D", "text": "git log"}
+      ],
+      "correctOption": "A",
+      "explanation": "git add coloca a alteração na área de preparação, que é o que o commit grava."
+    },
+    {
+      "id": "software-engineering-l03-v02",
+      "competency": "SOFTWARE_ENGINEERING",
+      "level": 3,
+      "variant": 2,
+      "type": "SCENARIO",
+      "statement": "Já fez um commit local e quer que os colegas o possam ver no repositório remoto. Que comando usa?",
+      "options": [
+        {"id": "A", "text": "git add"},
+        {"id": "B", "text": "git fetch"},
+        {"id": "C", "text": "git push"},
+        {"id": "D", "text": "git status"}
+      ],
+      "correctOption": "C",
+      "explanation": "git push envia os commits locais para o repositório remoto."
+    },
+    {
+      "id": "software-engineering-l04-v01",
+      "competency": "SOFTWARE_ENGINEERING",
+      "level": 4,
+      "variant": 1,
+      "type": "SCENARIO",
+      "statement": "Um cliente escreve o requisito: 'O sistema deve ser rápido'. Qual é o principal problema?",
+      "options": [
+        {"id": "A", "text": "Descreve a base de dados a usar"},
+        {"id": "B", "text": "É um requisito funcional demasiado detalhado"},
+        {"id": "C", "text": "Contradiz-se a si próprio"},
+        {"id": "D", "text": "Não é mensurável, por isso não se consegue verificar"}
+      ],
+      "correctOption": "D",
+      "explanation": "Sem um valor, por exemplo um tempo máximo de resposta, nenhum teste decide se está cumprido."
+    },
+    {
+      "id": "software-engineering-l04-v02",
+      "competency": "SOFTWARE_ENGINEERING",
+      "level": 4,
+      "variant": 2,
+      "type": "SCENARIO",
+      "statement": "R1: 'A sessão termina após 5 minutos sem atividade'. R2: 'A sessão nunca termina sem o utilizador fazer logout'. Que propriedade dos requisitos está a falhar?",
+      "options": [
+        {"id": "A", "text": "Rastreabilidade"},
+        {"id": "B", "text": "Consistência"},
+        {"id": "C", "text": "Portabilidade"},
+        {"id": "D", "text": "Priorização"}
+      ],
+      "correctOption": "B",
+      "explanation": "Os dois requisitos não podem ser cumpridos ao mesmo tempo, logo são inconsistentes."
+    },
+    {
+      "id": "software-engineering-l05-v01",
+      "competency": "SOFTWARE_ENGINEERING",
+      "level": 5,
+      "variant": 1,
+      "type": "CODE",
+      "statement": "Estando na branch main, executa:\ngit switch -c feature/x\ngit add nota.txt\ngit commit -m \"nova nota\"\ngit switch main\nO ficheiro nota.txt era novo. Que branch tem o commit 'nova nota'?",
+      "options": [
+        {"id": "A", "text": "Apenas a main"},
+        {"id": "B", "text": "A main e a feature/x"},
+        {"id": "C", "text": "Apenas a feature/x"},
+        {"id": "D", "text": "Nenhuma, porque faltou git push"}
+      ],
+      "correctOption": "C",
+      "explanation": "O commit foi feito na feature/x e não houve merge. O push não é preciso para o commit existir localmente."
+    },
+    {
+      "id": "software-engineering-l05-v02",
+      "competency": "SOFTWARE_ENGINEERING",
+      "level": 5,
+      "variant": 2,
+      "type": "CODE",
+      "statement": "O ficheiro a.txt já é seguido pelo Git. Faz o seguinte:\n1. escreve 'um' em a.txt\n2. git add a.txt\n3. substitui o conteúdo por 'dois'\n4. git commit -m \"alteração\"\nQue conteúdo de a.txt fica no commit?",
+      "options": [
+        {"id": "A", "text": "dois"},
+        {"id": "B", "text": "um e dois, em duas linhas"},
+        {"id": "C", "text": "O commit falha por haver alterações por preparar"},
+        {"id": "D", "text": "um"}
+      ],
+      "correctOption": "D",
+      "explanation": "O commit grava o que está na área de preparação, ou seja, o conteúdo no momento do git add."
+    }
+  ,
+    {
+      "id": "software-engineering-l06-v01",
+      "competency": "SOFTWARE_ENGINEERING",
+      "level": 6,
+      "variant": 1,
+      "type": "SCENARIO",
+      "statement": "Num diagrama de classes UML, a associação entre Turma e Estudante tem a multiplicidade 0..30 no lado de Estudante. O que significa?",
+      "options": [
+        {"id": "A", "text": "Cada estudante pertence a 30 turmas"},
+        {"id": "B", "text": "Cada turma tem entre 0 e 30 estudantes"},
+        {"id": "C", "text": "Existem no máximo 30 turmas"},
+        {"id": "D", "text": "Cada turma tem exatamente 30 estudantes"}
+      ],
+      "correctOption": "B",
+      "explanation": "A multiplicidade junto de uma classe diz quantos objetos dela se ligam a um objeto da outra."
+    },
+    {
+      "id": "software-engineering-l06-v02",
+      "competency": "SOFTWARE_ENGINEERING",
+      "level": 6,
+      "variant": 2,
+      "type": "SCENARIO",
+      "statement": "Num diagrama de classes UML há uma linha contínua com um triângulo vazio a apontar de Estudante para Pessoa. Que relação representa?",
+      "options": [
+        {"id": "A", "text": "Generalização: Estudante herda de Pessoa"},
+        {"id": "B", "text": "Composição: Pessoa é parte de Estudante"},
+        {"id": "C", "text": "Dependência: Pessoa usa Estudante"},
+        {"id": "D", "text": "Realização: Estudante implementa a interface Pessoa"}
+      ],
+      "correctOption": "A",
+      "explanation": "Linha contínua com triângulo vazio é herança. A realização de uma interface usa linha tracejada."
+    },
+    {
+      "id": "software-engineering-l07-v01",
+      "competency": "SOFTWARE_ENGINEERING",
+      "level": 7,
+      "variant": 1,
+      "type": "SCENARIO",
+      "statement": "Um diagrama UML mostra um losango preenchido do lado de Encomenda numa ligação a LinhaDeEncomenda. O que indica?",
+      "options": [
+        {"id": "A", "text": "As linhas podem ser partilhadas por várias encomendas"},
+        {"id": "B", "text": "A encomenda herda da linha de encomenda"},
+        {"id": "C", "text": "A ligação é apenas temporária, durante um método"},
+        {"id": "D", "text": "As linhas fazem parte da encomenda e não existem sem ela"}
+      ],
+      "correctOption": "D",
+      "explanation": "O losango preenchido é composição: o ciclo de vida das partes depende do todo."
+    },
+    {
+      "id": "software-engineering-l07-v02",
+      "competency": "SOFTWARE_ENGINEERING",
+      "level": 7,
+      "variant": 2,
+      "type": "SCENARIO",
+      "statement": "Quer mostrar a ordem temporal das mensagens entre o browser, o controller e o serviço quando se faz login. Que diagrama UML é o mais adequado?",
+      "options": [
+        {"id": "A", "text": "Diagrama de sequência"},
+        {"id": "B", "text": "Diagrama de classes"},
+        {"id": "C", "text": "Diagrama de componentes"},
+        {"id": "D", "text": "Diagrama de casos de uso"}
+      ],
+      "correctOption": "A",
+      "explanation": "O diagrama de sequência mostra as interações entre participantes ao longo do tempo."
+    },
+    {
+      "id": "software-engineering-l08-v01",
+      "competency": "SOFTWARE_ENGINEERING",
+      "level": 8,
+      "variant": 1,
+      "type": "CODE",
+      "statement": "class Relatorio {\n  double calcularMedia() { ... }\n  String gerarHtml() { ... }\n  void enviarPorEmail() { ... }\n}\nQue princípio SOLID está a ser violado de forma mais evidente?",
+      "options": [
+        {"id": "A", "text": "Substituição de Liskov"},
+        {"id": "B", "text": "Segregação de interfaces"},
+        {"id": "C", "text": "Responsabilidade única"},
+        {"id": "D", "text": "Inversão de dependências"}
+      ],
+      "correctOption": "C",
+      "explanation": "A classe calcula, formata e envia: tem três razões diferentes para mudar."
+    },
+    {
+      "id": "software-engineering-l08-v02",
+      "competency": "SOFTWARE_ENGINEERING",
+      "level": 8,
+      "variant": 2,
+      "type": "CODE",
+      "statement": "double taxa(String tipo) {\n  if (tipo.equals(\"cartao\")) return 0.02;\n  if (tipo.equals(\"mbway\")) return 0.01;\n  return 0;\n}\nCada novo meio de pagamento obriga a alterar este método. Que princípio SOLID é violado?",
+      "options": [
+        {"id": "A", "text": "Substituição de Liskov"},
+        {"id": "B", "text": "Aberto/fechado"},
+        {"id": "C", "text": "Segregação de interfaces"},
+        {"id": "D", "text": "Encapsulamento, que é o O de SOLID"}
+      ],
+      "correctOption": "B",
+      "explanation": "O código devia poder ser estendido, por exemplo com uma nova classe, sem modificar o que já existe."
+    },
+    {
+      "id": "software-engineering-l09-v01",
+      "competency": "SOFTWARE_ENGINEERING",
+      "level": 9,
+      "variant": 1,
+      "type": "CODE",
+      "statement": "Quadrado estende Retangulo e, em setLargura e setAltura, altera sempre os dois lados.\nRetangulo r = new Quadrado();\nr.setLargura(5);\nr.setAltura(4);\nO código cliente esperava área 20 mas obtém 16. Que princípio SOLID é violado?",
+      "options": [
+        {"id": "A", "text": "Responsabilidade única"},
+        {"id": "B", "text": "Segregação de interfaces"},
+        {"id": "C", "text": "Inversão de dependências"},
+        {"id": "D", "text": "Substituição de Liskov"}
+      ],
+      "correctOption": "D",
+      "explanation": "Um subtipo deve poder substituir o tipo base sem alterar o comportamento esperado pelo cliente."
+    },
+    {
+      "id": "software-engineering-l09-v02",
+      "competency": "SOFTWARE_ENGINEERING",
+      "level": 9,
+      "variant": 2,
+      "type": "CODE",
+      "statement": "interface Equipamento {\n  void imprimir();\n  void digitalizar();\n  void enviarFax();\n}\nUma impressora simples é obrigada a implementar os três métodos, apesar de só imprimir. Que princípio SOLID o desenho da interface viola?",
+      "options": [
+        {"id": "A", "text": "Segregação de interfaces"},
+        {"id": "B", "text": "Responsabilidade única do cliente"},
+        {"id": "C", "text": "Aberto/fechado"},
+        {"id": "D", "text": "Inversão de dependências"}
+      ],
+      "correctOption": "A",
+      "explanation": "Nenhuma classe deve ser forçada a depender de métodos que não usa; a interface devia ser dividida."
+    },
+    {
+      "id": "software-engineering-l10-v01",
+      "competency": "SOFTWARE_ENGINEERING",
+      "level": 10,
+      "variant": 1,
+      "type": "SCENARIO",
+      "statement": "Um teste arranca a aplicação, grava um estudante através do repositório numa base de dados real de testes e volta a lê-lo. Como se classifica?",
+      "options": [
+        {"id": "A", "text": "Teste unitário"},
+        {"id": "B", "text": "Teste de integração"},
+        {"id": "C", "text": "Teste de aceitação pelo cliente"},
+        {"id": "D", "text": "Teste de carga"}
+      ],
+      "correctOption": "B",
+      "explanation": "Verifica a colaboração entre componentes reais: aplicação, repositório e base de dados."
+    },
+    {
+      "id": "software-engineering-l10-v02",
+      "competency": "SOFTWARE_ENGINEERING",
+      "level": 10,
+      "variant": 2,
+      "type": "SCENARIO",
+      "statement": "Depois de corrigir um defeito, a equipa volta a correr os testes que já existiam para confirmar que nada deixou de funcionar. Que tipo de teste é este?",
+      "options": [
+        {"id": "A", "text": "Teste de stress"},
+        {"id": "B", "text": "Teste de usabilidade"},
+        {"id": "C", "text": "Teste de regressão"},
+        {"id": "D", "text": "Teste exploratório"}
+      ],
+      "correctOption": "C",
+      "explanation": "O teste de regressão procura defeitos introduzidos por alterações em funcionalidades que já funcionavam."
+    }
+  ,
+    {
+      "id": "software-engineering-l11-v01",
+      "competency": "SOFTWARE_ENGINEERING",
+      "level": 11,
+      "variant": 1,
+      "type": "CODE",
+      "statement": "class Config {\n  private static Config instancia;\n  private Config() {}\n  static Config obter() {\n    if (instancia == null) instancia = new Config();\n    return instancia;\n  }\n}\nQue padrão de desenho está implementado?",
+      "options": [
+        {"id": "A", "text": "Factory Method"},
+        {"id": "B", "text": "Prototype"},
+        {"id": "C", "text": "Singleton"},
+        {"id": "D", "text": "Decorator"}
+      ],
+      "correctOption": "C",
+      "explanation": "O construtor é privado e há um único ponto de acesso que devolve sempre a mesma instância. Esta versão não é segura com várias threads."
+    },
+    {
+      "id": "software-engineering-l11-v02",
+      "competency": "SOFTWARE_ENGINEERING",
+      "level": 11,
+      "variant": 2,
+      "type": "SCENARIO",
+      "statement": "Quando uma nota muda, o perfil do estudante e o serviço de notificações têm de ser avisados, sem que a classe da nota conheça as classes concretas deles. Que padrão se adequa?",
+      "options": [
+        {"id": "A", "text": "Observer"},
+        {"id": "B", "text": "Singleton"},
+        {"id": "C", "text": "Builder"},
+        {"id": "D", "text": "Adapter"}
+      ],
+      "correctOption": "A",
+      "explanation": "No Observer o sujeito avisa os observadores registados através de uma interface comum."
+    },
+    {
+      "id": "software-engineering-l12-v01",
+      "competency": "SOFTWARE_ENGINEERING",
+      "level": 12,
+      "variant": 1,
+      "type": "CODE",
+      "statement": "interface CalculoNota { double calcular(double[] notas); }\nclass Media implements CalculoNota { ... }\nclass Mediana implements CalculoNota { ... }\nA classe Pauta recebe um CalculoNota e pode trocá-lo em tempo de execução. Que padrão é este?",
+      "options": [
+        {"id": "A", "text": "Observer"},
+        {"id": "B", "text": "Facade"},
+        {"id": "C", "text": "Template Method"},
+        {"id": "D", "text": "Strategy"}
+      ],
+      "correctOption": "D",
+      "explanation": "O Strategy encapsula algoritmos intermutáveis atrás da mesma interface, usados por composição."
+    },
+    {
+      "id": "software-engineering-l12-v02",
+      "competency": "SOFTWARE_ENGINEERING",
+      "level": 12,
+      "variant": 2,
+      "type": "SCENARIO",
+      "statement": "Uma biblioteca externa de pagamentos tem o método efetuar(int centimos), mas a aplicação espera a interface Pagamento com pagar(double euros). Sem alterar nenhuma das duas, que padrão usa?",
+      "options": [
+        {"id": "A", "text": "Proxy"},
+        {"id": "B", "text": "Adapter"},
+        {"id": "C", "text": "Singleton"},
+        {"id": "D", "text": "Composite"}
+      ],
+      "correctOption": "B",
+      "explanation": "O Adapter converte uma interface existente na interface que o cliente espera."
+    },
+    {
+      "id": "software-engineering-l13-v01",
+      "competency": "SOFTWARE_ENGINEERING",
+      "level": 13,
+      "variant": 1,
+      "type": "SCENARIO",
+      "statement": "Dois métodos têm o mesmo bloco de oito linhas que valida um email. Que refatoração remove melhor a duplicação?",
+      "options": [
+        {"id": "A", "text": "Mudar o nome dos dois métodos"},
+        {"id": "B", "text": "Extrair o bloco para um método e chamá-lo nos dois sítios"},
+        {"id": "C", "text": "Comentar um dos blocos"},
+        {"id": "D", "text": "Juntar os dois métodos num só com todas as funcionalidades"}
+      ],
+      "correctOption": "B",
+      "explanation": "Extrair método deixa a lógica num único sítio sem mudar o comportamento."
+    },
+    {
+      "id": "software-engineering-l13-v02",
+      "competency": "SOFTWARE_ENGINEERING",
+      "level": 13,
+      "variant": 2,
+      "type": "CODE",
+      "statement": "if (nota >= 9.5) aprovar();\n// o valor 9.5 repete-se em várias classes\nQue refatoração é a mais adequada?",
+      "options": [
+        {"id": "A", "text": "Trocar o if por um switch"},
+        {"id": "B", "text": "Mudar o tipo de nota para int"},
+        {"id": "C", "text": "Substituir o número mágico por uma constante com nome"},
+        {"id": "D", "text": "Mover o if para um bloco try/catch"}
+      ],
+      "correctOption": "C",
+      "explanation": "Uma constante com nome explica o significado do valor e permite alterá-lo num só sítio."
+    },
+    {
+      "id": "software-engineering-l14-v01",
+      "competency": "SOFTWARE_ENGINEERING",
+      "level": 14,
+      "variant": 1,
+      "type": "CODE",
+      "statement": "class ServicoAluno {\n  private final Repositorio repo = new RepositorioMySql();\n}\nQue alteração permite testar ServicoAluno sem base de dados, usando um mock?",
+      "options": [
+        {"id": "A", "text": "Tornar o campo repo público e final"},
+        {"id": "B", "text": "Tornar RepositorioMySql um Singleton"},
+        {"id": "C", "text": "Criar o repositório dentro de cada método"},
+        {"id": "D", "text": "Receber um Repositorio no construtor"}
+      ],
+      "correctOption": "D",
+      "explanation": "Com injeção pelo construtor, o teste passa um mock e a produção passa a implementação real."
+    },
+    {
+      "id": "software-engineering-l14-v02",
+      "competency": "SOFTWARE_ENGINEERING",
+      "level": 14,
+      "variant": 2,
+      "type": "SCENARIO",
+      "statement": "Numa aplicação Spring, um serviço declara no construtor que precisa de um repositório e nunca o cria com new. Quem é responsável por criar e entregar essa dependência?",
+      "options": [
+        {"id": "A", "text": "O contentor de inversão de controlo do Spring"},
+        {"id": "B", "text": "O próprio serviço, na primeira chamada"},
+        {"id": "C", "text": "O compilador Java"},
+        {"id": "D", "text": "A base de dados, ao aceitar a ligação"}
+      ],
+      "correctOption": "A",
+      "explanation": "Na inversão de controlo é o contentor que cria os objetos e injeta as dependências."
+    },
+    {
+      "id": "software-engineering-l15-v01",
+      "competency": "SOFTWARE_ENGINEERING",
+      "level": 15,
+      "variant": 1,
+      "type": "SCENARIO",
+      "statement": "A equipa integra alterações pequenas várias vezes por dia e cada envio dispara compilação e testes automáticos. Qual é o principal benefício desta integração contínua?",
+      "options": [
+        {"id": "A", "text": "Deixa de ser necessário rever o código"},
+        {"id": "B", "text": "Garante que o software não tem defeitos"},
+        {"id": "C", "text": "Detetar cedo os problemas de integração"},
+        {"id": "D", "text": "Publica sempre em produção sem aprovação"}
+      ],
+      "correctOption": "C",
+      "explanation": "Integrar com frequência e testar automaticamente encontra conflitos e regressões pouco depois de surgirem."
+    },
+    {
+      "id": "software-engineering-l15-v02",
+      "competency": "SOFTWARE_ENGINEERING",
+      "level": 15,
+      "variant": 2,
+      "type": "SCENARIO",
+      "statement": "Um pipeline tem os passos compilar, testar e empacotar, nesta ordem, com a configuração habitual em que cada passo depende do anterior. O passo testar falha. O que deve acontecer?",
+      "options": [
+        {"id": "A", "text": "O pacote é criado e os testes são corrigidos depois"},
+        {"id": "B", "text": "O pipeline falha e o passo empacotar não é executado"},
+        {"id": "C", "text": "O pipeline repete a compilação até os testes passarem"},
+        {"id": "D", "text": "Os testes que falharam são removidos automaticamente"}
+      ],
+      "correctOption": "B",
+      "explanation": "Um passo falhado interrompe os seguintes, para não produzir um artefacto que não passou nos testes."
+    }
+  ,
+    {
+      "id": "software-engineering-l16-v01",
+      "competency": "SOFTWARE_ENGINEERING",
+      "level": 16,
+      "variant": 1,
+      "type": "SCENARIO",
+      "statement": "Uma classe Utils formata datas, envia emails, calcula médias e abre ligações à base de dados. Como se caracteriza este desenho?",
+      "options": [
+        {"id": "A", "text": "Baixa coesão"},
+        {"id": "B", "text": "Alta coesão"},
+        {"id": "C", "text": "Inversão de dependências"},
+        {"id": "D", "text": "Encapsulamento forte"}
+      ],
+      "correctOption": "A",
+      "explanation": "Coesão mede quão relacionadas estão as responsabilidades de um módulo; estas não têm relação entre si."
+    },
+    {
+      "id": "software-engineering-l16-v02",
+      "competency": "SOFTWARE_ENGINEERING",
+      "level": 16,
+      "variant": 2,
+      "type": "SCENARIO",
+      "statement": "O módulo de relatórios lê e altera diretamente os campos internos do módulo de alunos. Qualquer mudança nesses campos parte os relatórios. Qual é o problema principal?",
+      "options": [
+        {"id": "A", "text": "Coesão demasiado alta"},
+        {"id": "B", "text": "Falta de herança entre os dois módulos"},
+        {"id": "C", "text": "Excesso de abstração"},
+        {"id": "D", "text": "Acoplamento forte entre os módulos"}
+      ],
+      "correctOption": "D",
+      "explanation": "Um módulo depende dos detalhes internos do outro; devia depender apenas de uma interface."
+    },
+    {
+      "id": "software-engineering-l17-v01",
+      "competency": "SOFTWARE_ENGINEERING",
+      "level": 17,
+      "variant": 1,
+      "type": "SCENARIO",
+      "statement": "Uma equipa pequena pondera dividir um monólito em microsserviços. Qual das opções é um custo que essa decisão introduz?",
+      "options": [
+        {"id": "A", "text": "Deixa de ser possível escalar partes do sistema"},
+        {"id": "B", "text": "Todos os serviços passam a ter de usar a mesma linguagem"},
+        {"id": "C", "text": "É preciso lidar com falhas de rede e consistência de dados distribuída"},
+        {"id": "D", "text": "Deixa de ser possível publicar uma parte sem publicar as outras"}
+      ],
+      "correctOption": "C",
+      "explanation": "Chamadas locais passam a ser remotas e uma operação pode abranger vários serviços e bases de dados."
+    },
+    {
+      "id": "software-engineering-l17-v02",
+      "competency": "SOFTWARE_ENGINEERING",
+      "level": 17,
+      "variant": 2,
+      "type": "SCENARIO",
+      "statement": "Para acelerar uma consulta muito frequente, a equipa guarda o resultado em cache durante 10 minutos. Qual é o principal compromisso?",
+      "options": [
+        {"id": "A", "text": "Ganha-se rapidez, mas podem ser mostrados dados desatualizados"},
+        {"id": "B", "text": "Ganha-se consistência, mas as leituras ficam mais lentas"},
+        {"id": "C", "text": "Aumenta a carga de leituras na base de dados"},
+        {"id": "D", "text": "A consulta deixa de poder ser testada"}
+      ],
+      "correctOption": "A",
+      "explanation": "Enquanto a entrada não expira ou não é invalidada, uma alteração na origem pode não aparecer."
+    },
+    {
+      "id": "software-engineering-l18-v01",
+      "competency": "SOFTWARE_ENGINEERING",
+      "level": 18,
+      "variant": 1,
+      "type": "CODE",
+      "statement": "int f(int a) {\n  if (a > 0) { a = a * 2; }\n  if (a % 3 == 0) { a = a + 1; }\n  return a;\n}\nQual é a complexidade ciclomática de f?",
+      "options": [
+        {"id": "A", "text": "2"},
+        {"id": "B", "text": "3"},
+        {"id": "C", "text": "4"},
+        {"id": "D", "text": "5"}
+      ],
+      "correctOption": "B",
+      "explanation": "Há duas decisões; complexidade = decisões + 1 = 3."
+    },
+    {
+      "id": "software-engineering-l18-v02",
+      "competency": "SOFTWARE_ENGINEERING",
+      "level": 18,
+      "variant": 2,
+      "type": "CODE",
+      "statement": "int soma(int[] v) {\n  int s = 0;\n  for (int x : v) {\n    if (x > 0) { s += x; } else { s -= x; }\n  }\n  if (s > 100) { s = 100; }\n  return s;\n}\nQual é a complexidade ciclomática?",
+      "options": [
+        {"id": "A", "text": "2"},
+        {"id": "B", "text": "3"},
+        {"id": "C", "text": "5"},
+        {"id": "D", "text": "4"}
+      ],
+      "correctOption": "D",
+      "explanation": "Decisões: o for e os dois if (o else não conta). Complexidade = 3 + 1 = 4."
+    },
+    {
+      "id": "software-engineering-l19-v01",
+      "competency": "SOFTWARE_ENGINEERING",
+      "level": 19,
+      "variant": 1,
+      "type": "CODE",
+      "statement": "int g(int x) {\n  int y = 0;\n  if (x > 10) { y = 1; }\n  return y;\n}\nCom um único teste g(20), que cobertura se obtém?",
+      "options": [
+        {"id": "A", "text": "100% de instruções e 50% de ramos"},
+        {"id": "B", "text": "100% de instruções e 100% de ramos"},
+        {"id": "C", "text": "50% de instruções e 50% de ramos"},
+        {"id": "D", "text": "50% de instruções e 100% de ramos"}
+      ],
+      "correctOption": "A",
+      "explanation": "Todas as instruções são executadas, mas o ramo em que a condição é falsa nunca é percorrido."
+    },
+    {
+      "id": "software-engineering-l19-v02",
+      "competency": "SOFTWARE_ENGINEERING",
+      "level": 19,
+      "variant": 2,
+      "type": "CODE",
+      "statement": "void h(int a, int b) {\n  if (a > 0) { x++; }\n  if (b > 0) { y++; }\n}\nQual é o número mínimo de testes para 100% de cobertura de ramos?",
+      "options": [
+        {"id": "A", "text": "1"},
+        {"id": "B", "text": "2"},
+        {"id": "C", "text": "3"},
+        {"id": "D", "text": "4"}
+      ],
+      "correctOption": "B",
+      "explanation": "Por exemplo h(1,1) torna as duas condições verdadeiras e h(0,0) torna as duas falsas."
+    },
+    {
+      "id": "software-engineering-l20-v01",
+      "competency": "SOFTWARE_ENGINEERING",
+      "level": 20,
+      "variant": 1,
+      "type": "CODE",
+      "statement": "int k(int a, int b) {\n  if (a > 0 && b > 0) { return 1; }\n  return 0;\n}\nCorrem-se os testes k(1,1) e k(-1,1). Que afirmação é verdadeira?",
+      "options": [
+        {"id": "A", "text": "A cobertura de ramos é de 50%"},
+        {"id": "B", "text": "Todas as condições foram avaliadas como verdadeiras e como falsas"},
+        {"id": "C", "text": "A instrução return 0 nunca é executada"},
+        {"id": "D", "text": "Há 100% de cobertura de ramos, mas b > 0 nunca é falsa"}
+      ],
+      "correctOption": "D",
+      "explanation": "A decisão dá verdadeiro e falso, mas no segundo teste b > 0 nem é avaliada, por causa do curto-circuito."
+    },
+    {
+      "id": "software-engineering-l20-v02",
+      "competency": "SOFTWARE_ENGINEERING",
+      "level": 20,
+      "variant": 2,
+      "type": "CODE",
+      "statement": "void m(boolean a, boolean b, boolean c) {\n  if (a) { p(); }\n  if (b) { q(); }\n  if (c) { r(); }\n}\nQuais são, por esta ordem, a complexidade ciclomática e o número de caminhos de execução possíveis?",
+      "options": [
+        {"id": "A", "text": "3 e 6"},
+        {"id": "B", "text": "4 e 4"},
+        {"id": "C", "text": "4 e 8"},
+        {"id": "D", "text": "8 e 8"}
+      ],
+      "correctOption": "C",
+      "explanation": "Três decisões dão complexidade 4; cada if independente duplica os caminhos: 2 x 2 x 2 = 8."
+    }
+  ]
+}
