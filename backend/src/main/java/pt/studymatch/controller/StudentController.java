@@ -50,7 +50,7 @@ public class StudentController {
         return ResponseEntity.status(HttpStatus.CREATED).body(studentService.create(request));
     }
 
-    /** Lista ou pesquisa estudantes; o Docente recebe a versão sem email. */
+    /** Lista ou pesquisa estudantes; o Docente não vê nem pesquisa o email. */
     @GetMapping
     @PreAuthorize("hasAnyRole('SERVICOS_ACADEMICOS', 'DOCENTE')")
     public ResponseEntity<List<?>> findAll(
@@ -58,16 +58,16 @@ public class StudentController {
         @RequestParam(required = false) String course,
         Authentication authentication) {
 
-        List<StudentResponse> students = studentService.search(q, course);
-
         boolean isTeacher = authentication.getAuthorities().stream()
             .anyMatch(authority -> "ROLE_DOCENTE".equals(authority.getAuthority()));
 
         if (isTeacher) {
-            return ResponseEntity.ok(
-                students.stream().map(StudentSummaryResponse::from).toList());
+            return ResponseEntity.ok(studentService.searchWithoutEmail(q, course)
+                .stream()
+                .map(StudentSummaryResponse::from)
+                .toList());
         }
-        return ResponseEntity.ok(students);
+        return ResponseEntity.ok(studentService.search(q, course));
     }
 
     /** Devolve um estudante pelo id. */

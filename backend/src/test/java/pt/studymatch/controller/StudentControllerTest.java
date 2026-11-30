@@ -1,6 +1,8 @@
 package pt.studymatch.controller;
 
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -70,7 +72,11 @@ class StudentControllerTest {
         when(users.findByUsername("prof")).thenReturn(Optional.of(prof));
         when(contexts.existsByOwnerUserIdAndEligibleStudentsId(8L, 1L)).thenReturn(true);
 
+        // pesquisa dos Serviços Académicos
         when(studentService.search(null, null)).thenReturn(List.of(
+            new StudentResponse(1L, "1001", "Ana", "ana@example.com", "LEI", 1)));
+        // pesquisa do Docente (não usa o email)
+        when(studentService.searchWithoutEmail(null, null)).thenReturn(List.of(
             new StudentResponse(1L, "1001", "Ana", "ana@example.com", "LEI", 1)));
     }
 
@@ -87,6 +93,16 @@ class StudentControllerTest {
             .andExpect(status().isOk())
             .andExpect(jsonPath("$[0].name").value("Ana"))
             .andExpect(jsonPath("$[0].email").doesNotExist());
+    }
+
+    @Test
+    @WithMockUser(username = "prof", roles = "DOCENTE")
+    void teacherSearchDoesNotUseTheEmail() throws Exception {
+        mockMvc.perform(get(URL).param("q", "ana@example.com"))
+            .andExpect(status().isOk());
+
+        verify(studentService).searchWithoutEmail("ana@example.com", null);
+        verify(studentService, never()).search("ana@example.com", null);
     }
 
     @Test

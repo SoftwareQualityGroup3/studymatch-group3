@@ -64,7 +64,7 @@ SA = Serviços Académicos. "Próprio" = o estudante ligado ao utilizador.
 | `GET /api/me`, `GET /api/course-units` | sim | sim | sim |
 | `POST /api/users` | não | não | sim |
 | `POST /api/students`, `PUT /api/students/{id}` | não | não | sim |
-| `GET /api/students` | não | sim, sem email | sim |
+| `GET /api/students` | não | sim, sem email (nem na pesquisa) | sim |
 | `GET /api/students/{id}` e `/profile` | próprio | se estiver num contexto seu | sim |
 | `GET /api/students/{id}/records` | próprio | não | sim |
 | `POST /api/students/{id}/records` | não | não | sim |
@@ -119,7 +119,6 @@ utilizadores são criados por `POST /api/users`.
 - O frontend tem de guardar as credenciais para as enviar em cada pedido.
 - Cada utilizador tem um único papel.
 - Não há recuperação nem alteração de password.
-- A pesquisa de estudantes também procura no email, por isso um Docente consegue confirmar um email adivinhando-o.
 - Os testes de controllers do Sprint 2 tiveram de ser adaptados ao novo contexto
   de segurança (ver `docs/decisoes-sprint3.md`).
 
