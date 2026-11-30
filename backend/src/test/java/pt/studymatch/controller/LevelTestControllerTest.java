@@ -13,9 +13,13 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithAnonymousUser;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import pt.studymatch.config.SecurityConfig;
 import pt.studymatch.domain.Competency;
 import pt.studymatch.domain.SessionStatus;
 import pt.studymatch.dto.AnswerRequest;
@@ -25,10 +29,15 @@ import pt.studymatch.exception.StudentNotFoundException;
 import pt.studymatch.exception.TestConflictException;
 import pt.studymatch.exception.TestSessionNotFoundException;
 import pt.studymatch.exception.TestUnavailableException;
+import pt.studymatch.repository.AppUserRepository;
 import pt.studymatch.service.LevelTestService;
 
 // testa só a camada web: códigos HTTP e JSON; o serviço é simulado
 @WebMvcTest(LevelTestController.class)
+// carrega as regras de segurança verdadeiras
+@Import(SecurityConfig.class)
+// por omissão, os testes correm com um utilizador autenticado
+@WithMockUser
 class LevelTestControllerTest {
 
     private static final String URL = "/api/students/1/tests";
@@ -40,6 +49,10 @@ class LevelTestControllerTest {
     @MockitoBean
     private LevelTestService levelTestService;
 
+    // o SecurityConfig precisa deste repositório
+    @MockitoBean
+    private AppUserRepository appUserRepository;
+
     // resposta de exemplo com o primeiro item
     private static TestSessionResponse firstItem() {
         QuestionResponse item = new QuestionResponse(1, 20, "Pergunta",
@@ -47,6 +60,13 @@ class LevelTestControllerTest {
             Instant.parse("2026-01-01T10:01:00Z"));
         return new TestSessionResponse(1L, Competency.DATABASES,
             SessionStatus.IN_PROGRESS, item, null);
+    }
+
+    @Test
+    @WithAnonymousUser
+    void withoutCredentialsReturns401() throws Exception {
+        mockMvc.perform(get(URL))
+            .andExpect(status().isUnauthorized());
     }
 
     @Test
