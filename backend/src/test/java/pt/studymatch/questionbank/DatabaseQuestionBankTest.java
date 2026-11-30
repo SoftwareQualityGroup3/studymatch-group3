@@ -1226,12 +1226,9 @@ class DatabaseQuestionBankTest {
                     studentName
                 );
 
+                // usa a opção marcada como certa, esteja em que posição estiver
                 String optionQuery = replaceTableNames(
-                    equivalentQuestion
-                        .path("options")
-                        .get(0)
-                        .path("text")
-                        .asText(),
+                    correctOptionText(equivalentQuestion),
                     studentNames
                 );
 
@@ -1283,6 +1280,16 @@ class DatabaseQuestionBankTest {
             }
         }
     }
+    // texto da opção cuja letra está em correctOption
+    private static String correctOptionText(JsonNode question) {
+        for (JsonNode option : question.path("options")) {
+            if (option.path("id").asText().equals(question.path("correctOption").asText())) {
+                return option.path("text").asText();
+            }
+        }
+        return fail("Sem opção certa: " + question.path("id").asText());
+    }
+
 
     private static String explainQuery(
         Connection connection,
