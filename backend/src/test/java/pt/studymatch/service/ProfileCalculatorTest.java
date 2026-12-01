@@ -223,4 +223,24 @@ class ProfileCalculatorTest {
 
         return new AcademicRecord(student, courseUnit, new AcademicYear("2026/27"), 1, BigDecimal.valueOf(grade));
     }
+
+    @Test
+    void resultDoesNotDependOnRecordOrder() {
+        Student student = createStudent();
+        AcademicRecord first = createRecord(
+            student, "UC1", 10, Map.of(Competency.PROGRAMMING, 0.25));
+        AcademicRecord second = createRecord(
+            student, "UC2", 18, Map.of(Competency.PROGRAMMING, 0.75));
+
+        double forward = calculator
+            .calculate(List.of(first, second))
+            .getProfile(Competency.PROGRAMMING)
+            .score();
+        double reversed = calculator
+            .calculate(List.of(second, first))
+            .getProfile(Competency.PROGRAMMING)
+            .score();
+
+        assertEquals(forward, reversed, 0.001);
+    }
 }
