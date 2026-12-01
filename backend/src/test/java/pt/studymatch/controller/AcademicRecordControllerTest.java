@@ -26,12 +26,15 @@ import org.springframework.context.annotation.Import;
 import org.springframework.security.test.context.support.WithMockUser;
 import pt.studymatch.config.SecurityConfig;
 import pt.studymatch.repository.AppUserRepository;
+import pt.studymatch.repository.GroupingContextRepository;
+import pt.studymatch.security.AccessPolicy;
 
 // testes da camada web do controller dos registos
 // o service é simulado e vemos só se os códigos http e o json estão certos
 @WebMvcTest(AcademicRecordController.class)
-@Import(SecurityConfig.class)
-@WithMockUser
+@Import({SecurityConfig.class, AccessPolicy.class})
+// os testes antigos passam a correr como Serviços Académicos
+@WithMockUser(roles = "SERVICOS_ACADEMICOS")
 class AcademicRecordControllerTest {
     private static final String URL = "/api/students/1/records";
     // corpo válido reutilizado nos testes em que o que importa é o que o service faz
@@ -49,6 +52,10 @@ class AcademicRecordControllerTest {
     private AcademicRecordService academicRecordService;
     @MockitoBean
     private AppUserRepository appUserRepository;
+
+    // a AccessPolicy precisa deste repositório
+    @MockitoBean
+    private GroupingContextRepository groupingContextRepository;
 
     // monta um corpo de pedido com os valores que quisermos para testar casos inválidos
     private static String body(String grade, String academicYear, String semester) {

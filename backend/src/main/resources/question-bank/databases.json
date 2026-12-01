@@ -9,12 +9,12 @@
       "type": "QUERY_RESULT",
       "statement": "A tabela STUDENT(id, name) contém (1, 'Ana') e (2, 'Bruno'). Considerando a consulta SELECT name FROM STUDENT WHERE id = 2, qual é o resultado?",
       "options": [
-        {"id": "A", "text": "Ana"},
-        {"id": "B", "text": "Bruno"},
-        {"id": "C", "text": "1"},
-        {"id": "D", "text": "Nenhuma linha"}
+        {"id": "A", "text": "Bruno"},
+        {"id": "B", "text": "1"},
+        {"id": "C", "text": "Nenhuma linha"},
+        {"id": "D", "text": "Ana"}
       ],
-      "correctOption": "B",
+      "correctOption": "A",
       "explanation": "A condição id = 2 seleciona a linha de Bruno.",
       "verification": {
         "tables": [
@@ -39,12 +39,12 @@
       "type": "QUERY_RESULT",
       "statement": "A tabela COURSE(id, name) contém (10, 'BD') e (20, 'POO'). Considerando a consulta SELECT name FROM COURSE WHERE id = 10, qual é o resultado?",
       "options": [
-        {"id": "A", "text": "BD"},
+        {"id": "A", "text": "10"},
         {"id": "B", "text": "POO"},
-        {"id": "C", "text": "10"},
-        {"id": "D", "text": "Nenhuma linha"}
+        {"id": "C", "text": "Nenhuma linha"},
+        {"id": "D", "text": "BD"}
       ],
-      "correctOption": "A",
+      "correctOption": "D",
       "explanation": "A condição id = 10 seleciona a disciplina BD.",
       "verification": {
         "tables": [
@@ -72,8 +72,8 @@
       "options": [
         {"id": "A", "text": "SELECT id FROM ITEM WHERE value IS NULL"},
         {"id": "B", "text": "SELECT id FROM ITEM WHERE value IS NOT NULL"},
-        {"id": "C", "text": "SELECT id FROM ITEM WHERE 1 = 0"},
-        {"id": "D", "text": "SELECT id FROM ITEM WHERE value = 'NULL'"}
+        {"id": "C", "text": "SELECT id FROM ITEM WHERE value = 'NULL'"},
+        {"id": "D", "text": "SELECT id FROM ITEM WHERE 1 = 0"}
       ],
       "correctOption": "A",
       "explanation": "Valores NULL devem ser testados com IS NULL.",
@@ -100,12 +100,12 @@
       "type": "CORRECT_QUERY",
       "statement": "A tabela ITEM(id, value) contém (1, NULL) e (2, 'x'). Qual consulta encontra as linhas cujo valor não é NULL?",
       "options": [
-        {"id": "A", "text": "SELECT id FROM ITEM WHERE value IS NOT NULL"},
-        {"id": "B", "text": "SELECT id FROM ITEM WHERE value <> NULL"},
-        {"id": "C", "text": "SELECT id FROM ITEM WHERE value != NULL"},
-        {"id": "D", "text": "SELECT id FROM ITEM WHERE value = ''"}
+        {"id": "A", "text": "SELECT id FROM ITEM WHERE value <> NULL"},
+        {"id": "B", "text": "SELECT id FROM ITEM WHERE value != NULL"},
+        {"id": "C", "text": "SELECT id FROM ITEM WHERE value = ''"},
+        {"id": "D", "text": "SELECT id FROM ITEM WHERE value IS NOT NULL"}
       ],
-      "correctOption": "A",
+      "correctOption": "D",
       "explanation": "Valores diferentes de NULL devem ser testados com IS NOT NULL.",
       "verification": {
         "tables": [
@@ -132,11 +132,11 @@
       "statement": "A tabela STUDENT(id, age) contém (1, 17), (2, 18), (3, 22) e (4, 23). Qual consulta seleciona as idades entre 18 e 22, inclusive?",
       "options": [
         {"id": "A", "text": "SELECT id FROM STUDENT WHERE age > 18 AND age < 22"},
-        {"id": "B", "text": "SELECT id FROM STUDENT WHERE age BETWEEN 18 AND 22"},
+        {"id": "B", "text": "SELECT id FROM STUDENT WHERE age = 18 OR age = 22 OR age = 23"},
         {"id": "C", "text": "SELECT id FROM STUDENT WHERE age > 18 AND age <= 22"},
-        {"id": "D", "text": "SELECT id FROM STUDENT WHERE age = 18 OR age = 22 OR age = 23"}
+        {"id": "D", "text": "SELECT id FROM STUDENT WHERE age BETWEEN 18 AND 22"}
       ],
-      "correctOption": "B",
+      "correctOption": "D",
       "explanation": "BETWEEN inclui os dois limites do intervalo.",
       "verification": {
         "tables": [
@@ -161,12 +161,12 @@
       "type": "CORRECT_QUERY",
       "statement": "A tabela PRODUCT(id, price) contém (1, 100), (2, 101) e (3, 200). Qual consulta seleciona os preços superiores a 100?",
       "options": [
-        {"id": "A", "text": "SELECT id FROM PRODUCT WHERE price >= 100"},
-        {"id": "B", "text": "SELECT id FROM PRODUCT WHERE price > 100"},
-        {"id": "C", "text": "SELECT id FROM PRODUCT WHERE price = 100"},
+        {"id": "A", "text": "SELECT id FROM PRODUCT WHERE price > 100"},
+        {"id": "B", "text": "SELECT id FROM PRODUCT WHERE price = 100"},
+        {"id": "C", "text": "SELECT id FROM PRODUCT WHERE price >= 100"},
         {"id": "D", "text": "SELECT id FROM PRODUCT WHERE price < 100"}
       ],
-      "correctOption": "B",
+      "correctOption": "A",
       "explanation": "Superior a 100 significa estritamente maior que 100.",
       "verification": {
         "tables": [
@@ -192,8 +192,8 @@
       "type": "QUERY_RESULT",
       "statement": "A tabela ENROLLMENT(student_id, course_id) contém (1, 10), (1, 20) e (2, 10). Quantas inscrições existem para o estudante 1?",
       "options": [
-        {"id": "A", "text": "0"},
-        {"id": "B", "text": "1"},
+        {"id": "A", "text": "1"},
+        {"id": "B", "text": "0"},
         {"id": "C", "text": "2"},
         {"id": "D", "text": "3"}
       ],
@@ -222,12 +222,12 @@
       "type": "QUERY_RESULT",
       "statement": "A tabela ORDER_LINE(order_id, quantity) contém (100, 2), (100, 3) e (101, 1). Qual é a soma das quantidades da encomenda 100?",
       "options": [
-        {"id": "A", "text": "2"},
+        {"id": "A", "text": "5"},
         {"id": "B", "text": "3"},
-        {"id": "C", "text": "5"},
-        {"id": "D", "text": "6"}
+        {"id": "C", "text": "6"},
+        {"id": "D", "text": "2"}
       ],
-      "correctOption": "C",
+      "correctOption": "A",
       "explanation": "A soma é 2 + 3 = 5.",
       "verification": {
         "tables": [
@@ -253,12 +253,12 @@
       "type": "FIND_ERROR",
       "statement": "STUDENT(id) contém 1 e 2. ENROLLMENT(student_id) deve referenciar STUDENT(id). O que acontece ao inserir student_id = 99?",
       "options": [
-        {"id": "A", "text": "A inserção viola a integridade referencial"},
-        {"id": "B", "text": "O estudante é criado automaticamente"},
+        {"id": "A", "text": "O estudante é criado automaticamente"},
+        {"id": "B", "text": "A chave primária é alterada"},
         {"id": "C", "text": "A foreign key é ignorada"},
-        {"id": "D", "text": "A chave primária é alterada"}
+        {"id": "D", "text": "A inserção viola a integridade referencial"}
       ],
-      "correctOption": "A",
+      "correctOption": "D",
       "explanation": "Uma foreign key só pode referenciar uma linha existente na tabela relacionada.",
       "verification": {
         "tables": [
@@ -301,12 +301,12 @@
       "type": "FIND_ERROR",
       "statement": "A tabela STUDENT(id, name) contém (1, 'Ana') e (2, 'Bruno'). Qual é a finalidade de definir id como PRIMARY KEY?",
       "options": [
-        {"id": "A", "text": "Identificar unicamente cada linha"},
+        {"id": "A", "text": "Duplicar linhas automaticamente"},
         {"id": "B", "text": "Permitir NULL em todas as linhas"},
-        {"id": "C", "text": "Duplicar linhas automaticamente"},
-        {"id": "D", "text": "Ordenar sempre a tabela"}
+        {"id": "C", "text": "Ordenar sempre a tabela"},
+        {"id": "D", "text": "Identificar unicamente cada linha"}
       ],
-      "correctOption": "A",
+      "correctOption": "D",
       "explanation": "Uma primary key identifica unicamente cada registo.",
       "verification": {
         "tables": [
@@ -332,12 +332,12 @@
       "type": "QUERY_RESULT",
       "statement": "STUDENT(id, name) contém (1, 'Ana') e (2, 'Bruno'). ENROLLMENT(student_id, course) contém (1, 'BD') e (2, 'POO'). Qual é o resultado do JOIN para student_id = 2?",
       "options": [
-        {"id": "A", "text": "Ana, BD"},
-        {"id": "B", "text": "Bruno, POO"},
-        {"id": "C", "text": "Bruno, BD"},
-        {"id": "D", "text": "Nenhuma linha"}
+        {"id": "A", "text": "Nenhuma linha"},
+        {"id": "B", "text": "Ana, BD"},
+        {"id": "C", "text": "Bruno, POO"},
+        {"id": "D", "text": "Bruno, BD"}
       ],
-      "correctOption": "B",
+      "correctOption": "C",
       "explanation": "O estudante 2 é Bruno e está associado à disciplina POO.",
       "verification": {
         "tables": [
@@ -370,12 +370,12 @@
       "type": "QUERY_RESULT",
       "statement": "AUTHOR(id, name) contém (1, 'Autor A') e (2, 'Autor B'). BOOK(author_id, title) contém (1, 'Livro X') e (2, 'Livro Y'). Qual é o livro associado ao autor 1?",
       "options": [
-        {"id": "A", "text": "Autor A, Livro X"},
+        {"id": "A", "text": "Nenhuma linha"},
         {"id": "B", "text": "Autor A, Livro Y"},
-        {"id": "C", "text": "Autor B, Livro X"},
-        {"id": "D", "text": "Nenhuma linha"}
+        {"id": "C", "text": "Autor A, Livro X"},
+        {"id": "D", "text": "Autor B, Livro X"}
       ],
-      "correctOption": "A",
+      "correctOption": "C",
       "explanation": "O livro X referencia o autor 1.",
       "verification": {
         "tables": [
@@ -410,21 +410,21 @@
       "options": [
         {
           "id": "A",
-          "text": "SELECT course_id, COUNT(*) FROM ENROLLMENT GROUP BY course_id ORDER BY course_id"
+          "text": "SELECT course_id, COUNT(*) FROM ENROLLMENT GROUP BY course_id HAVING COUNT(*) = 1"
         },
         {
           "id": "B",
-          "text": "SELECT course_id, COUNT(*) FROM ENROLLMENT WHERE course_id = 10 GROUP BY course_id"},
+          "text": "SELECT course_id, COUNT(*) FROM ENROLLMENT GROUP BY course_id HAVING COUNT(*) > 3"},
         {
           "id": "C",
-          "text": "SELECT course_id, COUNT(*) FROM ENROLLMENT GROUP BY course_id HAVING COUNT(*) > 3"
+          "text": "SELECT course_id, COUNT(*) FROM ENROLLMENT GROUP BY course_id ORDER BY course_id"
         },
         {
           "id": "D",
-          "text": "SELECT course_id, COUNT(*) FROM ENROLLMENT GROUP BY course_id HAVING COUNT(*) = 1"
+          "text": "SELECT course_id, COUNT(*) FROM ENROLLMENT WHERE course_id = 10 GROUP BY course_id"
         }
       ],
-      "correctOption": "A",
+      "correctOption": "C",
       "explanation": "A consulta deve agrupar as inscrições pela coluna course_id.",
       "verification": {
         "tables": [
@@ -451,11 +451,11 @@
       "options": [
         {
           "id": "A",
-          "text": "SELECT product_id, SUM(amount) FROM SALE GROUP BY product_id ORDER BY product_id"
+          "text": "SELECT product_id, SUM(amount) FROM SALE GROUP BY product_id HAVING COUNT(*) > 2"
         },
         {
           "id": "B",
-          "text": "SELECT product_id, SUM(amount) FROM SALE GROUP BY product_id HAVING COUNT(*) > 2"
+          "text": "SELECT product_id, SUM(amount) FROM SALE GROUP BY product_id ORDER BY product_id"
         },
         {
           "id": "C",
@@ -466,7 +466,7 @@
           "text": "SELECT product_id, COUNT(*) FROM SALE GROUP BY product_id"
         }
       ],
-      "correctOption": "A",
+      "correctOption": "B",
       "explanation": "SUM(amount) deve ser calculado para cada grupo de product_id.",
       "verification": {
         "tables": [
@@ -492,10 +492,10 @@
       "type": "QUERY_RESULT",
       "statement": "A tabela PLAYER(team_id) contém os jogadores das equipas 1, 1 e 2. Qual é o resultado de SELECT team_id, COUNT(*) FROM PLAYER GROUP BY team_id?",
       "options": [
-        {"id": "A", "text": "(1,1) e (2,2)"},
+        {"id": "A", "text": "(1,3)"},
         {"id": "B", "text": "(1,2) e (2,1)"},
-        {"id": "C", "text": "(1,3)"},
-        {"id": "D", "text": "(2,3)"}
+        {"id": "C", "text": "(2,3)"},
+        {"id": "D", "text": "(1,1) e (2,2)"}
       ],
       "correctOption": "B",
       "explanation": "A equipa 1 tem dois jogadores e a equipa 2 tem um.",
@@ -522,12 +522,12 @@
       "type": "QUERY_RESULT",
       "statement": "A tabela PAYMENT(customer_id, amount) contém (1, 10), (1, 15) e (2, 20). Qual é o total pago por cada cliente?",
       "options": [
-        {"id": "A", "text": "(1,25) e (2,20)"},
-        {"id": "B", "text": "(1,10) e (2,20)"},
-        {"id": "C", "text": "(1,15) e (2,20)"},
-        {"id": "D", "text": "(1,45)"}
+        {"id": "A", "text": "(1,15) e (2,20)"},
+        {"id": "B", "text": "(1,45)"},
+        {"id": "C", "text": "(1,25) e (2,20)"},
+        {"id": "D", "text": "(1,10) e (2,20)"}
       ],
-      "correctOption": "A",
+      "correctOption": "C",
       "explanation": "Os pagamentos do cliente 1 somam 25 e o cliente 2 pagou 20.",
       "verification": {
         "tables": [
@@ -555,11 +555,11 @@
       "options": [
         {
           "id": "A",
-          "text": "SELECT course_id, COUNT(*) FROM ENROLLMENT GROUP BY course_id ORDER BY course_id"
+          "text": "SELECT course_id, COUNT(*) FROM ENROLLMENT WHERE course_id = 10 GROUP BY course_id"
         },
         {
           "id": "B",
-          "text": "SELECT course_id, COUNT(*) FROM ENROLLMENT WHERE course_id = 10 GROUP BY course_id"},
+          "text": "SELECT course_id, COUNT(*) FROM ENROLLMENT GROUP BY course_id ORDER BY course_id"},
         {
           "id": "C",
           "text": "SELECT course_id, COUNT(*) FROM ENROLLMENT GROUP BY course_id HAVING COUNT(*) > 2"
@@ -569,7 +569,7 @@
           "text": "SELECT course_id, COUNT(*) FROM ENROLLMENT GROUP BY course_id HAVING COUNT(*) = 1 ORDER BY course_id"
         }
       ],
-      "correctOption": "A",
+      "correctOption": "B",
       "explanation": "A dimensão pretendida é course_id, por isso essa coluna deve ser usada no GROUP BY.",
       "verification": {
         "tables": [
@@ -596,21 +596,21 @@
       "options": [
         {
           "id": "A",
-          "text": "SELECT department, AVG(salary) FROM EMPLOYEE GROUP BY department ORDER BY department"
+          "text": "SELECT department, AVG(salary) FROM EMPLOYEE GROUP BY department HAVING COUNT(*) > 2 ORDER BY department"
         },
         {
           "id": "B",
-          "text": "SELECT department, AVG(salary) FROM EMPLOYEE GROUP BY salary, department ORDER BY department"},
+          "text": "SELECT department, AVG(salary) FROM EMPLOYEE GROUP BY department ORDER BY department"},
         {
           "id": "C",
-          "text": "SELECT department, AVG(salary) FROM EMPLOYEE GROUP BY department HAVING AVG(salary) > 2000 ORDER BY department"
+          "text": "SELECT department, AVG(salary) FROM EMPLOYEE GROUP BY salary, department ORDER BY department"
         },
         {
           "id": "D",
-          "text": "SELECT department, AVG(salary) FROM EMPLOYEE GROUP BY department HAVING COUNT(*) > 2 ORDER BY department"
+          "text": "SELECT department, AVG(salary) FROM EMPLOYEE GROUP BY department HAVING AVG(salary) > 2000 ORDER BY department"
         }
       ],
-      "correctOption": "A",
+      "correctOption": "B",
       "explanation": "A média deve ser agrupada pela coluna que identifica o departamento.",
       "verification": {
         "tables": [
@@ -638,7 +638,7 @@
       "options": [
         {
           "id": "A",
-          "text": "SELECT course_id FROM ENROLLMENT GROUP BY course_id HAVING COUNT(*) >= 3 ORDER BY course_id"
+          "text": "SELECT course_id FROM ENROLLMENT GROUP BY course_id HAVING COUNT(*) < 3 ORDER BY course_id"
         },
         {
           "id": "B",
@@ -650,10 +650,10 @@
         },
         {
           "id": "D",
-          "text": "SELECT course_id FROM ENROLLMENT GROUP BY course_id HAVING COUNT(*) < 3 ORDER BY course_id"
+          "text": "SELECT course_id FROM ENROLLMENT GROUP BY course_id HAVING COUNT(*) >= 3 ORDER BY course_id"
         }
       ],
-      "correctOption": "A",
+      "correctOption": "D",
       "explanation": "HAVING filtra os grupos depois da aplicação da função COUNT.",
       "verification": {
         "tables": [
@@ -680,7 +680,7 @@
       "options": [
         {
           "id": "A",
-          "text": "SELECT customer_id FROM CUSTOMER_ORDER GROUP BY customer_id HAVING SUM(total) > 100 ORDER BY customer_id"
+          "text": "SELECT customer_id FROM CUSTOMER_ORDER WHERE total >= 90 GROUP BY customer_id ORDER BY customer_id"
         },
         {
           "id": "B",
@@ -690,9 +690,9 @@
           "text": "SELECT customer_id FROM CUSTOMER_ORDER GROUP BY customer_id HAVING SUM(total) > 200 ORDER BY customer_id"},
         {
           "id": "D",
-          "text": "SELECT customer_id FROM CUSTOMER_ORDER WHERE total >= 90 GROUP BY customer_id ORDER BY customer_id"}
+          "text": "SELECT customer_id FROM CUSTOMER_ORDER GROUP BY customer_id HAVING SUM(total) > 100 ORDER BY customer_id"}
       ],
-      "correctOption": "A",
+      "correctOption": "D",
       "explanation": "O total deve ser somado por cliente e filtrado com HAVING.",
       "verification": {
         "tables": [
@@ -718,12 +718,12 @@
       "type": "QUERY_RESULT",
       "statement": "STUDENT(id) contém 1 e 2. ENROLLMENT(student_id) contém apenas 1. Qual é o resultado de um LEFT JOIN entre STUDENT e ENROLLMENT?",
       "options": [
-        {"id": "A", "text": "(1,1) e (2,NULL)"},
-        {"id": "B", "text": "Apenas (1,1)"},
-        {"id": "C", "text": "(1,NULL) e (2,2)"},
+        {"id": "A", "text": "(1,NULL) e (2,2)"},
+        {"id": "B", "text": "(1,1) e (2,NULL)"},
+        {"id": "C", "text": "Apenas (1,1)"},
         {"id": "D", "text": "Nenhuma linha"}
       ],
-      "correctOption": "A",
+      "correctOption": "B",
       "explanation": "O LEFT JOIN mantém todas as linhas da tabela da esquerda.",
       "verification": {
         "tables": [
@@ -757,8 +757,8 @@
       "options": [
         {"id": "A", "text": "(1,1) e (2,NULL)"},
         {"id": "B", "text": "Apenas (1,1)"},
-        {"id": "C", "text": "(1,NULL) e (2,2)"},
-        {"id": "D", "text": "Apenas (2,NULL)"}
+        {"id": "C", "text": "Apenas (2,NULL)"},
+        {"id": "D", "text": "(1,NULL) e (2,2)"}
       ],
       "correctOption": "A",
       "explanation": "O cliente 2 é mantido pelo LEFT JOIN, mesmo sem uma encomenda.",
@@ -798,15 +798,15 @@
         },
         {
           "id": "B",
-          "text": "SELECT s.id FROM STUDENT s INNER JOIN ENROLLMENT e ON s.id = e.student_id WHERE e.student_id IS NULL"
-        },
-        {
-          "id": "C",
           "text": "SELECT s.id FROM STUDENT s LEFT JOIN ENROLLMENT e ON s.id = e.student_id WHERE s.id IS NULL"
         },
         {
-          "id": "D",
+          "id": "C",
           "text": "SELECT s.id FROM STUDENT s CROSS JOIN ENROLLMENT e"
+        },
+        {
+          "id": "D",
+          "text": "SELECT s.id FROM STUDENT s INNER JOIN ENROLLMENT e ON s.id = e.student_id WHERE e.student_id IS NULL"
         }
       ],
       "correctOption": "A",
@@ -843,22 +843,22 @@
       "options": [
         {
           "id": "A",
-          "text": "SELECT p.id FROM PRODUCT p LEFT JOIN REVIEW r ON p.id = r.product_id WHERE r.product_id IS NULL ORDER BY p.id"
-        },
-        {
-          "id": "B",
           "text": "SELECT p.id FROM PRODUCT p INNER JOIN REVIEW r ON p.id = r.product_id WHERE r.product_id IS NULL"
         },
         {
-          "id": "C",
+          "id": "B",
           "text": "SELECT p.id FROM PRODUCT p LEFT JOIN REVIEW r ON p.id = r.product_id WHERE p.id IS NULL"
+        },
+        {
+          "id": "C",
+          "text": "SELECT p.id FROM PRODUCT p LEFT JOIN REVIEW r ON p.id = r.product_id WHERE r.product_id IS NULL ORDER BY p.id"
         },
         {
           "id": "D",
           "text": "SELECT p.id FROM PRODUCT p CROSS JOIN REVIEW r"
         }
       ],
-      "correctOption": "A",
+      "correctOption": "C",
       "explanation": "Os produtos sem avaliações ficam com NULL nas colunas da tabela REVIEW.",
       "verification": {
         "tables": [
@@ -896,14 +896,14 @@
         },
         {
           "id": "B",
-          "text": "SELECT id FROM EMPLOYEE WHERE salary >= (SELECT AVG(salary) FROM EMPLOYEE) ORDER BY id"},
+          "text": "SELECT id FROM EMPLOYEE WHERE salary < (SELECT AVG(salary) FROM EMPLOYEE) ORDER BY id"},
         {
           "id": "C",
           "text": "SELECT id FROM EMPLOYEE WHERE salary > (SELECT MAX(salary) FROM EMPLOYEE) ORDER BY id"
         },
         {
           "id": "D",
-          "text": "SELECT id FROM EMPLOYEE WHERE salary < (SELECT AVG(salary) FROM EMPLOYEE) ORDER BY id"}
+          "text": "SELECT id FROM EMPLOYEE WHERE salary >= (SELECT AVG(salary) FROM EMPLOYEE) ORDER BY id"}
       ],
       "correctOption": "A",
       "explanation": "A média global deve ser calculada numa subquery.",
@@ -933,7 +933,7 @@
       "options": [
         {
           "id": "A",
-          "text": "SELECT id FROM PRODUCT WHERE price > (SELECT AVG(price) FROM PRODUCT) ORDER BY id"
+          "text": "SELECT id FROM PRODUCT WHERE price < (SELECT AVG(price) FROM PRODUCT) ORDER BY id"
         },
         {
           "id": "B",
@@ -944,9 +944,9 @@
         },
         {
           "id": "D",
-          "text": "SELECT id FROM PRODUCT WHERE price < (SELECT AVG(price) FROM PRODUCT) ORDER BY id"}
+          "text": "SELECT id FROM PRODUCT WHERE price > (SELECT AVG(price) FROM PRODUCT) ORDER BY id"}
       ],
-      "correctOption": "A",
+      "correctOption": "D",
       "explanation": "O preço médio deve ser calculado numa subquery.",
       "verification": {
         "tables": [
@@ -972,8 +972,8 @@
       "type": "QUERY_RESULT",
       "statement": "A tabela GRADE(student_id, value) contém (1,10), (1,20) e (2,15). Quais estudantes têm média igual ou superior a 15?",
       "options": [
-        {"id": "A", "text": "Apenas 1"},
-        {"id": "B", "text": "Apenas 2"},
+        {"id": "A", "text": "Apenas 2"},
+        {"id": "B", "text": "Apenas 1"},
         {"id": "C", "text": "1 e 2"},
         {"id": "D", "text": "Nenhum"}
       ],
@@ -1003,12 +1003,12 @@
       "type": "QUERY_RESULT",
       "statement": "A tabela PLAYER(team_id, score) contém (1,10), (1,20) e (2,12). Que equipas têm pontuação total superior a 25?",
       "options": [
-        {"id": "A", "text": "Apenas 1"},
-        {"id": "B", "text": "Apenas 2"},
-        {"id": "C", "text": "1 e 2"},
-        {"id": "D", "text": "Nenhuma"}
+        {"id": "A", "text": "Apenas 2"},
+        {"id": "B", "text": "Apenas 1"},
+        {"id": "C", "text": "Nenhuma"},
+        {"id": "D", "text": "1 e 2"}
       ],
-      "correctOption": "A",
+      "correctOption": "B",
       "explanation": "A equipa 1 tem pontuação total 30; a equipa 2 tem 12.",
       "verification": {
         "tables": [
@@ -1033,12 +1033,12 @@
       "type": "FIND_ERROR",
       "statement": "A tabela STUDENT_COURSE(student_id, course_id, course_name) contém (1,10,'BD') e (2,10,'BD'). Qual é o problema de repetir course_name em várias linhas?",
       "options": [
-        {"id": "A", "text": "Redundância e anomalias de atualização"},
-        {"id": "B", "text": "Demasiadas chaves primárias"},
+        {"id": "A", "text": "Não existe qualquer problema"},
+        {"id": "B", "text": "Redundância e anomalias de atualização"},
         {"id": "C", "text": "A tabela está sempre na 3FN"},
-        {"id": "D", "text": "Não existe qualquer problema"}
+        {"id": "D", "text": "Demasiadas chaves primárias"}
       ],
-      "correctOption": "A",
+      "correctOption": "B",
       "explanation": "Repetir o nome da disciplina pode causar redundância e inconsistências quando o nome é alterado.",
       "verification": {
         "tables": [
@@ -1067,22 +1067,22 @@
       "options": [
         {
           "id": "A",
-          "text": "SELECT s.id, c.id, e.student_id, e.course_id FROM STUDENT s JOIN ENROLLMENT e ON s.id = e.student_id JOIN COURSE c ON c.id = e.course_id"
-        },
-        {
-          "id": "B",
-          "text": "SELECT id FROM STUDENT WHERE id = 999"
-        },
-        {
-          "id": "C",
           "text": "SELECT id FROM COURSE WHERE id = 999"
         },
         {
-          "id": "D",
+          "id": "B",
           "text": "SELECT s.id FROM STUDENT s CROSS JOIN COURSE c WHERE c.id = 20"
+        },
+        {
+          "id": "C",
+          "text": "SELECT id FROM STUDENT WHERE id = 999"
+        },
+        {
+          "id": "D",
+          "text": "SELECT s.id, c.id, e.student_id, e.course_id FROM STUDENT s JOIN ENROLLMENT e ON s.id = e.student_id JOIN COURSE c ON c.id = e.course_id"
         }
       ],
-      "correctOption": "A",
+      "correctOption": "D",
       "explanation": "A decomposição normalizada separa STUDENT, COURSE e a relação ENROLLMENT.",
       "verification": {
         "tables": [
@@ -1124,12 +1124,12 @@
       "type": "QUERY_RESULT",
       "statement": "Uma transação altera o saldo 100 para 50 e depois executa ROLLBACK. Qual deve ser o saldo observado depois de desfazer a alteração?",
       "options": [
-        {"id": "A", "text": "100"},
-        {"id": "B", "text": "50"},
+        {"id": "A", "text": "A conta é apagada"},
+        {"id": "B", "text": "100"},
         {"id": "C", "text": "0"},
-        {"id": "D", "text": "A conta é apagada"}
+        {"id": "D", "text": "50"}
       ],
-      "correctOption": "A",
+      "correctOption": "B",
       "explanation": "ROLLBACK desfaz alterações que ainda não foram confirmadas.",
       "verification": {
         "tables": [
@@ -1157,22 +1157,22 @@
       "options": [
         {
           "id": "A",
-          "text": "COMMIT confirma a inserção"
-        },
-        {
-          "id": "B",
           "text": "COMMIT desfaz sempre a inserção"
         },
         {
+          "id": "B",
+          "text": "COMMIT impede qualquer leitura"
+        },
+        {
           "id": "C",
-          "text": "COMMIT apaga a tabela"
+          "text": "COMMIT confirma a inserção"
         },
         {
           "id": "D",
-          "text": "COMMIT impede qualquer leitura"
+          "text": "COMMIT apaga a tabela"
         }
       ],
-      "correctOption": "A",
+      "correctOption": "C",
       "explanation": "COMMIT confirma as alterações realizadas pela transação.",
       "verification": {
         "tables": [
@@ -1199,9 +1199,9 @@
       "statement": "Duas transações leem o mesmo saldo inicial e depois gravam valores diferentes. A segunda gravação substitui a primeira. Que problema ocorreu?",
       "options": [
         {"id": "A", "text": "Lost update"},
-        {"id": "B", "text": "Normalização"},
-        {"id": "C", "text": "Violação de chave primária"},
-        {"id": "D", "text": "Índice duplicado"}
+        {"id": "B", "text": "Violação de chave primária"},
+        {"id": "C", "text": "Índice duplicado"},
+        {"id": "D", "text": "Normalização"}
       ],
       "correctOption": "A",
       "explanation": "Lost update ocorre quando uma atualização concorrente substitui outra atualização.",
@@ -1229,12 +1229,12 @@
       "type": "FIND_ERROR",
       "statement": "Uma transação lê o saldo 100. Outra transação altera o saldo para 150 e confirma. A primeira transação lê novamente e obtém 150. Que fenómeno ocorreu?",
       "options": [
-        {"id": "A", "text": "Non-repeatable read"},
-        {"id": "B", "text": "Deadlock obrigatório"},
-        {"id": "C", "text": "Foreign key cascade"},
-        {"id": "D", "text": "Full table scan"}
+        {"id": "A", "text": "Foreign key cascade"},
+        {"id": "B", "text": "Full table scan"},
+        {"id": "C", "text": "Non-repeatable read"},
+        {"id": "D", "text": "Deadlock obrigatório"}
       ],
-      "correctOption": "A",
+      "correctOption": "C",
       "explanation": "Uma non-repeatable read ocorre quando a mesma linha devolve valores diferentes na mesma transação.",
       "verification": {
         "tables": [
@@ -1262,7 +1262,7 @@
       "options": [
         {
           "id": "A",
-          "text": "SELECT id FROM CUSTOMER USE INDEX (idx_customer_email) WHERE email = 'a@example.com' ORDER BY id"
+          "text": "SELECT id FROM CUSTOMER WHERE email IS NULL ORDER BY id"
         },
         {
           "id": "B",
@@ -1270,14 +1270,14 @@
         },
         {
           "id": "C",
-          "text": "SELECT id FROM CUSTOMER WHERE email <> 'a@example.com' ORDER BY id"
+          "text": "SELECT id FROM CUSTOMER USE INDEX (idx_customer_email) WHERE email = 'a@example.com' ORDER BY id"
         },
         {
           "id": "D",
-          "text": "SELECT id FROM CUSTOMER WHERE email IS NULL ORDER BY id"
+          "text": "SELECT id FROM CUSTOMER WHERE email <> 'a@example.com' ORDER BY id"
         }
       ],
-      "correctOption": "A",
+      "correctOption": "C",
       "explanation": "O índice adequado deve começar pela coluna usada na pesquisa, neste caso email.",
       "verification": {
         "tables": [
@@ -1311,22 +1311,22 @@
       "options": [
         {
           "id": "A",
-          "text": "SELECT id FROM ORDER_TABLE USE INDEX (idx_order_customer_created) WHERE customer_id = 10 ORDER BY created_at"
-        },
-        {
-          "id": "B",
-          "text": "SELECT id FROM ORDER_TABLE USE INDEX (idx_order_created_customer) WHERE customer_id = 20 ORDER BY created_at, id"
-        },
-        {
-          "id": "C",
           "text": "SELECT id FROM ORDER_TABLE WHERE customer_id = 10 AND created_at = 1 ORDER BY id"
         },
         {
-          "id": "D",
+          "id": "B",
+          "text": "SELECT id FROM ORDER_TABLE USE INDEX (idx_order_customer_created) WHERE customer_id = 10 ORDER BY created_at"
+        },
+        {
+          "id": "C",
           "text": "SELECT id FROM ORDER_TABLE USE INDEX (idx_order_id) WHERE customer_id = 10 ORDER BY created_at DESC, id DESC"
+        },
+        {
+          "id": "D",
+          "text": "SELECT id FROM ORDER_TABLE USE INDEX (idx_order_created_customer) WHERE customer_id = 20 ORDER BY created_at, id"
         }
       ],
-      "correctOption": "A",
+      "correctOption": "B",
       "explanation": "A ordem do índice acompanha primeiro o filtro por customer_id e depois a ordenação por created_at.",
       "verification": {
         "tables": [
@@ -1418,11 +1418,11 @@
       "options": [
         {
           "id": "A",
-          "text": "SELECT p.id FROM PRODUCT p WHERE NOT EXISTS (SELECT 1 FROM REVIEW r WHERE r.product_id = p.id) ORDER BY p.id"
+          "text": "SELECT p.id FROM PRODUCT p INNER JOIN REVIEW r ON r.product_id = p.id ORDER BY p.id"
         },
         {
           "id": "B",
-          "text": "SELECT p.id FROM PRODUCT p INNER JOIN REVIEW r ON r.product_id = p.id ORDER BY p.id"
+          "text": "SELECT p.id FROM PRODUCT p CROSS JOIN REVIEW r ORDER BY p.id"
         },
         {
           "id": "C",
@@ -1430,10 +1430,10 @@
         },
         {
           "id": "D",
-          "text": "SELECT p.id FROM PRODUCT p CROSS JOIN REVIEW r ORDER BY p.id"
+          "text": "SELECT p.id FROM PRODUCT p WHERE NOT EXISTS (SELECT 1 FROM REVIEW r WHERE r.product_id = p.id) ORDER BY p.id"
         }
       ],
-      "correctOption": "A",
+      "correctOption": "D",
       "explanation": "NOT EXISTS seleciona os produtos para os quais não existe uma avaliação correspondente.",
       "verification": {
         "tables": [
@@ -1466,9 +1466,9 @@
       "statement": "EVENT(id, created_at) contém (1,'2026-01-01') e (2,'2026-01-02'). Porque pode ser ineficiente usar WHERE DATE(created_at) = '2026-01-01' quando existe um índice em created_at?",
       "options": [
         {"id": "A", "text": "A função pode impedir o uso eficiente do índice"},
-        {"id": "B", "text": "DATE só pode ser usada no GROUP BY"},
+        {"id": "B", "text": "created_at deve ser uma foreign key"},
         {"id": "C", "text": "Índices nunca ajudam em datas"},
-        {"id": "D", "text": "created_at deve ser uma foreign key"}
+        {"id": "D", "text": "DATE só pode ser usada no GROUP BY"}
       ],
       "correctOption": "A",
       "explanation": "Aplicar uma função à coluna pode impedir uma pesquisa eficiente através do índice.",
@@ -1498,22 +1498,22 @@
       "options": [
         {
           "id": "A",
-          "text": "SELECT id FROM STUDENT WHERE age BETWEEN 18 AND 25 ORDER BY id"
+          "text": "SELECT id FROM STUDENT WHERE age >= 18 AND age < 25 ORDER BY id"
         },
         {
           "id": "B",
-          "text": "SELECT id FROM STUDENT WHERE age IN (18, 19, 20, 21, 22, 23, 24) ORDER BY id"
+          "text": "SELECT id FROM STUDENT WHERE age BETWEEN 18 AND 25 ORDER BY id"
         },
         {
           "id": "C",
-          "text": "SELECT id FROM STUDENT WHERE age > 18 AND age < 25 ORDER BY id"
+          "text": "SELECT id FROM STUDENT WHERE age IN (18, 19, 20, 21, 22, 23, 24) ORDER BY id"
         },
         {
           "id": "D",
-          "text": "SELECT id FROM STUDENT WHERE age >= 18 AND age < 25 ORDER BY id"
+          "text": "SELECT id FROM STUDENT WHERE age > 18 AND age < 25 ORDER BY id"
         }
       ],
-      "correctOption": "A",
+      "correctOption": "B",
       "explanation": "BETWEEN inclui os limites inferior e superior.",
       "verification": {
         "tables": [

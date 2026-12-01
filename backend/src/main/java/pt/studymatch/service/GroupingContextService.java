@@ -1,8 +1,10 @@
 package pt.studymatch.service;
 
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import pt.studymatch.domain.AppUser;
 import pt.studymatch.domain.CourseUnit;
 import pt.studymatch.domain.GroupingContext;
 import pt.studymatch.domain.Student;
@@ -13,6 +15,7 @@ import pt.studymatch.exception.CourseUnitNotFoundException;
 import pt.studymatch.exception.DuplicateGroupingContextNameException;
 import pt.studymatch.exception.GroupingContextNotFoundException;
 import pt.studymatch.exception.StudentNotFoundException;
+import pt.studymatch.repository.AppUserRepository;
 import pt.studymatch.repository.CourseUnitRepository;
 import pt.studymatch.repository.GroupingContextRepository;
 import pt.studymatch.repository.StudentRepository;
@@ -27,19 +30,25 @@ public class GroupingContextService {
     private final GroupingContextRepository groupingContextRepository;
     private final StudentRepository studentRepository;
     private final CourseUnitRepository courseUnitRepository;
+    private final AppUserRepository appUserRepository;
 
     public GroupingContextService(
         GroupingContextRepository groupingContextRepository,
         StudentRepository studentRepository,
-        CourseUnitRepository courseUnitRepository
+        CourseUnitRepository courseUnitRepository,
+        AppUserRepository appUserRepository
     ) {
         this.groupingContextRepository = groupingContextRepository;
         this.studentRepository = studentRepository;
         this.courseUnitRepository = courseUnitRepository;
+        this.appUserRepository = appUserRepository;
     }
 
     @Transactional
-    public GroupingContextResponse create(GroupingContextCreateRequest request) {
+    public GroupingContextResponse create(GroupingContextCreateRequest request,
+                                          String ownerUsername) {
+        // quem cria o contexto fica registado como dono
+        AppUser owner = findUser(ownerUsername);
         String name = request.name().trim();
 
         if (groupingContextRepository.existsByName(name)) {
@@ -51,6 +60,7 @@ public class GroupingContextService {
         Set<Student> students = findEligibleStudents(request.studentIds());
 
         GroupingContext context = new GroupingContext(name, courseUnit);
+        context.assignOwner(owner.getId());
         context.replaceEligibleStudents(students);
 
         return GroupingContextResponse.from(
@@ -61,6 +71,16 @@ public class GroupingContextService {
     @Transactional(readOnly = true)
     public List<GroupingContextResponse> findAll() {
         return groupingContextRepository.findAll().stream()
+            .map(GroupingContextResponse::from)
+            .toList();
+    }
+
+    // só os contextos do docente que está a pedir
+    @Transactional(readOnly = true)
+    public List<GroupingContextResponse> findAllOwnedBy(String username) {
+        AppUser owner = findUser(username);
+
+        return groupingContextRepository.findByOwnerUserId(owner.getId()).stream()
             .map(GroupingContextResponse::from)
             .toList();
     }
@@ -85,6 +105,12 @@ public class GroupingContextService {
         context.replaceEligibleStudents(students);
 
         return GroupingContextResponse.from(context);
+    }
+
+    // o utilizador autenticado tem de existir na base de dados
+    private AppUser findUser(String username) {
+        return appUserRepository.findByUsername(username)
+            .orElseThrow(() -> new AccessDeniedException("Unknown user"));
     }
 
     private CourseUnit findCourseUnit(String courseUnitCode) {

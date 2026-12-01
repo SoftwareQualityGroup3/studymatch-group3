@@ -4,6 +4,7 @@ import java.util.List;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -26,7 +27,9 @@ public class AcademicRecordController {
     }
 
     // post cria um registo novo para o aluno que vem no url
+    // só os serviços académicos lançam notas
     @PostMapping
+    @PreAuthorize("hasRole('SERVICOS_ACADEMICOS')")
     public ResponseEntity<AcademicRecordResponse> create(
         @PathVariable Long studentId,
         // o valid faz o spring validar o corpo com as anotações do dto antes de entrar aqui
@@ -41,7 +44,10 @@ public class AcademicRecordController {
     }
 
     // get lista todos os registos do aluno
+    // podem ver os serviços académicos e o próprio estudante
     @GetMapping
+    @PreAuthorize("hasRole('SERVICOS_ACADEMICOS') or "
+        + "(hasRole('ESTUDANTE') and @accessPolicy.isOwnStudent(authentication, #studentId))")
     public ResponseEntity<List<AcademicRecordResponse>> findByStudentId(
         @PathVariable Long studentId) {
         // se o aluno não existir o service lança exceção e fica 404

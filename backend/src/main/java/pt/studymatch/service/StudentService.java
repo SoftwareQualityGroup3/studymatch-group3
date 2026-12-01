@@ -53,6 +53,16 @@ public class StudentService {
     }
 
     /**
+     * Pesquisa para o Docente: a query não é comparada com o email.
+     */
+    public List<StudentResponse> searchWithoutEmail(String q, String course) {
+        return studentRepository.searchStudentsWithoutEmail(q, course)
+            .stream()
+            .map(StudentResponse::from)
+            .toList();
+    }
+
+    /**
      * Mantém compatibilidade caso seja chamado sem parâmetros.
      */
     public List<StudentResponse> findAll() {
