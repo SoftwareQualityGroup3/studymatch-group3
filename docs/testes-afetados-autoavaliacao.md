@@ -31,6 +31,5 @@ O perfil deixou de usar a autoavaliação e passou a combinar as notas com o tes
 
 - `service/ColdStartCalculatorTest` foi reescrito: agora testa a combinação 0,7 / 0,3 e a confiança.
 - `service/ProfileCalculatorColdStartTest` foi reescrito: agora usa resultados de testes.
-- `components/ProfileSection.test.jsx` foi atualizado com as origens `TEST` e `MIXED`.
 
 Os restantes testes da lista continuam a verificar a autoavaliação, que ainda existe.

@@ -11,11 +11,10 @@ const COMPETENCIES = [
 ]
 
 // texto para cada origem que o backend pode mandar
-// quando não há evidência o backend manda a origem a null
 const SOURCE_LABELS = {
   ACADEMIC: 'Notas',
-  TEST: 'Teste de nível',
-  MIXED: 'Notas e teste',
+  SELF_ASSESSMENT: 'Autoavaliação',
+  MIXED: 'Notas e autoavaliação',
 }
 
 // nome do evento que avisa que o perfil mudou

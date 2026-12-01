@@ -6,11 +6,8 @@ import java.util.Map;
 
 public class StudentProfile {
 
-    /**
-     * Resultado de uma competência.
-     * score e source são null quando não há qualquer evidência.
-     * confidence vai de 0 a 1.
-     */
+    // Guarda o resultado calculado de uma competência.
+    // score e source são null sem qualquer evidência; confidence vai de 0 a 1.
     public record CompetencyResult(
         Double score,
         int evidenceCount,
@@ -20,9 +17,13 @@ public class StudentProfile {
 
     private final Map<Competency, CompetencyResult> profiles;
 
-    public StudentProfile(Map<Competency, CompetencyResult> profiles) {
-        // Cópia protegida contra alterações diretas.
-        this.profiles = Collections.unmodifiableMap(new EnumMap<>(profiles));
+    public StudentProfile(
+        Map<Competency, CompetencyResult> profiles) {
+
+        // Guarda os perfis de cada competência num mapa.
+        // Depois de guardado, o mapa fica protegido contra alterações diretas.
+        this.profiles = Collections.unmodifiableMap(
+            new EnumMap<>(profiles));
     }
 
     public Map<Competency, CompetencyResult> getProfiles() {

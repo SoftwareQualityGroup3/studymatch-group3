@@ -18,7 +18,7 @@ afterEach(() => {
 const PROFILE = {
   profiles: {
     PROGRAMMING: { score: 15.38, evidenceCount: 2, source: 'MIXED' },
-    MATHEMATICS: { score: 12, evidenceCount: 1, source: 'TEST' },
+    MATHEMATICS: { score: 12, evidenceCount: 0, source: 'SELF_ASSESSMENT' },
     DATABASES: { score: null, evidenceCount: 0, source: 'ACADEMIC' },
     SOFTWARE_ENGINEERING: { score: null, evidenceCount: 0, source: 'ACADEMIC' },
   },
@@ -57,8 +57,8 @@ describe('ProfileSection', () => {
 
     await screen.findByRole('table')
     expect(getStudentProfile).toHaveBeenCalledWith(4)
-    expect(rowOf('Programação')).toEqual(['Programação', '15.38 / 20', '2', 'Notas e teste'])
-    expect(rowOf('Matemática')).toEqual(['Matemática', '12.00 / 20', '1', 'Teste de nível'])
+    expect(rowOf('Programação')).toEqual(['Programação', '15.38 / 20', '2', 'Notas e autoavaliação'])
+    expect(rowOf('Matemática')).toEqual(['Matemática', '12.00 / 20', '0', 'Autoavaliação'])
   })
 
   it('mostra "Sem dados" quando a pontuação é null e nunca 0', async () => {
