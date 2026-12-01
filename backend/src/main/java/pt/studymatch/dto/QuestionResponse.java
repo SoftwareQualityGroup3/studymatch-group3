@@ -14,13 +14,22 @@ public record QuestionResponse(
     String statement,
     List<Option> options,
     long timeLimitSeconds,
-    Instant deadline
+    Instant deadline,
+    // só nos problemas de Programação; null nas perguntas de escolha múltipla
+    ProgrammingInfo programming
 ) {
+
+    /** Pergunta de escolha múltipla. */
+    public QuestionResponse(int position, int totalItems, String statement, List<Option> options,
+                            long timeLimitSeconds, Instant deadline) {
+        this(position, totalItems, statement, options, timeLimitSeconds, deadline, null);
+    }
 
     public record Option(String id, String text) {
     }
 
-    public static QuestionResponse from(TestAnswer item, int totalItems, Duration timeLimit) {
+    public static QuestionResponse from(TestAnswer item, int totalItems, Duration timeLimit,
+                                        ProgrammingInfo programming) {
         Question question = item.getQuestion();
 
         // Os problemas de Programação não têm opções.
@@ -38,7 +47,8 @@ public record QuestionResponse(
             question.getStatement(),
             options,
             timeLimit.toSeconds(),
-            item.getStartedAt().plus(timeLimit)
+            item.getStartedAt().plus(timeLimit),
+            programming
         );
     }
 }
