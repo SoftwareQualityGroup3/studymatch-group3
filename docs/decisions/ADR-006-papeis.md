@@ -88,7 +88,7 @@ Os contextos criados antes desta migração não têm dono: só os Serviços Aca
 consultam.
 
 Os testes de nível (S3-02) são exclusivos do próprio estudante: os Docentes, os
-Serviços Académicos e os outros estudantes recebem **403** nos quatro endpoints.
+Serviços Académicos e os outros estudantes recebem **403** nos cinco endpoints.
 
 Os endpoints de grupos (S3-16) devem seguir estas regras quando forem integrados.
 
