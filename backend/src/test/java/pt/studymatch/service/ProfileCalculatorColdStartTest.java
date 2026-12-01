@@ -1,212 +1,98 @@
 package pt.studymatch.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
-
 import org.junit.jupiter.api.Test;
-
 import pt.studymatch.domain.AcademicRecord;
 import pt.studymatch.domain.AcademicYear;
 import pt.studymatch.domain.Competency;
 import pt.studymatch.domain.CourseUnit;
 import pt.studymatch.domain.ProfileSource;
-import pt.studymatch.domain.SelfAssessment;
 import pt.studymatch.domain.Student;
 import pt.studymatch.domain.StudentProfile;
 
+// substitui os testes da autoavaliação: a regra mudou com o ADR-004
 class ProfileCalculatorColdStartTest {
 
-    private final ProfileCalculator calculator =
-        new ProfileCalculator();
+    private final ProfileCalculator calculator = new ProfileCalculator();
 
-    /*
-     * Sem resultados académicos:
-     * a pontuação vem apenas da autoavaliação.
-     *
-     * Autoavaliação 4 -> 16 pontos.
-     */
+    private StudentProfile.CompetencyResult programming(List<AcademicRecord> records,
+                                                        Map<Competency, Double> tests) {
+        return calculator.calculate(records, tests).getProfile(Competency.PROGRAMMING);
+    }
+
     @Test
-    void usesSelfAssessmentWhenThereIsNoAcademicEvidence() {
-
-        Student student = createStudent();
-
-        SelfAssessment selfAssessment =
-            new SelfAssessment(
-                student,
-                Competency.PROGRAMMING,
-                4);
-
-        StudentProfile profile =
-            calculator.calculate(
-                List.of(),
-                List.of(selfAssessment));
-
-        StudentProfile.CompetencyResult result =
-            profile.getProfile(Competency.PROGRAMMING);
+    void usesTheTestWhenThereAreNoGrades() {
+        var result = programming(List.of(), Map.of(Competency.PROGRAMMING, 16.0));
 
         assertEquals(16.0, result.score(), 0.001);
-        assertEquals(0, result.evidenceCount());
-        assertEquals(
-            ProfileSource.SELF_ASSESSMENT,
-            result.source());
-    }
-
-    /*
-     * Uma evidência académica com nota 12
-     * e autoavaliação 4 -> 16.
-     *
-     * academicWeight = 1 / 1.5
-     *
-     * resultado ~= 13.33
-     */
-    @Test
-    void mixesAcademicScoreAndSelfAssessmentWithOneEvidence() {
-
-        Student student = createStudent();
-
-        AcademicRecord record =
-            createProgrammingRecord(
-                student,
-                "UC1",
-                12);
-
-        SelfAssessment selfAssessment =
-            new SelfAssessment(
-                student,
-                Competency.PROGRAMMING,
-                4);
-
-        StudentProfile profile =
-            calculator.calculate(
-                List.of(record),
-                List.of(selfAssessment));
-
-        StudentProfile.CompetencyResult result =
-            profile.getProfile(Competency.PROGRAMMING);
-
-        assertEquals(13.3333, result.score(), 0.001);
         assertEquals(1, result.evidenceCount());
-        assertEquals(
-            ProfileSource.MIXED,
-            result.source());
+        assertEquals(ProfileSource.TEST, result.source());
+        assertEquals(0.3333, result.confidence(), 0.001);
     }
 
-    /*
-     * Três evidências académicas, todas com nota 12,
-     * e a mesma autoavaliação 4 -> 16.
-     *
-     * Com mais evidências, a influência da
-     * autoavaliação diminui.
-     *
-     * resultado ~= 12.57
-     */
     @Test
-    void selfAssessmentHasLessInfluenceWithThreeEvidences() {
+    void mixesGradesAndTest() {
+        var result = programming(List.of(record("UC1", 12)),
+            Map.of(Competency.PROGRAMMING, 18.0));
 
-        Student student = createStudent();
-
-        AcademicRecord record1 =
-            createProgrammingRecord(
-                student,
-                "UC1",
-                12);
-
-        AcademicRecord record2 =
-            createProgrammingRecord(
-                student,
-                "UC2",
-                12);
-
-        AcademicRecord record3 =
-            createProgrammingRecord(
-                student,
-                "UC3",
-                12);
-
-        SelfAssessment selfAssessment =
-            new SelfAssessment(
-                student,
-                Competency.PROGRAMMING,
-                4);
-
-        StudentProfile profile =
-            calculator.calculate(
-                List.of(
-                    record1,
-                    record2,
-                    record3),
-                List.of(selfAssessment));
-
-        StudentProfile.CompetencyResult result =
-            profile.getProfile(Competency.PROGRAMMING);
-
-        assertEquals(12.5714, result.score(), 0.001);
-        assertEquals(3, result.evidenceCount());
-        assertEquals(
-            ProfileSource.MIXED,
-            result.source());
+        assertEquals(13.8, result.score(), 0.001);
+        assertEquals(2, result.evidenceCount());
+        assertEquals(ProfileSource.MIXED, result.source());
+        assertEquals(0.5, result.confidence(), 0.001);
     }
 
-    /*
-     * Sem autoavaliação deve continuar
-     * o comportamento original do S2-07.
-     */
     @Test
-    void keepsAcademicBehaviourWithoutSelfAssessment() {
+    void moreGradesRaiseTheConfidenceButNotTheWeights() {
+        var result = programming(
+            List.of(record("UC1", 12), record("UC2", 12), record("UC3", 12)),
+            Map.of(Competency.PROGRAMMING, 18.0));
 
-        Student student = createStudent();
+        // a nota continua 70/30; só a confiança sobe: 4 / 6
+        assertEquals(13.8, result.score(), 0.001);
+        assertEquals(4, result.evidenceCount());
+        assertEquals(0.6667, result.confidence(), 0.001);
+    }
 
-        AcademicRecord record =
-            createProgrammingRecord(
-                student,
-                "UC1",
-                12);
-
-        StudentProfile profile =
-            calculator.calculate(
-                List.of(record));
-
-        StudentProfile.CompetencyResult result =
-            profile.getProfile(Competency.PROGRAMMING);
+    @Test
+    void usesOnlyTheGradesWhenThereIsNoTest() {
+        var result = programming(List.of(record("UC1", 12)), Map.of());
 
         assertEquals(12.0, result.score(), 0.001);
         assertEquals(1, result.evidenceCount());
-        assertEquals(
-            ProfileSource.ACADEMIC,
-            result.source());
+        assertEquals(ProfileSource.ACADEMIC, result.source());
     }
 
-    private Student createStudent() {
-        return new Student(
-            "51732",
-            "Joao Xavier",
-            "joao@example.com",
-            "Engenharia Informatica",
-            3);
+    @Test
+    void withoutEvidenceNothingIsInvented() {
+        var result = programming(List.of(), Map.of());
+
+        assertNull(result.score());
+        assertNull(result.source());
+        assertEquals(0, result.evidenceCount());
+        assertEquals(0.0, result.confidence(), 0.001);
     }
 
-    private AcademicRecord createProgrammingRecord(
-        Student student,
-        String courseUnitCode,
-        int grade) {
+    @Test
+    void aTestOnlyAffectsItsOwnCompetency() {
+        StudentProfile profile =
+            calculator.calculate(List.of(), Map.of(Competency.DATABASES, 10.0));
 
-        CourseUnit courseUnit =
-            new CourseUnit(
-                courseUnitCode,
-                "Course Unit " + courseUnitCode,
-                6,
-                Map.of(
-                    Competency.PROGRAMMING,
-                    1.0));
+        assertEquals(10.0, profile.getProfile(Competency.DATABASES).score(), 0.001);
+        assertNull(profile.getProfile(Competency.PROGRAMMING).score());
+    }
 
-        return new AcademicRecord(
-            student,
-            courseUnit,
-            new AcademicYear("2026/27"),
-            1,
+    // nota numa unidade curricular que só conta para Programação
+    private AcademicRecord record(String code, int grade) {
+        Student student = new Student("1001", "Ana", "ana@example.com", "LEI", 3);
+        CourseUnit courseUnit = new CourseUnit(code, "Unidade " + code, 6,
+            Map.of(Competency.PROGRAMMING, 1.0));
+
+        return new AcademicRecord(student, courseUnit, new AcademicYear("2026/27"), 1,
             BigDecimal.valueOf(grade));
     }
 }

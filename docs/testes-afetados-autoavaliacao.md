@@ -23,3 +23,13 @@ Estes testes continuam a passar e terão de ser revistos quando ela deixar de se
 | `components/ProfileSection.test.jsx` | Apresentação do perfil |
 | `pages/StudentDetailPage.test.jsx` | Página do estudante |
 | `api/students.test.js` | Chamadas à API |
+
+## Atualização na S3-03 (#112)
+
+O perfil deixou de usar a autoavaliação e passou a combinar as notas com o teste de nível
+(ADR-004). Por isso:
+
+- `service/ColdStartCalculatorTest` foi reescrito: agora testa a combinação 0,7 / 0,3 e a confiança.
+- `service/ProfileCalculatorColdStartTest` foi reescrito: agora usa resultados de testes.
+
+Os restantes testes da lista continuam a verificar a autoavaliação, que ainda existe.

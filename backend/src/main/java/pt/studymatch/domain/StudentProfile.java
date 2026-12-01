@@ -7,10 +7,12 @@ import java.util.Map;
 public class StudentProfile {
 
     // Guarda o resultado calculado de uma competência.
+    // score e source são null sem qualquer evidência; confidence vai de 0 a 1.
     public record CompetencyResult(
         Double score,
         int evidenceCount,
-        ProfileSource source) {
+        ProfileSource source,
+        double confidence) {
     }
 
     private final Map<Competency, CompetencyResult> profiles;
