@@ -1,9 +1,5 @@
 package pt.studymatch.service;
 
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Set;
-
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,10 +20,10 @@ import pt.studymatch.repository.CourseUnitRepository;
 import pt.studymatch.repository.GroupingContextRepository;
 import pt.studymatch.repository.StudentRepository;
 
-/**
- * Regras dos contextos de agrupamento: criar, listar, consultar
- * e trocar os estudantes elegíveis.
- */
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+
 @Service
 public class GroupingContextService {
 
@@ -36,7 +32,6 @@ public class GroupingContextService {
     private final CourseUnitRepository courseUnitRepository;
     private final AppUserRepository appUserRepository;
 
-    // O Spring entrega os repositórios (injeção de dependências).
     public GroupingContextService(
         GroupingContextRepository groupingContextRepository,
         StudentRepository studentRepository,
@@ -49,14 +44,13 @@ public class GroupingContextService {
         this.appUserRepository = appUserRepository;
     }
 
-    // Cria o contexto e regista quem o criou como dono.
     @Transactional
     public GroupingContextResponse create(GroupingContextCreateRequest request,
                                           String ownerUsername) {
+        // quem cria o contexto fica registado como dono
         AppUser owner = findUser(ownerUsername);
         String name = request.name().trim();
 
-        // Não pode haver dois contextos com o mesmo nome (409).
         if (groupingContextRepository.existsByName(name)) {
             throw new DuplicateGroupingContextNameException(name);
         }
@@ -74,7 +68,6 @@ public class GroupingContextService {
         );
     }
 
-    // Todos os contextos (usado pelos Serviços Académicos).
     @Transactional(readOnly = true)
     public List<GroupingContextResponse> findAll() {
         return groupingContextRepository.findAll().stream()
@@ -82,7 +75,7 @@ public class GroupingContextService {
             .toList();
     }
 
-    // Só os contextos do docente que está a pedir.
+    // só os contextos do docente que está a pedir
     @Transactional(readOnly = true)
     public List<GroupingContextResponse> findAllOwnedBy(String username) {
         AppUser owner = findUser(username);
@@ -92,7 +85,6 @@ public class GroupingContextService {
             .toList();
     }
 
-    // Um contexto pelo id; se não existir, 404.
     @Transactional(readOnly = true)
     public GroupingContextResponse findById(Long id) {
         GroupingContext context = groupingContextRepository.findById(id)
@@ -101,7 +93,6 @@ public class GroupingContextService {
         return GroupingContextResponse.from(context);
     }
 
-    // Substitui a lista de estudantes elegíveis.
     @Transactional
     public GroupingContextResponse replaceStudents(
         Long id,
@@ -113,17 +104,15 @@ public class GroupingContextService {
         Set<Student> students = findEligibleStudents(request.studentIds());
         context.replaceEligibleStudents(students);
 
-        // Não é preciso save: as alterações são gravadas no fim da transação.
         return GroupingContextResponse.from(context);
     }
 
-    // O utilizador autenticado tem de existir na base de dados.
+    // o utilizador autenticado tem de existir na base de dados
     private AppUser findUser(String username) {
         return appUserRepository.findByUsername(username)
             .orElseThrow(() -> new AccessDeniedException("Unknown user"));
     }
 
-    // A unidade curricular é opcional; se vier, tem de existir.
     private CourseUnit findCourseUnit(String courseUnitCode) {
         if (courseUnitCode == null || courseUnitCode.isBlank()) {
             return null;
@@ -135,13 +124,11 @@ public class GroupingContextService {
             );
     }
 
-    // Valida a lista de ids e carrega os estudantes.
     private Set<Student> findEligibleStudents(List<Long> studentIds) {
         if (studentIds == null || studentIds.isEmpty()) {
             throw new IllegalArgumentException("Student list must not be empty");
         }
 
-        // Um Set não aceita repetidos: se ficar mais pequeno, havia ids repetidos.
         Set<Long> uniqueIds = new LinkedHashSet<>(studentIds);
 
         if (uniqueIds.size() != studentIds.size()) {

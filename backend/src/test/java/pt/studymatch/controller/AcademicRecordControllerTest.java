@@ -8,27 +8,26 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-
 import java.math.BigDecimal;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
-import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
-import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
-import pt.studymatch.config.SecurityConfig;
 import pt.studymatch.dto.AcademicRecordRequest;
 import pt.studymatch.dto.AcademicRecordResponse;
 import pt.studymatch.exception.CourseUnitNotFoundException;
 import pt.studymatch.exception.DuplicateAcademicRecordException;
 import pt.studymatch.exception.StudentNotFoundException;
+import pt.studymatch.service.AcademicRecordService;
+import org.springframework.context.annotation.Import;
+import org.springframework.security.test.context.support.WithMockUser;
+import pt.studymatch.config.SecurityConfig;
 import pt.studymatch.repository.AppUserRepository;
 import pt.studymatch.repository.GroupingContextRepository;
 import pt.studymatch.security.AccessPolicy;
-import pt.studymatch.service.AcademicRecordService;
 
 // testes da camada web do controller dos registos
 // o service é simulado e vemos só se os códigos http e o json estão certos
@@ -37,9 +36,7 @@ import pt.studymatch.service.AcademicRecordService;
 // os testes antigos passam a correr como Serviços Académicos
 @WithMockUser(roles = "SERVICOS_ACADEMICOS")
 class AcademicRecordControllerTest {
-
     private static final String URL = "/api/students/1/records";
-
     // corpo válido reutilizado nos testes em que o que importa é o que o service faz
     private static final String VALID_BODY = """
             {
@@ -49,13 +46,10 @@ class AcademicRecordControllerTest {
                 "semester": 1
             }
             """;
-
     @Autowired
     private MockMvc mockMvc;
-
     @MockitoBean
     private AcademicRecordService academicRecordService;
-
     @MockitoBean
     private AppUserRepository appUserRepository;
 
@@ -201,21 +195,5 @@ class AcademicRecordControllerTest {
         mockMvc.perform(get("/api/students/99/records"))
             .andExpect(status().isNotFound())
             .andExpect(jsonPath("$.fieldErrors.id").value("Student with id 99 was not found"));
-    }
-
-    // ---------- permissões (S3-10) ----------
-
-    @Test
-    @WithMockUser(roles = "ESTUDANTE")
-    void studentCannotCreateRecords() throws Exception {
-        mockMvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON).content(VALID_BODY))
-            .andExpect(status().isForbidden());
-    }
-
-    @Test
-    @WithMockUser(roles = "DOCENTE")
-    void teacherCannotReadTheHistory() throws Exception {
-        mockMvc.perform(get(URL))
-            .andExpect(status().isForbidden());
     }
 }

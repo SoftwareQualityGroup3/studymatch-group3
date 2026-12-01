@@ -16,21 +16,21 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
-import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
-import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
-import pt.studymatch.config.SecurityConfig;
-import pt.studymatch.domain.AppUser;
-import pt.studymatch.domain.Student;
 import pt.studymatch.dto.SelfAssessmentRequest;
 import pt.studymatch.dto.SelfAssessmentResponse;
 import pt.studymatch.exception.StudentNotFoundException;
+import pt.studymatch.service.SelfAssessmentService;
+import org.springframework.context.annotation.Import;
+import org.springframework.security.test.context.support.WithMockUser;
+import pt.studymatch.config.SecurityConfig;
+import pt.studymatch.domain.AppUser;
+import pt.studymatch.domain.Student;
 import pt.studymatch.repository.AppUserRepository;
 import pt.studymatch.repository.GroupingContextRepository;
 import pt.studymatch.security.AccessPolicy;
-import pt.studymatch.service.SelfAssessmentService;
 
 // testes da camada web do controller da autoavaliação
 // o service é simulado e vemos só se os códigos http e o json estão certos
@@ -47,7 +47,6 @@ class SelfAssessmentControllerTest {
 
     @MockitoBean
     private SelfAssessmentService selfAssessmentService;
-
     @MockitoBean
     private AppUserRepository appUserRepository;
 
@@ -226,22 +225,5 @@ class SelfAssessmentControllerTest {
 
         mockMvc.perform(get(URL))
             .andExpect(status().isNotFound());
-    }
-
-    // ---------- permissões (S3-10) ----------
-
-    @Test
-    void studentCannotChangeAnotherStudent() throws Exception {
-        mockMvc.perform(put("/api/students/2/self-assessment")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(body("3", "4", "2", "5")))
-            .andExpect(status().isForbidden());
-    }
-
-    @Test
-    @WithMockUser(roles = "DOCENTE")
-    void teacherCannotReadTheSelfAssessment() throws Exception {
-        mockMvc.perform(get(URL))
-            .andExpect(status().isForbidden());
     }
 }

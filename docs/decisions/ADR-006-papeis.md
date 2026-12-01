@@ -70,6 +70,10 @@ SA = Serviços Académicos. "Próprio" = o estudante ligado ao utilizador.
 | `POST /api/students/{id}/records` | não | não | sim |
 | `GET /api/students/{id}/self-assessment` | próprio | não | sim |
 | `PUT /api/students/{id}/self-assessment` | próprio | não | não |
+| `GET /api/students/{id}/tests` | próprio | não | não |
+| `POST /api/students/{id}/tests/{competency}` | próprio | não | não |
+| `GET /api/students/{id}/tests/{competency}` | próprio | não | não |
+| `PUT /api/students/{id}/tests/{competency}/answer` | próprio | não | não |
 | `POST /api/grouping-contexts` | não | sim, fica dono | não |
 | `GET /api/grouping-contexts` | não | os seus | todos |
 | `GET /api/grouping-contexts/{id}` | não | se for dono | sim |
@@ -82,8 +86,10 @@ O dono de um contexto é guardado em `grouping_context.owner_user_id` (migraçã
 Os contextos criados antes desta migração não têm dono: só os Serviços Académicos os
 consultam.
 
-Os endpoints de grupos (S3-16) e dos testes de nível (S3-02) devem seguir estas regras
-quando forem integrados.
+Os testes de nível (S3-02) são exclusivos do próprio estudante: os Docentes, os
+Serviços Académicos e os outros estudantes recebem **403** nos quatro endpoints.
+
+Os endpoints de grupos (S3-16) devem seguir estas regras quando forem integrados.
 
 ### Respostas de erro
 

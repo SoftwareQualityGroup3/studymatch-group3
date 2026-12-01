@@ -70,6 +70,7 @@ public class GroupingContext {
         eligibleStudents.clear();
         eligibleStudents.addAll(students);
     }
+
     /** Define o dono do contexto, no momento em que é criado. */
     public void assignOwner(Long ownerUserId) {
         this.ownerUserId = ownerUserId;
@@ -84,7 +85,6 @@ public class GroupingContext {
     public Long getOwnerUserId() {
         return ownerUserId;
     }
-
 
     public Long getId() {
         return id;
