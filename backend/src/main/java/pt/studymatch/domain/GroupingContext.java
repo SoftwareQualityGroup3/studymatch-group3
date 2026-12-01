@@ -26,6 +26,10 @@ public class GroupingContext {
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
+    // Id do utilizador (docente) que criou o contexto; null se não tiver dono.
+    @Column(name = "owner_user_id")
+    private Long ownerUserId;
+
     @ManyToMany
     @JoinTable(
         name = "grouping_context_student",
@@ -65,6 +69,21 @@ public class GroupingContext {
     public void replaceEligibleStudents(Set<Student> students) {
         eligibleStudents.clear();
         eligibleStudents.addAll(students);
+    }
+
+    /** Define o dono do contexto, no momento em que é criado. */
+    public void assignOwner(Long ownerUserId) {
+        this.ownerUserId = ownerUserId;
+    }
+
+    /** Verdadeiro se este utilizador é o dono do contexto. */
+    public boolean isOwnedBy(Long userId) {
+        // Um contexto sem dono não pertence a ninguém.
+        return ownerUserId != null && ownerUserId.equals(userId);
+    }
+
+    public Long getOwnerUserId() {
+        return ownerUserId;
     }
 
     public Long getId() {

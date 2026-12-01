@@ -2,6 +2,7 @@ package pt.studymatch.controller;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -10,6 +11,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.util.Optional;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -23,13 +26,18 @@ import pt.studymatch.service.SelfAssessmentService;
 import org.springframework.context.annotation.Import;
 import org.springframework.security.test.context.support.WithMockUser;
 import pt.studymatch.config.SecurityConfig;
+import pt.studymatch.domain.AppUser;
+import pt.studymatch.domain.Student;
 import pt.studymatch.repository.AppUserRepository;
+import pt.studymatch.repository.GroupingContextRepository;
+import pt.studymatch.security.AccessPolicy;
 
 // testes da camada web do controller da autoavaliação
 // o service é simulado e vemos só se os códigos http e o json estão certos
 @WebMvcTest(SelfAssessmentController.class)
-@Import(SecurityConfig.class)
-@WithMockUser
+@Import({SecurityConfig.class, AccessPolicy.class})
+// os testes antigos passam a correr como a própria estudante
+@WithMockUser(username = "ana", roles = "ESTUDANTE")
 class SelfAssessmentControllerTest {
 
     private static final String URL = "/api/students/1/self-assessment";
@@ -41,6 +49,20 @@ class SelfAssessmentControllerTest {
     private SelfAssessmentService selfAssessmentService;
     @MockitoBean
     private AppUserRepository appUserRepository;
+
+    // a AccessPolicy precisa deste repositório
+    @MockitoBean
+    private GroupingContextRepository groupingContextRepository;
+
+    // liga a utilizadora "ana" ao estudante 1, antes de cada teste
+    @BeforeEach
+    void linkAnaToStudentOne() {
+        Student student = mock(Student.class);
+        when(student.getId()).thenReturn(1L);
+        AppUser ana = mock(AppUser.class);
+        when(ana.getStudent()).thenReturn(student);
+        when(appUserRepository.findByUsername("ana")).thenReturn(Optional.of(ana));
+    }
 
     // monta um corpo de pedido com os valores que quisermos para testar casos inválidos
     private static String body(String programming, String mathematics,

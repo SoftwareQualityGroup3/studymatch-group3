@@ -1,6 +1,7 @@
 package pt.studymatch.controller;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -10,6 +11,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -20,8 +23,10 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import pt.studymatch.config.SecurityConfig;
+import pt.studymatch.domain.AppUser;
 import pt.studymatch.domain.Competency;
 import pt.studymatch.domain.SessionStatus;
+import pt.studymatch.domain.Student;
 import pt.studymatch.dto.AnswerRequest;
 import pt.studymatch.dto.QuestionResponse;
 import pt.studymatch.dto.TestSessionResponse;
@@ -30,14 +35,16 @@ import pt.studymatch.exception.TestConflictException;
 import pt.studymatch.exception.TestSessionNotFoundException;
 import pt.studymatch.exception.TestUnavailableException;
 import pt.studymatch.repository.AppUserRepository;
+import pt.studymatch.repository.GroupingContextRepository;
+import pt.studymatch.security.AccessPolicy;
 import pt.studymatch.service.LevelTestService;
 
 // testa só a camada web: códigos HTTP e JSON; o serviço é simulado
 @WebMvcTest(LevelTestController.class)
-// carrega as regras de segurança verdadeiras
-@Import(SecurityConfig.class)
-// por omissão, os testes correm com um utilizador autenticado
-@WithMockUser
+// carrega as regras de segurança verdadeiras e as regras de propriedade
+@Import({SecurityConfig.class, AccessPolicy.class})
+// por omissão, os testes correm como a própria estudante
+@WithMockUser(username = "ana", roles = "ESTUDANTE")
 class LevelTestControllerTest {
 
     private static final String URL = "/api/students/1/tests";
@@ -52,6 +59,20 @@ class LevelTestControllerTest {
     // o SecurityConfig precisa deste repositório
     @MockitoBean
     private AppUserRepository appUserRepository;
+
+    // a AccessPolicy precisa deste repositório
+    @MockitoBean
+    private GroupingContextRepository groupingContextRepository;
+
+    // liga a utilizadora "ana" ao estudante 1, antes de cada teste
+    @BeforeEach
+    void linkAnaToStudentOne() {
+        Student student = mock(Student.class);
+        when(student.getId()).thenReturn(1L);
+        AppUser ana = mock(AppUser.class);
+        when(ana.getStudent()).thenReturn(student);
+        when(appUserRepository.findByUsername("ana")).thenReturn(Optional.of(ana));
+    }
 
     // resposta de exemplo com o primeiro item
     private static TestSessionResponse firstItem() {
