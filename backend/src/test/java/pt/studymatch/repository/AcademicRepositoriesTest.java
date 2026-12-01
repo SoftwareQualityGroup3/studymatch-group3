@@ -12,6 +12,7 @@ import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
+import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import org.springframework.dao.DataIntegrityViolationException;
 
 import pt.studymatch.domain.AcademicRecord;
@@ -19,13 +20,8 @@ import pt.studymatch.domain.AcademicYear;
 import pt.studymatch.domain.Competency;
 import pt.studymatch.domain.CourseUnit;
 import pt.studymatch.domain.Student;
-import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 
-@DataJpaTest(properties = {
-    "spring.datasource.url=jdbc:h2:mem:academic-repositories;DB_CLOSE_DELAY=-1;NON_KEYWORDS=VALUE",
-    "spring.flyway.enabled=false",
-    "spring.jpa.hibernate.ddl-auto=create-drop"
-})
+@DataJpaTest(properties = "spring.jpa.hibernate.ddl-auto=validate")
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 class AcademicRepositoriesTest {
 
@@ -43,23 +39,29 @@ class AcademicRepositoriesTest {
 
     @Test
     void findsAcademicRecordsAndCourseUnitById() {
-        Student student = studentRepository.saveAndFlush(student());
+        Student student = studentRepository.saveAndFlush(student("TEST-REPO-1"));
+        Student otherStudent =
+            studentRepository.saveAndFlush(student("TEST-REPO-2"));
         CourseUnit courseUnit = courseUnitRepository.saveAndFlush(
-            courseUnit("UC1"));
+            courseUnit("TEST-UC-1"));
 
         academicRecordRepository.saveAndFlush(
             record(student, courseUnit, 16));
+        academicRecordRepository.saveAndFlush(
+            record(otherStudent, courseUnit, 18));
 
         entityManager.clear();
 
-        assertEquals(
-            1,
-            academicRecordRepository.findByStudent_Id(student.getId()).size());
+        var records = academicRecordRepository
+            .findByStudent_Id(student.getId());
+        assertEquals(1, records.size());
+        assertEquals(student.getId(), records.get(0).getStudent().getId());
         assertTrue(academicRecordRepository
             .existsByStudent_IdAndCourseUnit_Code(
-                student.getId(), "UC1"));
+                student.getId(), "TEST-UC-1"));
 
-        CourseUnit loaded = courseUnitRepository.findById("UC1").orElseThrow();
+        CourseUnit loaded = courseUnitRepository.findById("TEST-UC-1")
+            .orElseThrow();
         assertEquals(
             1.0,
             loaded.weightFor(Competency.PROGRAMMING),
@@ -68,9 +70,9 @@ class AcademicRepositoriesTest {
 
     @Test
     void rejectsDuplicateStudentAndCourseUnitRecord() {
-        Student student = studentRepository.saveAndFlush(student());
+        Student student = studentRepository.saveAndFlush(student("TEST-REPO-3"));
         CourseUnit courseUnit = courseUnitRepository.saveAndFlush(
-            courseUnit("UC1"));
+            courseUnit("TEST-UC-2"));
 
         academicRecordRepository.saveAndFlush(
             record(student, courseUnit, 16));
@@ -81,19 +83,19 @@ class AcademicRepositoriesTest {
                 record(student, courseUnit, 18)));
     }
 
-    private static Student student() {
+    private static Student student(String number) {
         return new Student(
-            "51732",
-            "Joao Xavier",
-            "joao@example.com",
-            "Engenharia Informatica",
+            number,
+            "Estudante de Teste",
+            "estudante.teste@example.com",
+            "Curso de Teste",
             3);
     }
 
     private static CourseUnit courseUnit(String code) {
         return new CourseUnit(
             code,
-            "Unidade " + code,
+            "Unidade de Teste",
             6,
             Map.of(Competency.PROGRAMMING, 1.0));
     }

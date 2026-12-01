@@ -213,7 +213,12 @@ class ProfileCalculatorTest {
     }
 
     private Student createStudent() {
-        return new Student("51732", "Joao Xavier", "joao@example.com", "Engenharia Informatica", 3);
+        return new Student(
+            "TEST-CALCULATOR-1",
+            "Estudante de Teste",
+            "estudante.teste@example.com",
+            "Curso de Teste",
+            3);
     }
 
     // Cria um resultado académico com a unidade, nota e pesos indicados

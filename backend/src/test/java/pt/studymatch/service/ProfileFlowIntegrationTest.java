@@ -8,6 +8,7 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.transaction.annotation.Transactional;
 
 import pt.studymatch.StudyMatchApplication;
 import pt.studymatch.domain.AcademicRecord;
@@ -24,15 +25,10 @@ import pt.studymatch.repository.StudentRepository;
 @SpringBootTest(
     classes = StudyMatchApplication.class,
     properties = {
-        "spring.datasource.url=jdbc:h2:mem:profile-flow;DB_CLOSE_DELAY=-1;MODE=MySQL;NON_KEYWORDS=VALUE",
-        "spring.datasource.driver-class-name=org.h2.Driver",
-        "spring.datasource.username=sa",
-        "spring.datasource.password=",
-        "spring.jpa.hibernate.ddl-auto=create-drop",
-        "spring.flyway.enabled=false",
         "studymatch.bootstrap.admin-username=",
         "studymatch.bootstrap.admin-password="
     })
+@Transactional
 class ProfileFlowIntegrationTest {
 
     @Autowired
@@ -51,16 +47,16 @@ class ProfileFlowIntegrationTest {
     void calculatesProfileFromPersistedAcademicRecord() {
         Student student = studentRepository.saveAndFlush(
             new Student(
-                "51732",
-                "Joao Xavier",
-                "joao@example.com",
-                "Engenharia Informatica",
+                "TEST-PROFILE-1",
+                "Estudante de Teste",
+                "estudante.teste@example.com",
+                "Curso de Teste",
                 3));
 
         CourseUnit courseUnit = courseUnitRepository.saveAndFlush(
             new CourseUnit(
-                "UC1",
-                "Unidade 1",
+                "TEST-PROFILE-UC",
+                "Unidade de Teste",
                 6,
                 Map.of(Competency.PROGRAMMING, 1.0)));
 
@@ -74,7 +70,6 @@ class ProfileFlowIntegrationTest {
 
         StudentProfile profile =
             profileService.getProfileForStudent(student.getId());
-
         StudentProfile.CompetencyResult result =
             profile.getProfile(Competency.PROGRAMMING);
 
