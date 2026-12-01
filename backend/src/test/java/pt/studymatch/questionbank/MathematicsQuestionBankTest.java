@@ -141,6 +141,52 @@ class MathematicsQuestionBankTest {
     }
 
     @Test
+    void correctOptionsAreSpreadAcrossAllLetters() {
+        Map<String, Integer> counts = new HashMap<>();
+
+        for (JsonNode question : root.path("questions")) {
+            counts.merge(question.path("correctOption").asText(), 1, Integer::sum);
+        }
+
+        for (String letter : new String[] {"A", "B", "C", "D"}) {
+            int count = counts.getOrDefault(letter, 0);
+
+            assertTrue(
+                count >= 8 && count <= 12,
+                "A opção " + letter + " é a certa em " + count
+                    + " perguntas; esperado entre 8 e 12"
+            );
+        }
+    }
+
+    @Test
+    void correctLetterDoesNotRevealTheLevelParity() {
+        Set<String> oddLevelLetters = new HashSet<>();
+        Set<String> evenLevelLetters = new HashSet<>();
+
+        for (JsonNode question : root.path("questions")) {
+            String letter = question.path("correctOption").asText();
+
+            if (question.path("level").asInt() % 2 == 1) {
+                oddLevelLetters.add(letter);
+            } else {
+                evenLevelLetters.add(letter);
+            }
+        }
+
+        assertEquals(
+            Set.of("A", "B", "C", "D"),
+            oddLevelLetters,
+            "Níveis ímpares devem ter as quatro letras como certa"
+        );
+        assertEquals(
+            Set.of("A", "B", "C", "D"),
+            evenLevelLetters,
+            "Níveis pares devem ter as quatro letras como certa"
+        );
+    }
+
+    @Test
     void topicsMatchTheLevelRanges() {
         for (JsonNode question : root.path("questions")) {
             String id = question.path("id").asText();

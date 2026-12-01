@@ -19,11 +19,11 @@
         },
         {
           "id": "C",
-          "text": "x = 15"
+          "text": "x = −5"
         },
         {
           "id": "D",
-          "text": "x = −5"
+          "text": "x = 15"
         }
       ],
       "correctOption": "B",
@@ -39,22 +39,22 @@
       "options": [
         {
           "id": "A",
-          "text": "x = 1"
+          "text": "x = 8"
         },
         {
           "id": "B",
-          "text": "x = 16"
+          "text": "x = 1"
         },
         {
           "id": "C",
-          "text": "x = −1"
+          "text": "x = 16"
         },
         {
           "id": "D",
-          "text": "x = 8"
+          "text": "x = −1"
         }
       ],
-      "correctOption": "D",
+      "correctOption": "A",
       "explanation": "2x = 9 + 7 = 16, logo x = 8. Erros típicos: subtrair 7 (x = 1), esquecer de dividir por 2 (x = 16) ou trocar o sinal (x = −1)."
     },
     {
@@ -71,11 +71,11 @@
         },
         {
           "id": "B",
-          "text": "2"
+          "text": "15"
         },
         {
           "id": "C",
-          "text": "15"
+          "text": "2"
         },
         {
           "id": "D",
@@ -95,7 +95,7 @@
       "options": [
         {
           "id": "A",
-          "text": "3"
+          "text": "21"
         },
         {
           "id": "B",
@@ -107,7 +107,7 @@
         },
         {
           "id": "D",
-          "text": "21"
+          "text": "3"
         }
       ],
       "correctOption": "C",
@@ -127,18 +127,18 @@
         },
         {
           "id": "B",
-          "text": "x = 2 ou x = 3"
+          "text": "x = −1 ou x = −6"
         },
         {
           "id": "C",
-          "text": "x = 1 ou x = 6"
+          "text": "x = 2 ou x = 3"
         },
         {
           "id": "D",
-          "text": "x = −1 ou x = −6"
+          "text": "x = 1 ou x = 6"
         }
       ],
-      "correctOption": "B",
+      "correctOption": "C",
       "explanation": "x² − 5x + 6 = (x − 2)(x − 3), logo x = 2 ou x = 3. As outras opções trocam os sinais ou usam pares de fatores de 6 com soma errada."
     },
     {
@@ -151,15 +151,15 @@
       "options": [
         {
           "id": "A",
-          "text": "x = −3 ou x = 4"
-        },
-        {
-          "id": "B",
           "text": "x = 2 ou x = −6"
         },
         {
-          "id": "C",
+          "id": "B",
           "text": "x = −2 ou x = 6"
+        },
+        {
+          "id": "C",
+          "text": "x = −3 ou x = 4"
         },
         {
           "id": "D",
@@ -179,22 +179,22 @@
       "options": [
         {
           "id": "A",
-          "text": "x ≥ 3"
+          "text": "x ≥ −3"
         },
         {
           "id": "B",
-          "text": "x > 3"
+          "text": "x ≥ 3"
         },
         {
           "id": "C",
-          "text": "x ≥ −3"
+          "text": "x > 3"
         },
         {
           "id": "D",
           "text": "x ≥ 6"
         }
       ],
-      "correctOption": "A",
+      "correctOption": "B",
       "explanation": "É preciso 2x − 6 ≥ 0, ou seja, x ≥ 3 (o zero da raiz é permitido). Erros típicos: usar desigualdade estrita (x > 3), trocar o sinal (x ≥ −3) ou esquecer de dividir por 2 (x ≥ 6)."
     },
     {
@@ -207,7 +207,7 @@
       "options": [
         {
           "id": "A",
-          "text": "]2, +∞["
+          "text": "]2, 5[ ∪ ]5, +∞["
         },
         {
           "id": "B",
@@ -215,14 +215,14 @@
         },
         {
           "id": "C",
-          "text": "]2, 5[ ∪ ]5, +∞["
+          "text": "]5, +∞["
         },
         {
           "id": "D",
-          "text": "]5, +∞["
+          "text": "]2, +∞["
         }
       ],
-      "correctOption": "C",
+      "correctOption": "A",
       "explanation": "O logaritmo exige x − 2 > 0, ou seja, x > 2, e o denominador exige x ≠ 5. Domínio: ]2, 5[ ∪ ]5, +∞[. Erros típicos: esquecer x ≠ 5, incluir x = 2 ou considerar só x > 5."
     },
     {
@@ -235,7 +235,7 @@
       "options": [
         {
           "id": "A",
-          "text": "4x² + 4"
+          "text": "2x² + 5"
         },
         {
           "id": "B",
@@ -243,7 +243,7 @@
         },
         {
           "id": "C",
-          "text": "2x² + 5"
+          "text": "4x² + 4"
         },
         {
           "id": "D",
@@ -263,7 +263,7 @@
       "options": [
         {
           "id": "A",
-          "text": "(2x − 1)/3"
+          "text": "2/(3x − 1)"
         },
         {
           "id": "B",
@@ -271,14 +271,14 @@
         },
         {
           "id": "C",
-          "text": "2/(3x − 1)"
+          "text": "(2x + 1)/3"
         },
         {
           "id": "D",
-          "text": "(2x + 1)/3"
+          "text": "(2x − 1)/3"
         }
       ],
-      "correctOption": "D",
+      "correctOption": "C",
       "explanation": "De y = (3x − 1)/2 vem 2y = 3x − 1, logo x = (2y + 1)/3. Assim f⁻¹(x) = (2x + 1)/3. Erros típicos: trocar o sinal do 1, trocar os papéis de 3 e 2 ou tomar o inverso multiplicativo."
     },
     {
@@ -291,22 +291,22 @@
       "options": [
         {
           "id": "A",
-          "text": "3x² − 8x + 5"
-        },
-        {
-          "id": "B",
-          "text": "3x² − 8x"
-        },
-        {
-          "id": "C",
           "text": "3x² − 4x + 5"
         },
         {
-          "id": "D",
+          "id": "B",
           "text": "x⁴/4 − 4x³/3 + 5x²/2"
+        },
+        {
+          "id": "C",
+          "text": "3x² − 8x + 5"
+        },
+        {
+          "id": "D",
+          "text": "3x² − 8x"
         }
       ],
-      "correctOption": "A",
+      "correctOption": "C",
       "explanation": "Derivando termo a termo: 3x² − 8x + 5. Erros típicos: esquecer de multiplicar pelo expoente (3x² − 4x + 5), esquecer a derivada de 5x (3x² − 8x) ou primitivar em vez de derivar."
     },
     {
@@ -319,22 +319,22 @@
       "options": [
         {
           "id": "A",
-          "text": "4x³ − 6x²"
-        },
-        {
-          "id": "B",
           "text": "4x³ − 2x² + 7"
         },
         {
+          "id": "B",
+          "text": "4x³ − 6x²"
+        },
+        {
           "id": "C",
-          "text": "4x³ − 6x² + 7"
+          "text": "4x³ − 6x² + 7x"
         },
         {
           "id": "D",
-          "text": "4x³ − 6x² + 7x"
+          "text": "4x³ − 6x² + 7"
         }
       ],
-      "correctOption": "C",
+      "correctOption": "D",
       "explanation": "f′(x) = 4x³ − 6x² + 7. Erros típicos: esquecer a derivada de 7x (4x³ − 6x²), não multiplicar pelo expoente em −2x³ (4x³ − 2x² + 7) ou manter o x em 7x (4x³ − 6x² + 7x)."
     },
     {
@@ -347,22 +347,22 @@
       "options": [
         {
           "id": "A",
-          "text": "(3, 5)"
-        },
-        {
-          "id": "B",
           "text": "(3, 1)"
         },
         {
-          "id": "C",
+          "id": "B",
           "text": "(3, 13)"
         },
         {
-          "id": "D",
+          "id": "C",
           "text": "(1, 3)"
+        },
+        {
+          "id": "D",
+          "text": "(3, 5)"
         }
       ],
-      "correctOption": "B",
+      "correctOption": "A",
       "explanation": "Somando as equações: 3x = 9, logo x = 3 e y = 7 − 6 = 1. Verificação: 3 − 1 = 2. Erros típicos: isolar y = x + 2 em vez de y = x − 2 (3, 5), trocar o sinal de 2x (3, 13) ou trocar x com y (1, 3)."
     },
     {
@@ -403,22 +403,22 @@
       "options": [
         {
           "id": "A",
-          "text": "e^(2x)(1 + 2x)"
-        },
-        {
-          "id": "B",
-          "text": "e^(2x)(1 + x)"
-        },
-        {
-          "id": "C",
           "text": "2x·e^(2x)"
         },
         {
-          "id": "D",
+          "id": "B",
           "text": "2e^(2x)"
+        },
+        {
+          "id": "C",
+          "text": "e^(2x)(1 + 2x)"
+        },
+        {
+          "id": "D",
+          "text": "e^(2x)(1 + x)"
         }
       ],
-      "correctOption": "A",
+      "correctOption": "C",
       "explanation": "Regra do produto e regra da cadeia: f′(x) = e^(2x) + x·2e^(2x) = e^(2x)(1 + 2x). Erros típicos: esquecer o fator 2 da cadeia, esquecer o primeiro termo ou derivar só e^(2x)."
     },
     {
@@ -431,7 +431,7 @@
       "options": [
         {
           "id": "A",
-          "text": "2x·ln x"
+          "text": "x"
         },
         {
           "id": "B",
@@ -439,14 +439,14 @@
         },
         {
           "id": "C",
-          "text": "2x·ln x + x"
+          "text": "2x·ln x"
         },
         {
           "id": "D",
-          "text": "x"
+          "text": "2x·ln x + x"
         }
       ],
-      "correctOption": "C",
+      "correctOption": "D",
       "explanation": "Regra do produto: f′(x) = 2x·ln x + x²·(1/x) = 2x·ln x + x. Erros típicos: esquecer o segundo termo (2x·ln x), esquecer de multiplicar por x² (2x·ln x + 1/x) ou derivar só o logaritmo (x²/x)."
     },
     {
@@ -459,22 +459,22 @@
       "options": [
         {
           "id": "A",
-          "text": "cos(3x²)"
-        },
-        {
-          "id": "B",
-          "text": "6x·cos(3x²)"
-        },
-        {
-          "id": "C",
           "text": "−6x·cos(3x²)"
         },
         {
-          "id": "D",
+          "id": "B",
           "text": "3x²·cos(3x²)"
+        },
+        {
+          "id": "C",
+          "text": "cos(3x²)"
+        },
+        {
+          "id": "D",
+          "text": "6x·cos(3x²)"
         }
       ],
-      "correctOption": "B",
+      "correctOption": "D",
       "explanation": "Regra da cadeia: f′(x) = cos(3x²)·6x = 6x·cos(3x²). Erros típicos: esquecer a derivada interna (cos(3x²)), trocar o sinal (−6x·cos(3x²)) ou não derivar a potência (3x²·cos(3x²))."
     },
     {
@@ -491,7 +491,7 @@
         },
         {
           "id": "B",
-          "text": "32"
+          "text": "160"
         },
         {
           "id": "C",
@@ -499,10 +499,10 @@
         },
         {
           "id": "D",
-          "text": "160"
+          "text": "32"
         }
       ],
-      "correctOption": "D",
+      "correctOption": "B",
       "explanation": "f′(x) = 5(x² + 1)⁴·2x, logo f′(1) = 5·2⁴·2 = 160. Erros típicos: esquecer o fator 2x (80), calcular f(1) = 2⁵ (32) ou esquecer 2x e errar o expoente (40)."
     },
     {
@@ -515,22 +515,22 @@
       "options": [
         {
           "id": "A",
-          "text": "10"
-        },
-        {
-          "id": "B",
           "text": "3"
         },
         {
+          "id": "B",
+          "text": "10"
+        },
+        {
           "id": "C",
-          "text": "28"
+          "text": "1"
         },
         {
           "id": "D",
-          "text": "1"
+          "text": "28"
         }
       ],
-      "correctOption": "A",
+      "correctOption": "B",
       "explanation": "f′(x) = −2x + 6 = 0 dá x = 3, e f(3) = −9 + 18 + 1 = 10. Erros típicos: responder com o ponto x = 3, trocar o sinal de x² (28) ou responder f(0) = 1."
     },
     {
@@ -543,22 +543,22 @@
       "options": [
         {
           "id": "A",
-          "text": "x = −1"
-        },
-        {
-          "id": "B",
-          "text": "x = 0"
-        },
-        {
-          "id": "C",
           "text": "x = 1"
         },
         {
-          "id": "D",
+          "id": "B",
           "text": "x = √3"
+        },
+        {
+          "id": "C",
+          "text": "x = 0"
+        },
+        {
+          "id": "D",
+          "text": "x = −1"
         }
       ],
-      "correctOption": "C",
+      "correctOption": "A",
       "explanation": "f′(x) = 3x² − 3 = 0 dá x = ±1. Como f″(x) = 6x, f″(1) > 0 (mínimo) e f″(−1) < 0 (máximo). Logo o mínimo local é em x = 1. Erros típicos: escolher o máximo (x = −1), o ponto de inflexão (x = 0) ou o zero da função (x = √3)."
     },
     {
@@ -571,11 +571,11 @@
       "options": [
         {
           "id": "A",
-          "text": "8"
+          "text": "10"
         },
         {
           "id": "B",
-          "text": "10"
+          "text": "12"
         },
         {
           "id": "C",
@@ -583,10 +583,10 @@
         },
         {
           "id": "D",
-          "text": "12"
+          "text": "8"
         }
       ],
-      "correctOption": "B",
+      "correctOption": "A",
       "explanation": "Uma primitiva é x³ + x; entre 0 e 2 dá (8 + 2) − 0 = 10. Erros típicos: esquecer a primitiva de 1 (8), calcular o integrando em x = 2 (13) ou derivar em vez de primitivar (12)."
     },
     {
@@ -599,15 +599,15 @@
       "options": [
         {
           "id": "A",
-          "text": "−2"
+          "text": "π"
         },
         {
           "id": "B",
-          "text": "0"
+          "text": "−2"
         },
         {
           "id": "C",
-          "text": "π"
+          "text": "0"
         },
         {
           "id": "D",
@@ -631,7 +631,7 @@
         },
         {
           "id": "B",
-          "text": "(x + 1)eˣ + C"
+          "text": "x·eˣ + C"
         },
         {
           "id": "C",
@@ -639,7 +639,7 @@
         },
         {
           "id": "D",
-          "text": "x·eˣ + C"
+          "text": "(x + 1)eˣ + C"
         }
       ],
       "correctOption": "A",
@@ -655,22 +655,22 @@
       "options": [
         {
           "id": "A",
-          "text": "2·ln(x² + 1) + C"
+          "text": "−1/(x² + 1) + C"
         },
         {
           "id": "B",
-          "text": "arctan x + C"
-        },
-        {
-          "id": "C",
           "text": "ln(x² + 1) + C"
         },
         {
+          "id": "C",
+          "text": "arctan x + C"
+        },
+        {
           "id": "D",
-          "text": "−1/(x² + 1) + C"
+          "text": "2·ln(x² + 1) + C"
         }
       ],
-      "correctOption": "C",
+      "correctOption": "B",
       "explanation": "Com u = x² + 1, du = 2x dx, logo ∫ du/u = ln(x² + 1) + C (x² + 1 > 0). Erros típicos: duplicar o fator (2·ln(x² + 1)), confundir com arctan x ou primitivar o denominador."
     },
     {
@@ -683,22 +683,22 @@
       "options": [
         {
           "id": "A",
-          "text": "k = −1"
+          "text": "k = 3"
         },
         {
           "id": "B",
-          "text": "k = 1"
-        },
-        {
-          "id": "C",
           "text": "k = 13/3"
         },
         {
+          "id": "C",
+          "text": "k = 1"
+        },
+        {
           "id": "D",
-          "text": "k = 3"
+          "text": "k = −1"
         }
       ],
-      "correctOption": "B",
+      "correctOption": "C",
       "explanation": "det = 2·4 − k·3 = 8 − 3k = 5, logo k = 1. Erros típicos: somar em vez de subtrair (k = −1), trocar a ordem da subtração (k = 13/3) ou esquecer de dividir por 3."
     },
     {
@@ -715,11 +715,11 @@
         },
         {
           "id": "B",
-          "text": "a = 2 ou a = −2"
+          "text": "a = 8 ou a = −8"
         },
         {
           "id": "C",
-          "text": "a = 8 ou a = −8"
+          "text": "a = 2 ou a = −2"
         },
         {
           "id": "D",
@@ -739,7 +739,7 @@
       "options": [
         {
           "id": "A",
-          "text": "λ = 2 e λ = 5"
+          "text": "λ = −2 e λ = −5"
         },
         {
           "id": "B",
@@ -747,14 +747,14 @@
         },
         {
           "id": "C",
-          "text": "λ = −2 e λ = −5"
+          "text": "λ = 2 e λ = 5"
         },
         {
           "id": "D",
           "text": "λ = 1 e λ = 10"
         }
       ],
-      "correctOption": "A",
+      "correctOption": "C",
       "explanation": "A equação característica é λ² − 7λ + 10 = 0 (traço 7, determinante 10), logo λ = 2 ou λ = 5. Erros típicos: ler os elementos da diagonal (3 e 4), trocar os sinais (−2, −5) ou errar o produto (1 e 10)."
     },
     {
@@ -771,18 +771,18 @@
         },
         {
           "id": "B",
-          "text": "λ = −1 e λ = −6"
-        },
-        {
-          "id": "C",
           "text": "λ = 1 e λ = 6"
         },
         {
-          "id": "D",
+          "id": "C",
           "text": "λ = 3 e λ = 4"
+        },
+        {
+          "id": "D",
+          "text": "λ = −1 e λ = −6"
         }
       ],
-      "correctOption": "C",
+      "correctOption": "B",
       "explanation": "A equação característica é λ² − 7λ + 6 = 0 (traço 7, determinante 6), logo λ = 1 ou λ = 6. Erros típicos: ler a diagonal (2 e 5), trocar os sinais (−1, −6) ou usar soma certa e produto errado (3 e 4)."
     },
     {
@@ -795,22 +795,22 @@
       "options": [
         {
           "id": "A",
-          "text": "(1, −1)"
-        },
-        {
-          "id": "B",
           "text": "(1, 1)"
         },
         {
-          "id": "C",
+          "id": "B",
           "text": "(2, 1)"
         },
         {
-          "id": "D",
+          "id": "C",
           "text": "(1, 3)"
+        },
+        {
+          "id": "D",
+          "text": "(1, −1)"
         }
       ],
-      "correctOption": "B",
+      "correctOption": "A",
       "explanation": "(A − 3I)v = 0 dá −x + y = 0, logo y = x e v = (1, 1). Verificação: A·(1, 1) = (3, 3) = 3·(1, 1). O vetor (1, −1) corresponde a λ = 1."
     },
     {
@@ -823,22 +823,22 @@
       "options": [
         {
           "id": "A",
-          "text": "(1, 1)"
-        },
-        {
-          "id": "B",
-          "text": "(1, 0)"
-        },
-        {
-          "id": "C",
           "text": "(0, 1)"
         },
         {
-          "id": "D",
+          "id": "B",
           "text": "(1, −1)"
+        },
+        {
+          "id": "C",
+          "text": "(1, 1)"
+        },
+        {
+          "id": "D",
+          "text": "(1, 0)"
         }
       ],
-      "correctOption": "D",
+      "correctOption": "B",
       "explanation": "(A − 2I)v = 0 dá x + y = 0, logo v = (1, −1). Verificação: A·(1, −1) = (2, −2) = 2·(1, −1). O vetor (1, 0) corresponde a λ = 3."
     },
     {
@@ -851,7 +851,7 @@
       "options": [
         {
           "id": "A",
-          "text": "3"
+          "text": "1/3"
         },
         {
           "id": "B",
@@ -859,14 +859,14 @@
         },
         {
           "id": "C",
-          "text": "1/3"
+          "text": "3"
         },
         {
           "id": "D",
           "text": "0"
         }
       ],
-      "correctOption": "A",
+      "correctOption": "C",
       "explanation": "sin(3x)/x = 3·sin(3x)/(3x) → 3·1 = 3. Erros típicos: responder 1 (esquecer o fator 3), 1/3 (dividir em vez de multiplicar) ou 0."
     },
     {
@@ -879,22 +879,22 @@
       "options": [
         {
           "id": "A",
-          "text": "e"
-        },
-        {
-          "id": "B",
           "text": "2"
         },
         {
+          "id": "B",
+          "text": "1"
+        },
+        {
           "id": "C",
-          "text": "e²"
+          "text": "e"
         },
         {
           "id": "D",
-          "text": "1"
+          "text": "e²"
         }
       ],
-      "correctOption": "C",
+      "correctOption": "D",
       "explanation": "Com t = x/2: (1 + 1/t)^(2t) → e². Erros típicos: responder e (esquecer o 2), 2 ou 1 (tratar 1 + 2/x → 1 e 1^∞ = 1)."
     },
     {
@@ -907,22 +907,22 @@
       "options": [
         {
           "id": "A",
-          "text": "3"
-        },
-        {
-          "id": "B",
           "text": "3/2"
         },
         {
-          "id": "C",
+          "id": "B",
           "text": "2/3"
         },
         {
-          "id": "D",
+          "id": "C",
           "text": "1/2"
+        },
+        {
+          "id": "D",
+          "text": "3"
         }
       ],
-      "correctOption": "B",
+      "correctOption": "A",
       "explanation": "Série geométrica de razão 1/3 e primeiro termo 1: soma = 1/(1 − 1/3) = 3/2. Erros típicos: 3 (dividir pela razão), 2/3 (calcular 1 − r) ou 1/2."
     },
     {
@@ -935,7 +935,7 @@
       "options": [
         {
           "id": "A",
-          "text": "3"
+          "text": "2/3"
         },
         {
           "id": "B",
@@ -943,14 +943,14 @@
         },
         {
           "id": "C",
-          "text": "2/3"
+          "text": "1"
         },
         {
           "id": "D",
-          "text": "1"
+          "text": "3"
         }
       ],
-      "correctOption": "D",
+      "correctOption": "C",
       "explanation": "Primeiro termo 2/3, razão 1/3: soma = (2/3)/(1 − 1/3) = 1. Erros típicos: começar em n = 0 (soma 3), esquecer a divisão (2) ou calcular 1 − r (2/3)."
     },
     {
@@ -963,22 +963,22 @@
       "options": [
         {
           "id": "A",
-          "text": "1/2"
+          "text": "2"
         },
         {
           "id": "B",
-          "text": "1"
-        },
-        {
-          "id": "C",
           "text": "0"
         },
         {
+          "id": "C",
+          "text": "1/2"
+        },
+        {
           "id": "D",
-          "text": "2"
+          "text": "1"
         }
       ],
-      "correctOption": "A",
+      "correctOption": "C",
       "explanation": "Com eˣ = 1 + x + x²/2 + …, o numerador é x²/2 + …, logo o limite é 1/2 (ou duas aplicações da regra de L'Hôpital). Erros típicos: 1 (parar em 1 + x), 0 ou 2."
     },
     {
@@ -991,22 +991,22 @@
       "options": [
         {
           "id": "A",
-          "text": "1/2"
-        },
-        {
-          "id": "B",
           "text": "1/3"
         },
         {
-          "id": "C",
+          "id": "B",
           "text": "1/6"
         },
         {
-          "id": "D",
+          "id": "C",
           "text": "0"
+        },
+        {
+          "id": "D",
+          "text": "1/2"
         }
       ],
-      "correctOption": "C",
+      "correctOption": "B",
       "explanation": "Com sin x = x − x³/6 + …, o numerador é x³/6 + …, logo o limite é 1/6 (ou três aplicações de L'Hôpital). Erros típicos: 1/2, 1/3 ou 0."
     },
     {
@@ -1019,22 +1019,22 @@
       "options": [
         {
           "id": "A",
-          "text": "−11"
-        },
-        {
-          "id": "B",
           "text": "13"
         },
         {
+          "id": "B",
+          "text": "6"
+        },
+        {
           "id": "C",
-          "text": "1"
+          "text": "−11"
         },
         {
           "id": "D",
-          "text": "6"
+          "text": "1"
         }
       ],
-      "correctOption": "B",
+      "correctOption": "A",
       "explanation": "Expandindo pela 1.ª linha: 1·(1·1 − 3·0) − 2·(0·1 − 3·2) + 0 = 1 + 12 = 13. Erros típicos: trocar o sinal do cofator do meio (1 − 12 = −11), usar só a diagonal (1) ou esquecer termos."
     },
     {
@@ -1047,15 +1047,15 @@
       "options": [
         {
           "id": "A",
-          "text": "2"
+          "text": "1/2"
         },
         {
           "id": "B",
-          "text": "−1/2"
+          "text": "2"
         },
         {
           "id": "C",
-          "text": "1/2"
+          "text": "−1/2"
         },
         {
           "id": "D",
@@ -1075,22 +1075,22 @@
       "options": [
         {
           "id": "A",
-          "text": "1"
+          "text": "A série diverge"
         },
         {
           "id": "B",
-          "text": "1/2"
-        },
-        {
-          "id": "C",
           "text": "2"
         },
         {
+          "id": "C",
+          "text": "1/2"
+        },
+        {
           "id": "D",
-          "text": "A série diverge"
+          "text": "1"
         }
       ],
-      "correctOption": "A",
+      "correctOption": "D",
       "explanation": "1/(n(n + 1)) = 1/n − 1/(n + 1), a soma telescópica tem soma parcial 1 − 1/(N + 1) → 1. Erros típicos: 1/2 (só o primeiro termo), 2 ou dizer que diverge (confundir com a série harmónica)."
     },
     {
@@ -1103,22 +1103,22 @@
       "options": [
         {
           "id": "A",
-          "text": "3"
+          "text": "2√2"
         },
         {
           "id": "B",
-          "text": "4"
-        },
-        {
-          "id": "C",
           "text": "2 + √2"
         },
         {
+          "id": "C",
+          "text": "3"
+        },
+        {
           "id": "D",
-          "text": "2√2"
+          "text": "4"
         }
       ],
-      "correctOption": "C",
+      "correctOption": "B",
       "explanation": "det(A − λI) = (2 − λ)[(2 − λ)² − 2] = 0, logo λ = 2 ou λ = 2 ± √2. O maior é 2 + √2. Erros típicos: 3 e 4 (valores plausíveis mas que não anulam o determinante) e 2√2 (resolver só (2 − λ)² = 2 e esquecer o 2)."
     }
   ]
