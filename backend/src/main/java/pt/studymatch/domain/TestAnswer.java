@@ -74,6 +74,13 @@ public class TestAnswer {
         this.finishedAt = now;
     }
 
+    /** Fecha um problema de Programação com os testes que passaram. */
+    public void finishWithTests(int passed, int total, Instant now) {
+        this.passedTests = passed;
+        this.totalTests = total;
+        this.finishedAt = now;
+    }
+
     public boolean isFinished() {
         return finishedAt != null;
     }

@@ -12,6 +12,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import pt.studymatch.domain.Competency;
 import pt.studymatch.dto.AnswerRequest;
+import pt.studymatch.dto.CodeSubmissionRequest;
+import pt.studymatch.dto.CodeSubmissionResponse;
 import pt.studymatch.dto.TestResultResponse;
 import pt.studymatch.dto.TestSessionResponse;
 import pt.studymatch.service.LevelTestService;
@@ -62,5 +64,13 @@ public class LevelTestController {
                                       @PathVariable Competency competency,
                                       @Valid @RequestBody AnswerRequest request) {
         return levelTestService.answer(studentId, competency, request);
+    }
+
+    // Envia o código do problema atual de Programação e recebe quantos testes passaram.
+    @PutMapping("/PROGRAMMING/code")
+    @PreAuthorize("hasRole('ESTUDANTE') and @accessPolicy.isOwnStudent(authentication, #studentId)")
+    public CodeSubmissionResponse submitCode(@PathVariable Long studentId,
+                                             @Valid @RequestBody CodeSubmissionRequest request) {
+        return levelTestService.submitCode(studentId, request);
     }
 }

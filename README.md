@@ -53,8 +53,16 @@ A formação automática de grupos está fora do âmbito deste sprint. As decis�
 | Java (JDK) | 21 |
 | Node.js | 20 ou superior (LTS recomendada), com `npm` |
 | MySQL Community Server | 8.4 LTS, a correr em `localhost:3306` |
+| Docker (Docker Desktop ou Docker Engine) | Só para o teste de Programação (opcional) |
 
 O Maven **não** precisa de ser instalado: o projeto inclui o Maven Wrapper (`backend/mvnw` e `backend/mvnw.cmd`), que descarrega a versão certa na primeira execução (é preciso ligação à internet).
+O **Docker** só é necessário para o teste de Programação, que corre o código dos estudantes num contentor isolado. Sem ele a aplicação funciona e os outros testes não são afetados; o teste de Programação responde 503. Para o ativar, com o Docker a correr, constrói a imagem uma vez, na raiz do projeto:
+
+```bash
+docker build -t studymatch-executor executor
+```
+
+Se o backend arrancar a partir de um IDE e não encontrar o comando `docker`, indica o caminho completo em `studymatch.executor.docker-command` (por omissão é `docker`). A segurança do executor está descrita em [`docs/security/code-runner.md`](docs/security/code-runner.md).
 
 ---
 
@@ -209,6 +217,7 @@ No Windows, usar `.\mvnw.cmd` em vez de `./mvnw`.
 | `StudyMatchApplicationTest` falha com erro de ligação | MySQL parado ou variáveis em falta; este é o único teste que precisa de base de dados |
 | `Permission denied` ao correr `./mvnw` | Falta a permissão de execução: `chmod +x backend/mvnw` |
 | Frontend mostra erros ao carregar dados | Backend não está a correr |
+| O teste de Programação responde 503 | Docker parado ou imagem em falta (`docker build -t studymatch-executor executor`) |
 
 Mais detalhe em [`docs/readme-como-executar.md`](docs/readme-como-executar.md).
 

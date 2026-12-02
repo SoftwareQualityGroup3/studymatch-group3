@@ -74,6 +74,7 @@ SA = Serviços Académicos. "Próprio" = o estudante ligado ao utilizador.
 | `POST /api/students/{id}/tests/{competency}` | próprio | não | não |
 | `GET /api/students/{id}/tests/{competency}` | próprio | não | não |
 | `PUT /api/students/{id}/tests/{competency}/answer` | próprio | não | não |
+| `PUT /api/students/{id}/tests/PROGRAMMING/code` | próprio | não | não |
 | `POST /api/grouping-contexts` | não | sim, fica dono | não |
 | `GET /api/grouping-contexts` | não | os seus | todos |
 | `GET /api/grouping-contexts/{id}` | não | se for dono | sim |
@@ -87,7 +88,7 @@ Os contextos criados antes desta migração não têm dono: só os Serviços Aca
 consultam.
 
 Os testes de nível (S3-02) são exclusivos do próprio estudante: os Docentes, os
-Serviços Académicos e os outros estudantes recebem **403** nos quatro endpoints.
+Serviços Académicos e os outros estudantes recebem **403** nos cinco endpoints.
 
 Os endpoints de grupos (S3-16) devem seguir estas regras quando forem integrados.
 
