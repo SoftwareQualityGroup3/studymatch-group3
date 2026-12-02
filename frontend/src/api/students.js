@@ -64,6 +64,16 @@ async function request(url, options) {
   return body
 }
 
+// o id tem de ser um número inteiro positivo: qualquer outra coisa nem chega a ir ao servidor
+// assim o que vem da barra de endereço nunca entra no caminho do pedido tal como foi escrito
+function validId(id) {
+  const number = Number(id)
+  if (!Number.isInteger(number) || number < 1) {
+    throw new ApiError(404, 'Estudante não encontrado.')
+  }
+  return number
+}
+
 // opções dos pedidos que enviam dados em json (post e put)
 function jsonOptions(method, data) {
   return {
@@ -80,7 +90,7 @@ export function listStudents() {
 
 // get /api/students/{id}
 export function getStudent(id) {
-  return request(`${STUDENTS_URL}/${encodeURIComponent(id)}`)
+  return request(`${STUDENTS_URL}/${validId(id)}`)
 }
 
 // post /api/students (responde 201 com o estudante criado)
@@ -90,15 +100,15 @@ export function createStudent(data) {
 
 // put /api/students/{id}
 export function updateStudent(id, data) {
-  return request(`${STUDENTS_URL}/${encodeURIComponent(id)}`, jsonOptions('PUT', data))
+  return request(`${STUDENTS_URL}/${validId(id)}`, jsonOptions('PUT', data))
 }
 
 // put /api/students/{id}/self-assessment (responde 200 com as notas guardadas)
 export function saveSelfAssessment(id, data) {
-  return request(`${STUDENTS_URL}/${encodeURIComponent(id)}/self-assessment`, jsonOptions('PUT', data))
+  return request(`${STUDENTS_URL}/${validId(id)}/self-assessment`, jsonOptions('PUT', data))
 }
 
 // get /api/students/{id}/profile (responde 200 com o perfil calculado na hora)
 export function getStudentProfile(id) {
-  return request(`${STUDENTS_URL}/${encodeURIComponent(id)}/profile`)
+  return request(`${STUDENTS_URL}/${validId(id)}/profile`)
 }

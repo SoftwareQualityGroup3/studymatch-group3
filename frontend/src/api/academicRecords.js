@@ -2,8 +2,13 @@ import { apiFetch } from './http'
 
 const COURSE_UNITS_URL = '/api/course-units'
 
+// o id do estudante tem de ser um número inteiro positivo; senão nem se faz o pedido
 function recordsUrl(studentId) {
-  return `/api/students/${encodeURIComponent(studentId)}/records`
+  const id = Number(studentId)
+  if (!Number.isInteger(id) || id < 1) {
+    throw new AcademicRecordApiError(404, 'Estudante ou unidade curricular não encontrado.')
+  }
+  return `/api/students/${id}/records`
 }
 
 // Erro próprio para guardar o status HTTP e erros dos campos.
