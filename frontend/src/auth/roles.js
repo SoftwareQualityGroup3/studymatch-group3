@@ -1,0 +1,31 @@
+// os três papéis do backend (enum Role) e o nome que se mostra ao utilizador
+export const ROLES = {
+  STUDENT: 'ESTUDANTE',
+  TEACHER: 'DOCENTE',
+  ACADEMIC_SERVICES: 'SERVICOS_ACADEMICOS',
+}
+
+export const ROLE_LABELS = {
+  ESTUDANTE: 'Estudante',
+  DOCENTE: 'Docente',
+  SERVICOS_ACADEMICOS: 'Serviços Académicos',
+}
+
+// ligações do menu de cada papel
+// "Os meus grupos" e os ecrãs de contextos e grupos entram quando existirem as páginas
+export function menuFor(user) {
+  switch (user?.role) {
+    case ROLES.STUDENT:
+      // o estudante só vê o seu próprio estudante
+      return user.studentId ? [{ to: `/students/${user.studentId}`, label: 'O meu perfil' }] : []
+    case ROLES.TEACHER:
+      return [{ to: '/students', label: 'Estudantes' }]
+    case ROLES.ACADEMIC_SERVICES:
+      return [
+        { to: '/students', label: 'Estudantes' },
+        { to: '/users/new', label: 'Novo utilizador' },
+      ]
+    default:
+      return []
+  }
+}
