@@ -80,7 +80,7 @@ export function listStudents() {
 
 // get /api/students/{id}
 export function getStudent(id) {
-  return request(`${STUDENTS_URL}/${id}`)
+  return request(`${STUDENTS_URL}/${encodeURIComponent(id)}`)
 }
 
 // post /api/students (responde 201 com o estudante criado)
@@ -90,15 +90,15 @@ export function createStudent(data) {
 
 // put /api/students/{id}
 export function updateStudent(id, data) {
-  return request(`${STUDENTS_URL}/${id}`, jsonOptions('PUT', data))
+  return request(`${STUDENTS_URL}/${encodeURIComponent(id)}`, jsonOptions('PUT', data))
 }
 
 // put /api/students/{id}/self-assessment (responde 200 com as notas guardadas)
 export function saveSelfAssessment(id, data) {
-  return request(`${STUDENTS_URL}/${id}/self-assessment`, jsonOptions('PUT', data))
+  return request(`${STUDENTS_URL}/${encodeURIComponent(id)}/self-assessment`, jsonOptions('PUT', data))
 }
 
 // get /api/students/{id}/profile (responde 200 com o perfil calculado na hora)
 export function getStudentProfile(id) {
-  return request(`${STUDENTS_URL}/${id}/profile`)
+  return request(`${STUDENTS_URL}/${encodeURIComponent(id)}/profile`)
 }

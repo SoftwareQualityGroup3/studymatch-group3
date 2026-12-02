@@ -17,6 +17,18 @@ function stubFetch(status) {
 }
 
 describe('apiFetch', () => {
+  it('recusa endereços que não sejam da api, sem chamar o fetch', async () => {
+    saveSession({ token: 'abc', user: USER })
+    const fetchMock = stubFetch(200)
+
+    for (const url of ['https://exemplo.com/api/x', '//exemplo.com/api/x', '/outra/coisa', '/api/../admin', undefined]) {
+      await expect(apiFetch(url)).rejects.toThrow('Endereço da api inválido.')
+    }
+
+    // o cabeçalho de login não saiu para lado nenhum
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
   it('sem sessão chama o fetch exatamente como recebeu', async () => {
     const fetchMock = stubFetch(200)
 

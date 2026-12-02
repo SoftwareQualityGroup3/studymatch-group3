@@ -3,7 +3,7 @@ import { apiFetch } from './http'
 const COURSE_UNITS_URL = '/api/course-units'
 
 function recordsUrl(studentId) {
-  return `/api/students/${studentId}/records`
+  return `/api/students/${encodeURIComponent(studentId)}/records`
 }
 
 // Erro próprio para guardar o status HTTP e erros dos campos.
