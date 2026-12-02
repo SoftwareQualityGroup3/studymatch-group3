@@ -5,6 +5,8 @@ import java.util.Map;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -12,8 +14,14 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import pt.studymatch.dto.ApiErrorResponse;
 import pt.studymatch.exception.CourseUnitNotFoundException;
 import pt.studymatch.exception.DuplicateAcademicRecordException;
+import pt.studymatch.exception.DuplicateGroupingContextNameException;
 import pt.studymatch.exception.DuplicateStudentNumberException;
+import pt.studymatch.exception.DuplicateUsernameException;
+import pt.studymatch.exception.GroupingContextNotFoundException;
 import pt.studymatch.exception.StudentNotFoundException;
+import pt.studymatch.exception.TestConflictException;
+import pt.studymatch.exception.TestSessionNotFoundException;
+import pt.studymatch.exception.TestUnavailableException;
 
 /**
  * Trata as exceções da aplicação e transforma-as
@@ -22,99 +30,130 @@ import pt.studymatch.exception.StudentNotFoundException;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    /**
-     * Trata erros das validações do StudentRequest.
-     *
-     * Exemplo:
-     * name vazio -> 400 Bad Request
-     */
+    // Erros das validações dos pedidos (400).
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiErrorResponse> handleValidation(
-        MethodArgumentNotValidException exception) {
-
+        MethodArgumentNotValidException exception
+    ) {
         Map<String, String> fieldErrors = new LinkedHashMap<>();
 
         exception.getBindingResult()
             .getFieldErrors()
             .forEach(error ->
-                fieldErrors.put(
-                    error.getField(),
-                    error.getDefaultMessage()
-                )
+                fieldErrors.put(error.getField(), error.getDefaultMessage())
             );
 
-        return ResponseEntity
-            .badRequest()
+        return ResponseEntity.badRequest()
             .body(new ApiErrorResponse(fieldErrors));
     }
 
-    /**
-     * Trata pedidos para estudantes que não existem.
-     */
+    // Estudante inexistente (404).
     @ExceptionHandler(StudentNotFoundException.class)
     public ResponseEntity<ApiErrorResponse> handleStudentNotFound(
-        StudentNotFoundException exception) {
-
-        return ResponseEntity
-            .status(HttpStatus.NOT_FOUND)
-            .body(new ApiErrorResponse(
-                Map.of("id", exception.getMessage())
-            ));
+        StudentNotFoundException exception
+    ) {
+        return error(HttpStatus.NOT_FOUND, "id", exception.getMessage());
     }
 
-    /**
-     * Trata pedidos para unidades curriculares que não existem.
-     */
+    // Unidade curricular inexistente (404).
     @ExceptionHandler(CourseUnitNotFoundException.class)
     public ResponseEntity<ApiErrorResponse> handleCourseUnitNotFound(
-        CourseUnitNotFoundException exception) {
-
-        return ResponseEntity
-            .status(HttpStatus.NOT_FOUND)
-            .body(new ApiErrorResponse(
-                Map.of("courseUnitCode", exception.getMessage())
-            ));
+        CourseUnitNotFoundException exception
+    ) {
+        return error(HttpStatus.NOT_FOUND, "courseUnitCode", exception.getMessage());
     }
 
-    /**
-     * Trata números de estudante repetidos.
-     */
+    // Número de estudante repetido (409).
     @ExceptionHandler(DuplicateStudentNumberException.class)
     public ResponseEntity<ApiErrorResponse> handleDuplicateNumber(
-        DuplicateStudentNumberException exception) {
-
-        return ResponseEntity
-            .status(HttpStatus.CONFLICT)
-            .body(new ApiErrorResponse(
-                Map.of("number", exception.getMessage())
-            ));
+        DuplicateStudentNumberException exception
+    ) {
+        return error(HttpStatus.CONFLICT, "number", exception.getMessage());
     }
 
-    /**
-     * Trata registos académicos duplicados.
-     */
+    // Registo académico duplicado (409).
     @ExceptionHandler(DuplicateAcademicRecordException.class)
     public ResponseEntity<ApiErrorResponse> handleDuplicateAcademicRecord(
-        DuplicateAcademicRecordException exception) {
-
-        return ResponseEntity
-            .status(HttpStatus.CONFLICT)
-            .body(new ApiErrorResponse(
-                Map.of("courseUnitCode", exception.getMessage())
-            ));
+        DuplicateAcademicRecordException exception
+    ) {
+        return error(HttpStatus.CONFLICT, "courseUnitCode", exception.getMessage());
     }
 
-    /**
-     * Trata outras violações das regras do domínio.
-     */
+    // Sem credenciais válidas (401).
+    @ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<ApiErrorResponse> handleAuthentication(
+        AuthenticationException exception
+    ) {
+        return error(HttpStatus.UNAUTHORIZED, "general", "Authentication is required");
+    }
+
+    // Sem permissão (403).
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ApiErrorResponse> handleAccessDenied(
+        AccessDeniedException exception
+    ) {
+        return error(HttpStatus.FORBIDDEN, "general", "Access denied");
+    }
+
+    // Outras regras do domínio (400).
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<ApiErrorResponse> handleIllegalArgument(
-        IllegalArgumentException exception) {
+        IllegalArgumentException exception
+    ) {
+        return error(HttpStatus.BAD_REQUEST, "general", exception.getMessage());
+    }
 
-        return ResponseEntity
-            .badRequest()
-            .body(new ApiErrorResponse(
-                Map.of("general", exception.getMessage())
-            ));
+    // Username repetido (409).
+    @ExceptionHandler(DuplicateUsernameException.class)
+    public ResponseEntity<ApiErrorResponse> handleDuplicateUsername(
+        DuplicateUsernameException exception
+    ) {
+        return error(HttpStatus.CONFLICT, "username", exception.getMessage());
+    }
+
+    // Contexto de agrupamento inexistente (404).
+    @ExceptionHandler(GroupingContextNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleGroupingContextNotFound(
+        GroupingContextNotFoundException exception
+    ) {
+        return error(HttpStatus.NOT_FOUND, "id", exception.getMessage());
+    }
+
+    // Nome de contexto repetido (409).
+    @ExceptionHandler(DuplicateGroupingContextNameException.class)
+    public ResponseEntity<ApiErrorResponse> handleDuplicateGroupingContextName(
+        DuplicateGroupingContextNameException exception
+    ) {
+        return error(HttpStatus.CONFLICT, "name", exception.getMessage());
+    }
+
+    // Sessão de teste inexistente (404).
+    @ExceptionHandler(TestSessionNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleTestSessionNotFound(
+        TestSessionNotFoundException exception
+    ) {
+        return error(HttpStatus.NOT_FOUND, "competency", exception.getMessage());
+    }
+
+    // Item que não é o atual, ou teste já terminado (409).
+    @ExceptionHandler(TestConflictException.class)
+    public ResponseEntity<ApiErrorResponse> handleTestConflict(
+        TestConflictException exception
+    ) {
+        return error(HttpStatus.CONFLICT, "general", exception.getMessage());
+    }
+
+    // Teste indisponível (503).
+    @ExceptionHandler(TestUnavailableException.class)
+    public ResponseEntity<ApiErrorResponse> handleTestUnavailable(
+        TestUnavailableException exception
+    ) {
+        return error(HttpStatus.SERVICE_UNAVAILABLE, "general", exception.getMessage());
+    }
+
+    // Monta o corpo de erro comum a toda a API.
+    private ResponseEntity<ApiErrorResponse> error(HttpStatus status, String field, String message) {
+        return ResponseEntity.status(status)
+            .body(new ApiErrorResponse(Map.of(field, message)));
     }
 }

@@ -9,7 +9,6 @@ import org.springframework.stereotype.Component;
 import pt.studymatch.domain.AcademicRecord;
 import pt.studymatch.domain.Competency;
 import pt.studymatch.domain.ProfileSource;
-import pt.studymatch.domain.SelfAssessment;
 import pt.studymatch.domain.StudentProfile;
 import pt.studymatch.domain.StudentProfile.CompetencyResult;
 
@@ -27,21 +26,21 @@ public class ProfileCalculator {
      * recebida.</p>
      *
      * Mantém o comportamento original do S2-07 quando não existem
-     * autoavaliações.
+     * testes.
      *
      * @param records resultados académicos usados no cálculo
      * @return perfil académico calculado
      */
     public StudentProfile calculate(List<AcademicRecord> records) {
-        return calculate(records, List.of());
+        return calculate(records, Map.of());
     }
 
     /**
-     * Calcula o perfil usando resultados académicos e autoavaliações.
+     * Calcula o perfil usando resultados académicos e testes de nível.
      */
     public StudentProfile calculate(
         List<AcademicRecord> records,
-        List<SelfAssessment> selfAssessments) {
+        Map<Competency, Double> testScores) {
 
         Map<Competency, CompetencyResult> profiles =
             new EnumMap<>(Competency.class);
@@ -51,7 +50,7 @@ public class ProfileCalculator {
                 competency,
                 calculateForCompetency(
                     records,
-                    selfAssessments,
+                    testScores.get(competency),
                     competency));
         }
 
@@ -60,7 +59,7 @@ public class ProfileCalculator {
 
     private CompetencyResult calculateForCompetency(
         List<AcademicRecord> records,
-        List<SelfAssessment> selfAssessments,
+        Double testScore,
         Competency competency) {
 
         double totalWeightedGrade = 0.0;
@@ -105,46 +104,33 @@ public class ProfileCalculator {
                 totalWeightedGrade / totalWeight;
         }
 
-        // Procura uma autoavaliação para esta competência.
-        Integer selfAssessmentValue = null;
-
-        for (SelfAssessment selfAssessment : selfAssessments) {
-            if (selfAssessment.getCompetency() == competency) {
-                selfAssessmentValue =
-                    selfAssessment.getValue();
-                break;
-            }
-        }
-
-        // Aplica as regras de cold start.
-        Double finalScore =
-            coldStartCalculator.calculateScore(
-                academicScore,
-                evidenceCount,
-                selfAssessmentValue);
-
         // Define a origem da pontuação.
-        ProfileSource source;
+        ProfileSource source = sourceOf(academicScore, testScore);
 
-        if (evidenceCount == 0
-            && selfAssessmentValue != null) {
-
-            source = ProfileSource.SELF_ASSESSMENT;
-
-        } else if (evidenceCount > 0
-            && selfAssessmentValue != null) {
-
-            source = ProfileSource.MIXED;
-
-        } else {
-
-            // Sem autoavaliação mantém o comportamento do S2-07.
-            source = ProfileSource.ACADEMIC;
+        // O teste terminado conta como mais uma evidência.
+        if (testScore != null) {
+            evidenceCount++;
         }
+
+        // Combina as notas com o teste.
+        Double finalScore =
+            coldStartCalculator.combine(academicScore, testScore);
 
         return new CompetencyResult(
             finalScore,
             evidenceCount,
-            source);
+            source,
+            coldStartCalculator.confidence(evidenceCount));
+    }
+
+    // Sem notas nem teste não há origem.
+    private ProfileSource sourceOf(Double academicScore, Double testScore) {
+        if (academicScore != null && testScore != null) {
+            return ProfileSource.MIXED;
+        }
+        if (academicScore != null) {
+            return ProfileSource.ACADEMIC;
+        }
+        return testScore != null ? ProfileSource.TEST : null;
     }
 }

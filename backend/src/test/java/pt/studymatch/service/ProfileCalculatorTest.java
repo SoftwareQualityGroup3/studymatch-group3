@@ -213,7 +213,12 @@ class ProfileCalculatorTest {
     }
 
     private Student createStudent() {
-        return new Student("51732", "Joao Xavier", "joao@example.com", "Engenharia Informatica", 3);
+        return new Student(
+            "TEST-CALCULATOR-1",
+            "Estudante de Teste",
+            "estudante.teste@example.com",
+            "Curso de Teste",
+            3);
     }
 
     // Cria um resultado académico com a unidade, nota e pesos indicados
@@ -222,5 +227,25 @@ class ProfileCalculatorTest {
         CourseUnit courseUnit = new CourseUnit(courseUnitCode, "Course Unit " + courseUnitCode, 6, weights);
 
         return new AcademicRecord(student, courseUnit, new AcademicYear("2026/27"), 1, BigDecimal.valueOf(grade));
+    }
+
+    @Test
+    void resultDoesNotDependOnRecordOrder() {
+        Student student = createStudent();
+        AcademicRecord first = createRecord(
+            student, "UC1", 10, Map.of(Competency.PROGRAMMING, 0.25));
+        AcademicRecord second = createRecord(
+            student, "UC2", 18, Map.of(Competency.PROGRAMMING, 0.75));
+
+        double forward = calculator
+            .calculate(List.of(first, second))
+            .getProfile(Competency.PROGRAMMING)
+            .score();
+        double reversed = calculator
+            .calculate(List.of(second, first))
+            .getProfile(Competency.PROGRAMMING)
+            .score();
+
+        assertEquals(forward, reversed, 0.001);
     }
 }
