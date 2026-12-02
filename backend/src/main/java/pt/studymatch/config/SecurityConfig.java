@@ -23,6 +23,7 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.access.AccessDeniedHandler;
+import org.springframework.security.web.header.writers.CrossOriginResourcePolicyHeaderWriter.CrossOriginResourcePolicy;
 import org.springframework.web.servlet.HandlerExceptionResolver;
 
 import pt.studymatch.domain.Role;
@@ -56,6 +57,10 @@ public class SecurityConfig {
             // não envia automaticamente noutros sites, logo não há ataque CSRF.
             .csrf(AbstractHttpConfigurer::disable)
             .cors(Customizer.withDefaults())
+            // só a própria origem pode carregar os recursos da API sem CORS (alerta do ZAP, S3-37);
+            // os pedidos fetch com CORS, que o frontend usa, não são afetados
+            .headers(headers -> headers.crossOriginResourcePolicy(
+                policy -> policy.policy(CrossOriginResourcePolicy.SAME_ORIGIN)))
             .sessionManagement(session ->
                 session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .httpBasic(basic -> basic.authenticationEntryPoint(entryPoint))

@@ -77,7 +77,9 @@ class LevelTestServiceTest {
     private final Student student = mock(Student.class);
 
     private final LevelTestService service = new LevelTestService(
-        studentRepository, questionRepository, sessionRepository, answerRepository, clock);
+        studentRepository, questionRepository, sessionRepository, answerRepository, clock,
+        // por omissão o executor falso do Mockito está indisponível
+        mock(CodeRunner.class), mock(ProgrammingProblems.class));
 
     private TestSession session;
     private List<TestAnswer> items;
