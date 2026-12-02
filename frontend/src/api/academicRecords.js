@@ -1,3 +1,5 @@
+import { apiFetch } from './http'
+
 const COURSE_UNITS_URL = '/api/course-units'
 
 function recordsUrl(studentId) {
@@ -18,6 +20,8 @@ function defaultMessage(status) {
   switch (status) {
     case 400:
       return 'Os dados do resultado não são válidos.'
+    case 403:
+      return 'Não tem permissão para esta operação.'
     case 404:
       return 'Estudante ou unidade curricular não encontrado.'
     case 409:
@@ -41,7 +45,7 @@ async function request(url, options) {
   let response
 
   try {
-    response = await fetch(url, options)
+    response = await apiFetch(url, options)
   } catch {
     throw new AcademicRecordApiError(
       0,

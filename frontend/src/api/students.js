@@ -1,3 +1,5 @@
+import { apiFetch } from './http'
+
 // o vite faz proxy de /api para o backend (ver vite.config.js)
 const STUDENTS_URL = '/api/students'
 
@@ -17,6 +19,8 @@ function defaultMessage(status) {
   switch (status) {
     case 400:
       return 'Os dados enviados não são válidos. Corrija os campos assinalados.'
+    case 403:
+      return 'Não tem permissão para esta operação.'
     case 404:
       return 'Estudante não encontrado.'
     case 409:
@@ -40,7 +44,7 @@ async function readBody(response) {
 async function request(url, options) {
   let response
   try {
-    response = await fetch(url, options)
+    response = await apiFetch(url, options)
   } catch {
     // o fetch só falha assim quando nem chegou a haver resposta
     // (backend desligado, sem rede...), por isso o estado fica a 0
