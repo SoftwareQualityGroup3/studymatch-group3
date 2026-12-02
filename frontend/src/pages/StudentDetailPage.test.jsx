@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import StudentDetailPage from './StudentDetailPage'
 import { ApiError, getStudent, getStudentProfile } from '../api/students'
 import { listAcademicRecords, listCourseUnits } from '../api/academicRecords'
+import { clearSession, saveSession } from '../auth/session'
 
 vi.mock('../api/students', async (importOriginal) => ({
   ...(await importOriginal()),
@@ -19,6 +20,7 @@ vi.mock('../api/academicRecords', () => ({
 
 afterEach(() => {
   cleanup()
+  clearSession()
 })
 
 // a página lê o id do endereço, por isso precisa de estar dentro de uma rota com :id
@@ -35,6 +37,11 @@ function renderAt(path) {
 describe('StudentDetailPage', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    // por omissão os testes correm como Serviços Académicos, que veem todos os controlos
+    saveSession({
+      token: 'abc',
+      user: { id: 1, username: 'admin', role: 'SERVICOS_ACADEMICOS', studentId: null },
+    })
     // o perfil também é pedido quando o detalhe abre
     // fica a carregar para não mexer no resto do que estes testes verificam
     getStudentProfile.mockReturnValue(new Promise(() => {}))

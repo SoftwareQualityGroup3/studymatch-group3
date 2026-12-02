@@ -2,6 +2,7 @@ import { Link, Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider, useAuth } from './auth/AuthContext'
 import RequireRole from './auth/RequireRole'
 import { menuFor, ROLE_LABELS, ROLES } from './auth/roles'
+import CreateUserPage from './pages/CreateUserPage'
 import HealthPage from './pages/HealthPage'
 import LoginPage from './pages/LoginPage'
 import StudentCreatePage from './pages/StudentCreatePage'
@@ -85,6 +86,8 @@ function AppContent() {
         {/* o :id é a parte que muda, tipo /students/4; o backend decide quem pode ver cada estudante */}
         <Route path="/students/:id" element={<RequireRole><StudentDetailPage /></RequireRole>} />
         <Route path="/students/:id/edit" element={<RequireRole roles={MANAGE_ROLES}><StudentEditPage /></RequireRole>} />
+        {/* só os Serviços Académicos criam utilizadores */}
+        <Route path="/users/new" element={<RequireRole roles={MANAGE_ROLES}><CreateUserPage /></RequireRole>} />
         {/* o estado do sistema é público, como no backend */}
         <Route path="/health" element={<HealthPage />} />
       </Routes>

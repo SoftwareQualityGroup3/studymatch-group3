@@ -3,6 +3,7 @@ import useStudent from '../hooks/useStudent'
 import AcademicHistorySection from '../components/AcademicHistorySection'
 import ProfileSection from '../components/ProfileSection'
 import SelfAssessmentSection from '../components/SelfAssessmentSection'
+import { canListStudents, canManageStudents, currentUser } from '../auth/permissions'
 
 function StudentDetailPage() {
   // lê o id que vem no endereço, tipo /students/4
@@ -11,9 +12,13 @@ function StudentDetailPage() {
   // vai buscar o estudante ao backend
   const { student, loading, error } = useStudent(id)
 
+  // cada papel só vê os controlos que o backend deixa usar
+  const user = currentUser()
+
   return (
     <section>
-      <Link to="/students">Voltar à lista</Link>
+      {/* só quem lista estudantes tem uma lista para onde voltar */}
+      {canListStudents(user) && <Link to="/students">Voltar à lista</Link>}
 
       {/* só aparece enquanto espera pela resposta */}
       {loading && <p>A carregar...</p>}
@@ -25,7 +30,8 @@ function StudentDetailPage() {
       {student && (
         <>
           <h2>{student.name}</h2>
-          <Link to={`/students/${student.id}/edit`}>Editar</Link>
+          {/* só os Serviços Académicos editam estudantes */}
+          {canManageStudents(user) && <Link to={`/students/${student.id}/edit`}>Editar</Link>}
 
           <dl>
             <dt>Número de estudante</dt>
@@ -39,7 +45,8 @@ function StudentDetailPage() {
           </dl>
 
           {/* S2-06: histórico académico, avisa o perfil quando há um resultado novo */}
-          <AcademicHistorySection studentId={student.id} />
+          {/* só os Serviços Académicos registam notas; os outros só as veem */}
+          <AcademicHistorySection studentId={student.id} canRegister={canManageStudents(user)} />
           {/* S2-09: perfil calculado, recarrega sozinho quando há resultados ou autoavaliação novos */}
           <ProfileSection studentId={student.id} />
           {/* S2-11: o estudante preenche a autoavaliação inicial */}
