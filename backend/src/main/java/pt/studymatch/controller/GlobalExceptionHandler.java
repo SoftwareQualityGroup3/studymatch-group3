@@ -3,6 +3,7 @@ package pt.studymatch.controller;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
@@ -101,6 +102,16 @@ public class GlobalExceptionHandler {
         IllegalArgumentException exception
     ) {
         return error(HttpStatus.BAD_REQUEST, "general", exception.getMessage());
+    }
+
+    // A base de dados recusou o valor (por exemplo, dois pedidos ao mesmo tempo com o mesmo
+    // número de estudante: a verificação prévia passa nos dois e só a restrição UNIQUE trava o segundo).
+    // Sem isto o ZAP via um 500; agora é um conflito (409), sem detalhes internos na resposta.
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ApiErrorResponse> handleDataIntegrity(
+        DataIntegrityViolationException exception
+    ) {
+        return error(HttpStatus.CONFLICT, "general", "The request conflicts with existing data");
     }
 
     // Username repetido (409).
