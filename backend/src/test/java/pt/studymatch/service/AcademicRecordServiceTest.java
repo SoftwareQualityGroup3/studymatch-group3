@@ -73,21 +73,17 @@ class AcademicRecordServiceTest {
     @Test
     void createsRecordForExistingStudentAndCourseUnit() {
         studentAndCourseUnitExist();
-        when(academicRecordRepository.existsByStudent_IdAndCourseUnit_Code(STUDENT_ID, "PROG1"))
-            .thenReturn(false);
-        when(academicRecordRepository.save(any(AcademicRecord.class)))
-            .thenAnswer(invocation -> invocation.getArgument(0));
-
+        when(academicRecordRepository.existsByStudent_IdAndCourseUnit_Code(STUDENT_ID, "PROG1")).thenReturn(false);
+        when(academicRecordRepository.save(any(AcademicRecord.class))).thenAnswer(invocation -> invocation.getArgument(0));
         AcademicRecordResponse response =
             academicRecordService.create(STUDENT_ID, request("PROG1", "15.5", "2024/25", 1));
-
         assertEquals("PROG1", response.courseUnitCode());
         assertEquals("Programação I", response.courseUnitName());
         assertEquals("2024/25", response.academicYear());
         assertEquals(1, response.semester());
         assertEquals(new BigDecimal("15.50"), response.grade());
 
-        // Captura o registo enviado ao repositório para verificar os dados guardados.
+// Captura o registo enviado ao repositório para verificar os dados guardados.
         ArgumentCaptor<AcademicRecord> recordCaptor =
             ArgumentCaptor.forClass(AcademicRecord.class);
         verify(academicRecordRepository).save(recordCaptor.capture());
@@ -104,10 +100,8 @@ class AcademicRecordServiceTest {
     @Test
     void trimsCourseUnitCodeBeforeLookingItUp() {
         studentAndCourseUnitExist();
-        when(academicRecordRepository.save(any(AcademicRecord.class)))
-            .thenAnswer(invocation -> invocation.getArgument(0));
-        AcademicRecordResponse response =
-            academicRecordService.create(STUDENT_ID, request(" PROG1 ", "12", "2024/25", 2));
+        when(academicRecordRepository.save(any(AcademicRecord.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        AcademicRecordResponse response = academicRecordService.create(STUDENT_ID, request(" PROG1 ", "12", "2024/25", 2));
         assertEquals("PROG1", response.courseUnitCode());
     }
 

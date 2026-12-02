@@ -23,34 +23,24 @@ class CourseUnitServiceTest {
     // mock do repository
     @Mock
     private CourseUnitRepository courseUnitRepository;
-
     // o injectmocks cria o service e mete lá o mock automaticamente
     @InjectMocks
     private CourseUnitService courseUnitService;
-
     // o mock devolve web antes de bd e o teste confirma que o service reordena por código
     // confirma também que os pesos passam corretamente para o dto
     @Test
-    void returnsCourseUnitsOrderedByCodeWithWeights() {
+    void returnsCourseUnitsWithWeightsOrderedByCode() {
         CourseUnit web = new CourseUnit("WEB", "Tecnologias Web", 6,
-            Map.of(
-                Competency.PROGRAMMING, 0.8,
-                Competency.SOFTWARE_ENGINEERING, 0.2
-            ));
-        CourseUnit databases = new CourseUnit("BD", "Bases de Dados", 6,
+            Map.of(Competency.PROGRAMMING, 0.8, Competency.SOFTWARE_ENGINEERING, 0.2));
+        CourseUnit bd = new CourseUnit("BD", "Bases de Dados", 6,
             Map.of(Competency.DATABASES, 1.0));
-
-        when(courseUnitRepository.findAll()).thenReturn(List.of(web, databases));
-
+        when(courseUnitRepository.findAll()).thenReturn(List.of(web, bd));
         List<CourseUnitResponse> responses = courseUnitService.findAll();
-
         assertEquals(2, responses.size());
         assertEquals("BD", responses.getFirst().code());
         assertEquals("WEB", responses.getLast().code());
-        assertEquals(0.8,
-            responses.getLast().competencyWeights().get(Competency.PROGRAMMING));
-        assertEquals(0.2,
-            responses.getLast().competencyWeights().get(Competency.SOFTWARE_ENGINEERING));
+        assertEquals(0.8, responses.getLast().competencyWeights().get(Competency.PROGRAMMING));
+        assertEquals(0.2, responses.getLast().competencyWeights().get(Competency.SOFTWARE_ENGINEERING));
 
         verify(courseUnitRepository).findAll();
     }
@@ -73,9 +63,7 @@ class CourseUnitServiceTest {
     @Test
     void returnsEmptyListWhenThereAreNoCourseUnits() {
         when(courseUnitRepository.findAll()).thenReturn(List.of());
-
-        assertEquals(List.of(), courseUnitService.findAll());
-
+        assertEquals(0, courseUnitService.findAll().size());
         verify(courseUnitRepository).findAll();
     }
 }

@@ -2,7 +2,7 @@
 
 ## Objetivo
 
-Manter testes que protejam comportamentos existentes, detetem regressões e tornem explícitas as regras do domínio. Não apagar nem desativar testes sem justificação; registar alterações no `docs/testing/regression-log.md`, conforme a S3-28.
+Manter testes que protejam comportamentos existentes, detetem regressões e tornem explícitas as regras do domínio. Não apagar nem desativar testes sem justificação; registar alterações no `docs/testing/regression-log.md`, conforme será criado em S3-28.
 
 ## Que tipo de teste usar
 
