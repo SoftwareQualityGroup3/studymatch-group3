@@ -22,6 +22,8 @@ import pt.studymatch.exception.StudentNotFoundException;
 import pt.studymatch.exception.TestConflictException;
 import pt.studymatch.exception.TestSessionNotFoundException;
 import pt.studymatch.exception.TestUnavailableException;
+import pt.studymatch.exception.GroupGenerationNotFoundException;
+import pt.studymatch.exception.InvalidGroupConfigurationException;
 
 /**
  * Trata as exceções da aplicação e transforma-as
@@ -149,6 +151,22 @@ public class GlobalExceptionHandler {
         TestUnavailableException exception
     ) {
         return error(HttpStatus.SERVICE_UNAVAILABLE, "general", exception.getMessage());
+    }
+
+    // Geração inexistente (404).
+    @ExceptionHandler(GroupGenerationNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleGroupGenerationNotFound(
+        GroupGenerationNotFoundException exception
+    ) {
+        return error(HttpStatus.NOT_FOUND, "id", exception.getMessage());
+    }
+
+    // Não é possível formar grupos de 4 ou 5 (422).
+    @ExceptionHandler(InvalidGroupConfigurationException.class)
+    public ResponseEntity<ApiErrorResponse> handleInvalidGroupConfiguration(
+        InvalidGroupConfigurationException exception
+    ) {
+        return error(HttpStatus.UNPROCESSABLE_CONTENT, "general", exception.getMessage());
     }
 
     // Monta o corpo de erro comum a toda a API.
