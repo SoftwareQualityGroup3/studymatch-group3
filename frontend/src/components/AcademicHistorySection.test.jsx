@@ -264,4 +264,37 @@ describe('AcademicHistorySection', () => {
       (await screen.findByRole('alert')).textContent
     ).toBe('Não foi possível carregar o histórico.')
   })
+
+  it('mostra o erro de validação associado à nota', async () => {
+    listAcademicRecords.mockResolvedValue([])
+
+    const validationMessage = 'grade must be between 0 and 20'
+
+    // Simula uma resposta 400 com erro associado ao campo Nota.
+    createAcademicRecord.mockRejectedValue(
+      new AcademicRecordApiError(400, validationMessage, {
+        grade: validationMessage,
+      })
+    )
+
+    render(<AcademicHistorySection studentId={1} />)
+
+    await screen.findByText('Sem resultados académicos.')
+
+    fireEvent.change(screen.getByLabelText('Unidade curricular'), {
+      target: { value: 'ES' },
+    })
+    fireEvent.change(screen.getByLabelText('Nota'), {
+      target: { value: '15' },
+    })
+    fireEvent.change(screen.getByLabelText('Ano letivo'), {
+      target: { value: '2026/27' },
+    })
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Registar resultado' })
+    )
+
+    expect(await screen.findByText(validationMessage)).toBeTruthy()
+  })
 })

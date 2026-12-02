@@ -29,6 +29,7 @@ import pt.studymatch.exception.StudentNotFoundException;
 import pt.studymatch.repository.AcademicRecordRepository;
 import pt.studymatch.repository.CourseUnitRepository;
 import pt.studymatch.repository.StudentRepository;
+import org.mockito.ArgumentCaptor;
 
 // testes unitários das regras do service dos registos
 // os três repositories são mocks e assim testamos só a lógica do service
@@ -66,9 +67,6 @@ class AcademicRecordServiceTest {
         when(courseUnitRepository.findById("PROG1")).thenReturn(Optional.of(courseUnit));
     }
 
-    // caminho feliz
-    // o save é simulado para devolver o próprio objeto que recebe
-    // a nota 15.5 fica guardada como 15.50 por causa do setscale do domínio
     @Test
     void createsRecordForExistingStudentAndCourseUnit() {
         studentAndCourseUnitExist();
@@ -76,13 +74,27 @@ class AcademicRecordServiceTest {
             .thenReturn(false);
         when(academicRecordRepository.save(any(AcademicRecord.class)))
             .thenAnswer(invocation -> invocation.getArgument(0));
+
         AcademicRecordResponse response =
             academicRecordService.create(STUDENT_ID, request("PROG1", "15.5", "2024/25", 1));
+
         assertEquals("PROG1", response.courseUnitCode());
         assertEquals("Programação I", response.courseUnitName());
         assertEquals("2024/25", response.academicYear());
         assertEquals(1, response.semester());
         assertEquals(new BigDecimal("15.50"), response.grade());
+
+        // Captura o registo enviado ao repositório para verificar os dados guardados.
+        ArgumentCaptor<AcademicRecord> recordCaptor =
+            ArgumentCaptor.forClass(AcademicRecord.class);
+        verify(academicRecordRepository).save(recordCaptor.capture());
+
+        AcademicRecord capturedRecord = recordCaptor.getValue();
+        assertEquals("51732", capturedRecord.getStudent().getNumber());
+        assertEquals("PROG1", capturedRecord.getCourseUnit().getCode());
+        assertEquals("2024/25", capturedRecord.getAcademicYear().value());
+        assertEquals(1, capturedRecord.getSemester());
+        assertEquals(new BigDecimal("15.50"), capturedRecord.getGrade());
     }
 
     // o código com espaços tem de ser limpo antes de ir procurar a uc
