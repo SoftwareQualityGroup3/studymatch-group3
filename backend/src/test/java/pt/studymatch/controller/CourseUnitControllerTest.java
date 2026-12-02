@@ -22,6 +22,8 @@ import pt.studymatch.repository.AppUserRepository;
 import pt.studymatch.service.CourseUnitService;
 import org.springframework.security.test.context.support.WithMockUser;
 
+// teste só da camada web
+// o webmvctest sobe apenas o controller e o mockmvc sem base de dados nem o resto da aplicação
 @WebMvcTest(CourseUnitController.class)
 @Import(SecurityConfig.class)
 @WithMockUser
@@ -29,12 +31,14 @@ class CourseUnitControllerTest {
     @Autowired
     private MockMvc mockMvc;
 
+    // o service é simulado com mockito porque aqui só queremos testar o controller
     @MockitoBean
     private CourseUnitService courseUnitService;
 
     @MockitoBean
     private AppUserRepository appUserRepository;
 
+    // garante que o get devolve 200 e que o json tem o código o nome os ects e os pesos
     @Test
     void listReturns200WithCourseUnitsAndWeights() throws Exception {
         when(courseUnitService.findAll()).thenReturn(List.of(

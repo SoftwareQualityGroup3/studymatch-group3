@@ -67,6 +67,9 @@ class AcademicRecordServiceTest {
         when(courseUnitRepository.findById("PROG1")).thenReturn(Optional.of(courseUnit));
     }
 
+    // caminho feliz
+    // o save é simulado para devolver o próprio objeto que recebe
+    // a nota 15.5 fica guardada como 15.50 por causa do setscale do domínio
     @Test
     void createsRecordForExistingStudentAndCourseUnit() {
         studentAndCourseUnitExist();

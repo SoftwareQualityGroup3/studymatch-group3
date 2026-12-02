@@ -24,13 +24,13 @@ Manter testes que protejam comportamentos existentes, detetem regressões e torn
 
 ## Executar os testes
 
-Backend:
+```bash
 cd backend
 ./mvnw test
 
-Frontend:
-cd frontend
+cd ../frontend
 npm test
+```
 
 ## Inventário revisto nesta etapa
 

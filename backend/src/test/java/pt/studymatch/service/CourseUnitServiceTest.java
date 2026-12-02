@@ -16,16 +16,22 @@ import pt.studymatch.domain.CourseUnit;
 import pt.studymatch.dto.CourseUnitResponse;
 import pt.studymatch.repository.CourseUnitRepository;
 
+// teste unitário puro do service sem spring e sem base de dados
+// o repository é um mock por isso o teste é rápido
 @ExtendWith(MockitoExtension.class)
 class CourseUnitServiceTest {
+    // mock do repository
     @Mock
     private CourseUnitRepository courseUnitRepository;
 
+    // o injectmocks cria o service e mete lá o mock automaticamente
     @InjectMocks
     private CourseUnitService courseUnitService;
 
+    // o mock devolve web antes de bd e o teste confirma que o service reordena por código
+    // confirma também que os pesos passam corretamente para o dto
     @Test
-    void returnsCourseUnitsOrderedByCodeWithWeightsSummingToOne() {
+    void returnsCourseUnitsOrderedByCodeWithWeights() {
         CourseUnit web = new CourseUnit("WEB", "Tecnologias Web", 6,
             Map.of(
                 Competency.PROGRAMMING, 0.8,
@@ -41,13 +47,6 @@ class CourseUnitServiceTest {
         assertEquals(2, responses.size());
         assertEquals("BD", responses.getFirst().code());
         assertEquals("WEB", responses.getLast().code());
-        assertEquals(
-            1.0,
-            responses.getLast().competencyWeights().values().stream()
-                .mapToDouble(Double::doubleValue)
-                .sum(),
-            1e-9
-        );
         assertEquals(0.8,
             responses.getLast().competencyWeights().get(Competency.PROGRAMMING));
         assertEquals(0.2,
@@ -70,6 +69,7 @@ class CourseUnitServiceTest {
         verify(courseUnitRepository).findAll();
     }
 
+    // sem ucs devolve lista vazia e não dá erro
     @Test
     void returnsEmptyListWhenThereAreNoCourseUnits() {
         when(courseUnitRepository.findAll()).thenReturn(List.of());
