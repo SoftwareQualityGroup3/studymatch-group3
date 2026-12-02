@@ -28,6 +28,8 @@ import pt.studymatch.config.SecurityConfig;
 import pt.studymatch.repository.AppUserRepository;
 import pt.studymatch.repository.GroupingContextRepository;
 import pt.studymatch.security.AccessPolicy;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 
 // testes da camada web do controller dos registos
 // o service é simulado e vemos só se os códigos http e o json estão certos
@@ -195,5 +197,27 @@ class AcademicRecordControllerTest {
         mockMvc.perform(get("/api/students/99/records"))
             .andExpect(status().isNotFound())
             .andExpect(jsonPath("$.fieldErrors.id").value("Student with id 99 was not found"));
+    }
+
+    @Test
+    void createReturns400WhenJsonIsMalformed() throws Exception {
+        mockMvc.perform(post(URL)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{"))
+            .andExpect(status().isBadRequest());
+
+        // O pedido inválido deve ser rejeitado antes de chegar ao serviço.
+        verifyNoInteractions(academicRecordService);
+    }
+
+    @Test
+    void listReturns200WithEmptyArrayWhenStudentHasNoRecords() throws Exception {
+        when(academicRecordService.findByStudentId(1L)).thenReturn(List.of());
+
+        mockMvc.perform(get(URL))
+            .andExpect(status().isOk())
+            .andExpect(content().json("[]"));
+
+        verify(academicRecordService).findByStudentId(1L);
     }
 }

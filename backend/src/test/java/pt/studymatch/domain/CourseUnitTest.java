@@ -93,4 +93,17 @@ class CourseUnitTest {
         assertThrows(UnsupportedOperationException.class,
                 () -> unit.getCompetencyWeights().put(Competency.DATABASES, 1.0));
     }
+
+    @Test
+    void trimsCodeAndNameAtCreation() {
+        CourseUnit unit = new CourseUnit(
+            " PROG1 ",
+            " Programming 1 ",
+            6,
+            Map.of(Competency.PROGRAMMING, 0.5)
+        );
+
+        assertEquals("PROG1", unit.getCode());
+        assertEquals("Programming 1", unit.getName());
+    }
 }
