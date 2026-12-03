@@ -37,7 +37,8 @@ function MyGroupsPage() {
       }
     }
 
-    loadGroups()
+    // o void diz que a promessa é ignorada de propósito: os erros já são tratados dentro da função
+    void loadGroups()
   }, [])
 
   return (
