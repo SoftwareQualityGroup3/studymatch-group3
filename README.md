@@ -189,6 +189,60 @@ npm test            # testes (Vitest)
 npm run build       # build de produção, gera frontend/dist/
 ```
 
+### Passo 8 (opcional): Dados de demonstração
+
+O perfil Spring `demo` carrega dados fictícios para a demonstração, o Postman, o JMeter e o ZAP. Usa uma base própria, `studymatch_demo`, por isso nunca mistura estes dados com os da base normal.
+
+**1. Criar a base de demonstração** (no MySQL, como `root`, uma só vez):
+
+```sql
+CREATE DATABASE IF NOT EXISTS studymatch_demo CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+GRANT ALL PRIVILEGES ON studymatch_demo.* TO 'studymatch'@'localhost';
+FLUSH PRIVILEGES;
+```
+
+**2. Arrancar o backend com o perfil `demo`** (com as variáveis carregadas, passo 3):
+
+**Linux / macOS / Git Bash**
+
+```bash
+cd backend
+SPRING_PROFILES_ACTIVE=demo ./mvnw spring-boot:run
+```
+
+**Windows PowerShell**
+
+```powershell
+cd backend
+$env:SPRING_PROFILES_ACTIVE = "demo"
+.\mvnw.cmd spring-boot:run
+Remove-Item Env:SPRING_PROFILES_ACTIVE   # depois de parar o backend
+```
+
+No primeiro arranque os dados são criados; nos seguintes não se repetem. Para recomeçar, apagar e voltar a criar a base `studymatch_demo`. Para usar outro nome de base, definir `DEMO_DB_NAME`.
+
+**O que é carregado**
+
+- **23 estudantes** (`DEMO001` a `DEMO023`, de vários cursos e anos): 8 com notas e testes, 5 só com teste, 6 só com notas e 4 sem nada (perfil `null`). Há perfis complementares: `DEMO001`, `DEMO007` e `DEMO016` são fortes em Bases de Dados e fracos em Matemática; `DEMO002`, `DEMO014` e `DEMO019` são o contrário.
+- **Utilizadores**, todos com a palavra-passe `StudyMatchDemo1`:
+
+| Papel | Utilizador |
+| --- | --- |
+| Serviços Académicos | `demo.sa` |
+| Docente 1 | `demo.docente1` |
+| Docente 2 | `demo.docente2` |
+| Estudante (um por estudante) | `demo001` a `demo023` |
+
+- **Dois contextos de agrupamento:** "Demo - turma completa (Docente 1)", com os 23 estudantes, e "Demo - turma reduzida (Docente 2)", com 8.
+
+Para confirmar, com o backend a correr:
+
+```bash
+curl -u demo.docente1:StudyMatchDemo1 http://localhost:8080/api/me
+```
+
+> A palavra-passe de demonstração é pública: usar este perfil só em desenvolvimento, nunca em produção.
+
 ---
 
 ## 6. Resumo dos Comandos
