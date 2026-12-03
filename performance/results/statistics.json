@@ -1,0 +1,34 @@
+{
+  "Total" : {
+    "transaction" : "Total",
+    "sampleCount" : 20,
+    "errorCount" : 0,
+    "errorPct" : 0.0,
+    "meanResTime" : 142.40000000000003,
+    "medianResTime" : 141.5,
+    "minResTime" : 136.0,
+    "maxResTime" : 165.0,
+    "pct1ResTime" : 151.3,
+    "pct2ResTime" : 164.35,
+    "pct3ResTime" : 165.0,
+    "throughput" : 6.993006993006993,
+    "receivedKBytesPerSec" : 5.8409364073426575,
+    "sentKBytesPerSec" : 1.4733801354895106
+  },
+  "GET /api/students/{id}/profile" : {
+    "transaction" : "GET /api/students/{id}/profile",
+    "sampleCount" : 20,
+    "errorCount" : 0,
+    "errorPct" : 0.0,
+    "meanResTime" : 142.40000000000003,
+    "medianResTime" : 141.5,
+    "minResTime" : 136.0,
+    "maxResTime" : 165.0,
+    "pct1ResTime" : 151.3,
+    "pct2ResTime" : 164.35,
+    "pct3ResTime" : 165.0,
+    "throughput" : 6.993006993006993,
+    "receivedKBytesPerSec" : 5.8409364073426575,
+    "sentKBytesPerSec" : 1.4733801354895106
+  }
+}

@@ -1,0 +1,21 @@
+timeStamp,elapsed,label,responseCode,responseMessage,threadName,dataType,success,failureMessage,bytes,sentBytes,grpThreads,allThreads,URL,Latency,IdleTime,Connect
+1796337572029,165,GET /api/students/{id}/profile,200,,"1 utilizador, 20 iterações 1-1",text,true,,856,215,1,1,http://localhost:8080/api/students/5/profile,164,0,12
+1796337572198,145,GET /api/students/{id}/profile,200,,"1 utilizador, 20 iterações 1-1",text,true,,870,215,1,1,http://localhost:8080/api/students/6/profile,145,0,0
+1796337572343,142,GET /api/students/{id}/profile,200,,"1 utilizador, 20 iterações 1-1",text,true,,870,215,1,1,http://localhost:8080/api/students/7/profile,142,0,0
+1796337572486,141,GET /api/students/{id}/profile,200,,"1 utilizador, 20 iterações 1-1",text,true,,855,215,1,1,http://localhost:8080/api/students/8/profile,141,0,0
+1796337572627,142,GET /api/students/{id}/profile,200,,"1 utilizador, 20 iterações 1-1",text,true,,850,215,1,1,http://localhost:8080/api/students/9/profile,142,0,0
+1796337572770,152,GET /api/students/{id}/profile,200,,"1 utilizador, 20 iterações 1-1",text,true,,852,216,1,1,http://localhost:8080/api/students/10/profile,152,0,0
+1796337572923,144,GET /api/students/{id}/profile,200,,"1 utilizador, 20 iterações 1-1",text,true,,864,216,1,1,http://localhost:8080/api/students/11/profile,143,0,0
+1796337573067,142,GET /api/students/{id}/profile,200,,"1 utilizador, 20 iterações 1-1",text,true,,849,216,1,1,http://localhost:8080/api/students/12/profile,142,0,0
+1796337573209,140,GET /api/students/{id}/profile,200,,"1 utilizador, 20 iterações 1-1",text,true,,842,216,1,1,http://localhost:8080/api/students/13/profile,140,0,0
+1796337573349,139,GET /api/students/{id}/profile,200,,"1 utilizador, 20 iterações 1-1",text,true,,842,216,1,1,http://localhost:8080/api/students/14/profile,139,0,0
+1796337573488,137,GET /api/students/{id}/profile,200,,"1 utilizador, 20 iterações 1-1",text,true,,843,216,1,1,http://localhost:8080/api/students/15/profile,137,0,0
+1796337573626,138,GET /api/students/{id}/profile,200,,"1 utilizador, 20 iterações 1-1",text,true,,859,216,1,1,http://localhost:8080/api/students/16/profile,138,0,0
+1796337573764,138,GET /api/students/{id}/profile,200,,"1 utilizador, 20 iterações 1-1",text,true,,876,216,1,1,http://localhost:8080/api/students/17/profile,138,0,0
+1796337573903,143,GET /api/students/{id}/profile,200,,"1 utilizador, 20 iterações 1-1",text,true,,856,216,1,1,http://localhost:8080/api/students/18/profile,143,0,0
+1796337574047,141,GET /api/students/{id}/profile,200,,"1 utilizador, 20 iterações 1-1",text,true,,870,216,1,1,http://localhost:8080/api/students/19/profile,140,0,0
+1796337574188,142,GET /api/students/{id}/profile,200,,"1 utilizador, 20 iterações 1-1",text,true,,856,216,1,1,http://localhost:8080/api/students/20/profile,142,0,0
+1796337574330,142,GET /api/students/{id}/profile,200,,"1 utilizador, 20 iterações 1-1",text,true,,861,216,1,1,http://localhost:8080/api/students/21/profile,142,0,0
+1796337574473,140,GET /api/students/{id}/profile,200,,"1 utilizador, 20 iterações 1-1",text,true,,870,216,1,1,http://localhost:8080/api/students/22/profile,140,0,0
+1796337574613,139,GET /api/students/{id}/profile,200,,"1 utilizador, 20 iterações 1-1",text,true,,856,216,1,1,http://localhost:8080/api/students/23/profile,139,0,0
+1796337574753,136,GET /api/students/{id}/profile,200,,"1 utilizador, 20 iterações 1-1",text,true,,809,216,1,1,http://localhost:8080/api/students/24/profile,136,0,0
