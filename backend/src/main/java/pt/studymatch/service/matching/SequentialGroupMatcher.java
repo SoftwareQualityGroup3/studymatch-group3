@@ -39,7 +39,7 @@ public class SequentialGroupMatcher implements GroupMatcher {
             groups.add(new MatchedGroup(
                 List.copyOf(ids.subList(start, start + size)),
                 0,
-                new ScoreTerms(0, 0, 0),
+                new ScoreTerms(0, 0, 0, 0),
                 new GroupExplanation(
                     List.of(),
                     List.of(),
