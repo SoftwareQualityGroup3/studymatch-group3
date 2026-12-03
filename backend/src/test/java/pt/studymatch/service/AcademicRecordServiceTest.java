@@ -29,6 +29,7 @@ import pt.studymatch.exception.StudentNotFoundException;
 import pt.studymatch.repository.AcademicRecordRepository;
 import pt.studymatch.repository.CourseUnitRepository;
 import pt.studymatch.repository.StudentRepository;
+import org.mockito.ArgumentCaptor;
 
 // testes unitários das regras do service dos registos
 // os três repositories são mocks e assim testamos só a lógica do service
@@ -72,10 +73,8 @@ class AcademicRecordServiceTest {
     @Test
     void createsRecordForExistingStudentAndCourseUnit() {
         studentAndCourseUnitExist();
-        when(academicRecordRepository.existsByStudent_IdAndCourseUnit_Code(STUDENT_ID, "PROG1"))
-            .thenReturn(false);
-        when(academicRecordRepository.save(any(AcademicRecord.class)))
-            .thenAnswer(invocation -> invocation.getArgument(0));
+        when(academicRecordRepository.existsByStudent_IdAndCourseUnit_Code(STUDENT_ID, "PROG1")).thenReturn(false);
+        when(academicRecordRepository.save(any(AcademicRecord.class))).thenAnswer(invocation -> invocation.getArgument(0));
         AcademicRecordResponse response =
             academicRecordService.create(STUDENT_ID, request("PROG1", "15.5", "2024/25", 1));
         assertEquals("PROG1", response.courseUnitCode());
@@ -83,16 +82,26 @@ class AcademicRecordServiceTest {
         assertEquals("2024/25", response.academicYear());
         assertEquals(1, response.semester());
         assertEquals(new BigDecimal("15.50"), response.grade());
+
+// Captura o registo enviado ao repositório para verificar os dados guardados.
+        ArgumentCaptor<AcademicRecord> recordCaptor =
+            ArgumentCaptor.forClass(AcademicRecord.class);
+        verify(academicRecordRepository).save(recordCaptor.capture());
+
+        AcademicRecord capturedRecord = recordCaptor.getValue();
+        assertEquals("51732", capturedRecord.getStudent().getNumber());
+        assertEquals("PROG1", capturedRecord.getCourseUnit().getCode());
+        assertEquals("2024/25", capturedRecord.getAcademicYear().value());
+        assertEquals(1, capturedRecord.getSemester());
+        assertEquals(new BigDecimal("15.50"), capturedRecord.getGrade());
     }
 
     // o código com espaços tem de ser limpo antes de ir procurar a uc
     @Test
     void trimsCourseUnitCodeBeforeLookingItUp() {
         studentAndCourseUnitExist();
-        when(academicRecordRepository.save(any(AcademicRecord.class)))
-            .thenAnswer(invocation -> invocation.getArgument(0));
-        AcademicRecordResponse response =
-            academicRecordService.create(STUDENT_ID, request(" PROG1 ", "12", "2024/25", 2));
+        when(academicRecordRepository.save(any(AcademicRecord.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        AcademicRecordResponse response = academicRecordService.create(STUDENT_ID, request(" PROG1 ", "12", "2024/25", 2));
         assertEquals("PROG1", response.courseUnitCode());
     }
 

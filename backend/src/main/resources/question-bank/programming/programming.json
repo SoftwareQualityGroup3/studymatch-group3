@@ -1,0 +1,580 @@
+{
+  "problems": [
+    {
+      "id": "PROG-1-1",
+      "level": 1,
+      "variant": 1,
+      "statement": "Na classe `Solution`, escreve o método `sumEven`, que recebe um array de inteiros e devolve a soma dos elementos pares. O zero e os números negativos pares também contam. Se o array estiver vazio ou não tiver elementos pares, devolve 0.\n\nO resultado pode ser maior do que o limite de um `int`, por isso o método devolve um `long`.\n\nRestrições: o array tem entre 0 e 1 000 000 elementos.",
+      "signature": "public long sumEven(int[] numbers)",
+      "methodName": "sumEven",
+      "examples": [
+        {
+          "input": "numbers = [1, 2, 3, 4]",
+          "output": "6"
+        },
+        {
+          "input": "numbers = [7, 9]",
+          "output": "0"
+        },
+        {
+          "input": "numbers = [-2, -4, 3]",
+          "output": "-6"
+        }
+      ],
+      "tests": [
+        {
+          "args": "new int[]{1, 2, 3, 4}",
+          "expected": "6"
+        },
+        {
+          "args": "new int[]{}",
+          "expected": "0"
+        },
+        {
+          "args": "new int[]{7}",
+          "expected": "0"
+        },
+        {
+          "args": "new int[]{8}",
+          "expected": "8"
+        },
+        {
+          "args": "new int[]{-2, -4, 3}",
+          "expected": "-6"
+        },
+        {
+          "args": "new int[]{0, 0, 0}",
+          "expected": "0"
+        },
+        {
+          "args": "new int[]{1, 3, 5, 7}",
+          "expected": "0"
+        },
+        {
+          "args": "new int[]{2, 4, 6, 8, 10}",
+          "expected": "30"
+        },
+        {
+          "args": "new int[]{Integer.MAX_VALUE - 1, Integer.MAX_VALUE - 1}",
+          "expected": "4294967292"
+        },
+        {
+          "args": "new int[]{-1, -2, -3, -4}",
+          "expected": "-6"
+        },
+        {
+          "args": "new int[]{1000000, 1000000, 999999}",
+          "expected": "2000000"
+        },
+        {
+          "args": "java.util.stream.IntStream.range(0, 1_000_000).toArray()",
+          "expected": "249999500000"
+        }
+      ]
+    },
+    {
+      "id": "PROG-1-2",
+      "level": 1,
+      "variant": 2,
+      "statement": "Na classe `Solution`, escreve o método `countVowels`, que recebe um texto e devolve quantas vogais ele tem. As vogais são `a`, `e`, `i`, `o`, `u`, em maiúsculas ou minúsculas. As letras com acento (como `ã` ou `é`) não contam.\n\nRestrições: o texto tem entre 0 e 1 000 000 caracteres.",
+      "signature": "public int countVowels(String text)",
+      "methodName": "countVowels",
+      "examples": [
+        {
+          "input": "text = \"hello\"",
+          "output": "2"
+        },
+        {
+          "input": "text = \"rhythm\"",
+          "output": "0"
+        },
+        {
+          "input": "text = \"AEIOU\"",
+          "output": "5"
+        }
+      ],
+      "tests": [
+        {
+          "args": "\"hello\"",
+          "expected": "2"
+        },
+        {
+          "args": "\"\"",
+          "expected": "0"
+        },
+        {
+          "args": "\"AEIOU\"",
+          "expected": "5"
+        },
+        {
+          "args": "\"rhythm\"",
+          "expected": "0"
+        },
+        {
+          "args": "\"aeiouAEIOU\"",
+          "expected": "10"
+        },
+        {
+          "args": "\"Programa\\u00e7\\u00e3o\"",
+          "expected": "4"
+        },
+        {
+          "args": "\"xyz\"",
+          "expected": "0"
+        },
+        {
+          "args": "\"queueing\"",
+          "expected": "5"
+        },
+        {
+          "args": "\"A e I\"",
+          "expected": "3"
+        },
+        {
+          "args": "\"12345!@#\"",
+          "expected": "0"
+        },
+        {
+          "args": "\"The quick brown fox jumps over the lazy dog\"",
+          "expected": "11"
+        },
+        {
+          "args": "\"ab\".repeat(500000)",
+          "expected": "500000"
+        }
+      ]
+    },
+    {
+      "id": "PROG-2-1",
+      "level": 2,
+      "variant": 1,
+      "statement": "Na classe `Solution`, escreve o método `isPalindrome`, que devolve `true` se o texto se lê da mesma maneira da esquerda para a direita e da direita para a esquerda.\n\nDeves ignorar tudo o que não seja letra ou dígito (espaços, pontuação) e não distinguir maiúsculas de minúsculas. Um texto sem letras nem dígitos conta como palíndromo.\n\nRestrições: o texto tem entre 0 e 1 000 000 caracteres.",
+      "signature": "public boolean isPalindrome(String text)",
+      "methodName": "isPalindrome",
+      "examples": [
+        {
+          "input": "text = \"A man, a plan, a canal: Panama\"",
+          "output": "true"
+        },
+        {
+          "input": "text = \"race a car\"",
+          "output": "false"
+        },
+        {
+          "input": "text = \" \"",
+          "output": "true"
+        }
+      ],
+      "tests": [
+        {
+          "args": "\"A man, a plan, a canal: Panama\"",
+          "expected": "true"
+        },
+        {
+          "args": "\"race a car\"",
+          "expected": "false"
+        },
+        {
+          "args": "\"\"",
+          "expected": "true"
+        },
+        {
+          "args": "\" \"",
+          "expected": "true"
+        },
+        {
+          "args": "\"a\"",
+          "expected": "true"
+        },
+        {
+          "args": "\"ab\"",
+          "expected": "false"
+        },
+        {
+          "args": "\"0P\"",
+          "expected": "false"
+        },
+        {
+          "args": "\"No lemon, no melon\"",
+          "expected": "true"
+        },
+        {
+          "args": "\"Was it a car or a cat I saw?\"",
+          "expected": "true"
+        },
+        {
+          "args": "\".,\"",
+          "expected": "true"
+        },
+        {
+          "args": "\"12321\"",
+          "expected": "true"
+        },
+        {
+          "args": "\"ab\".repeat(250000) + \"ba\".repeat(250000)",
+          "expected": "true"
+        }
+      ]
+    },
+    {
+      "id": "PROG-2-2",
+      "level": 2,
+      "variant": 2,
+      "statement": "Na classe `Solution`, escreve o método `isValid`, que recebe um texto só com os caracteres `(`, `)`, `[`, `]`, `{` e `}` e devolve `true` se os parênteses estiverem bem emparelhados: cada um abre e fecha com o par certo, e fecha pela ordem inversa da abertura.\n\nUm texto vazio é válido.\n\nRestrições: o texto tem entre 0 e 1 000 000 caracteres.",
+      "signature": "public boolean isValid(String s)",
+      "methodName": "isValid",
+      "examples": [
+        {
+          "input": "s = \"()[]{}\"",
+          "output": "true"
+        },
+        {
+          "input": "s = \"(]\"",
+          "output": "false"
+        },
+        {
+          "input": "s = \"([)]\"",
+          "output": "false"
+        }
+      ],
+      "tests": [
+        {
+          "args": "\"()\"",
+          "expected": "true"
+        },
+        {
+          "args": "\"()[]{}\"",
+          "expected": "true"
+        },
+        {
+          "args": "\"(]\"",
+          "expected": "false"
+        },
+        {
+          "args": "\"([)]\"",
+          "expected": "false"
+        },
+        {
+          "args": "\"{[]}\"",
+          "expected": "true"
+        },
+        {
+          "args": "\"\"",
+          "expected": "true"
+        },
+        {
+          "args": "\"(\"",
+          "expected": "false"
+        },
+        {
+          "args": "\")\"",
+          "expected": "false"
+        },
+        {
+          "args": "\"((()))\"",
+          "expected": "true"
+        },
+        {
+          "args": "\"(()\"",
+          "expected": "false"
+        },
+        {
+          "args": "\"{[()()]}\"",
+          "expected": "true"
+        },
+        {
+          "args": "\"(\".repeat(500000) + \")\".repeat(500000)",
+          "expected": "true"
+        }
+      ]
+    },
+    {
+      "id": "PROG-3-1",
+      "level": 3,
+      "variant": 1,
+      "statement": "Na classe `Solution`, escreve o método `maxSubarraySum`, que recebe um array de inteiros (com pelo menos um elemento) e devolve a maior soma possível de um grupo de elementos seguidos (um subarray não vazio).\n\nO resultado pode ser maior do que o limite de um `int`, por isso o método devolve um `long`.\n\nRestrições: o array tem entre 1 e 1 000 000 elementos. Uma solução que teste todos os grupos possíveis é demasiado lenta.",
+      "signature": "public long maxSubarraySum(int[] numbers)",
+      "methodName": "maxSubarraySum",
+      "examples": [
+        {
+          "input": "numbers = [-2, 1, -3, 4, -1, 2, 1, -5, 4]",
+          "output": "6"
+        },
+        {
+          "input": "numbers = [-3, -2, -5]",
+          "output": "-2"
+        },
+        {
+          "input": "numbers = [5, 4, -1, 7, 8]",
+          "output": "23"
+        }
+      ],
+      "tests": [
+        {
+          "args": "new int[]{-2, 1, -3, 4, -1, 2, 1, -5, 4}",
+          "expected": "6"
+        },
+        {
+          "args": "new int[]{1}",
+          "expected": "1"
+        },
+        {
+          "args": "new int[]{5, 4, -1, 7, 8}",
+          "expected": "23"
+        },
+        {
+          "args": "new int[]{-1}",
+          "expected": "-1"
+        },
+        {
+          "args": "new int[]{-3, -2, -5}",
+          "expected": "-2"
+        },
+        {
+          "args": "new int[]{0, 0, 0}",
+          "expected": "0"
+        },
+        {
+          "args": "new int[]{2, -1, 2}",
+          "expected": "3"
+        },
+        {
+          "args": "new int[]{-1, 2, 3, -9, 4, 4}",
+          "expected": "8"
+        },
+        {
+          "args": "new int[]{Integer.MAX_VALUE, Integer.MAX_VALUE}",
+          "expected": "4294967294"
+        },
+        {
+          "args": "new int[]{1, -1, 1, -1, 1}",
+          "expected": "1"
+        },
+        {
+          "args": "new int[]{-5, 10, -5, 10, -5}",
+          "expected": "15"
+        },
+        {
+          "args": "java.util.stream.IntStream.range(0, 1_000_000).map(i -> i % 3 == 0 ? -2 : 1).toArray()",
+          "expected": "2"
+        }
+      ]
+    },
+    {
+      "id": "PROG-3-2",
+      "level": 3,
+      "variant": 2,
+      "statement": "Na classe `Solution`, escreve o método `lengthOfLongestSubstring`, que recebe um texto e devolve o comprimento do maior trecho seguido de caracteres, sem nenhum caractere repetido.\n\nRestrições: o texto tem entre 0 e 1 000 000 caracteres (apenas caracteres ASCII). Uma solução que teste todos os trechos possíveis é demasiado lenta.",
+      "signature": "public int lengthOfLongestSubstring(String s)",
+      "methodName": "lengthOfLongestSubstring",
+      "examples": [
+        {
+          "input": "s = \"abcabcbb\"",
+          "output": "3"
+        },
+        {
+          "input": "s = \"bbbbb\"",
+          "output": "1"
+        },
+        {
+          "input": "s = \"pwwkew\"",
+          "output": "3"
+        }
+      ],
+      "tests": [
+        {
+          "args": "\"abcabcbb\"",
+          "expected": "3"
+        },
+        {
+          "args": "\"bbbbb\"",
+          "expected": "1"
+        },
+        {
+          "args": "\"pwwkew\"",
+          "expected": "3"
+        },
+        {
+          "args": "\"\"",
+          "expected": "0"
+        },
+        {
+          "args": "\" \"",
+          "expected": "1"
+        },
+        {
+          "args": "\"au\"",
+          "expected": "2"
+        },
+        {
+          "args": "\"dvdf\"",
+          "expected": "3"
+        },
+        {
+          "args": "\"abba\"",
+          "expected": "2"
+        },
+        {
+          "args": "\"tmmzuxt\"",
+          "expected": "5"
+        },
+        {
+          "args": "\"abcdefghijklmnopqrstuvwxyz\"",
+          "expected": "26"
+        },
+        {
+          "args": "\"aab\"",
+          "expected": "2"
+        },
+        {
+          "args": "\"abcdefghij\".repeat(100000)",
+          "expected": "10"
+        }
+      ]
+    },
+    {
+      "id": "PROG-4-1",
+      "level": 4,
+      "variant": 1,
+      "statement": "Na classe `Solution`, escreve o método `minCoins`, que recebe os valores das moedas disponíveis (cada moeda pode ser usada quantas vezes quiseres) e um valor `amount`, e devolve o menor número de moedas necessário para o formar exatamente.\n\nSe não for possível formar o valor, devolve -1. Se `amount` for 0, devolve 0.\n\nRestrições: há entre 1 e 20 moedas, todas com valor positivo; `amount` está entre 0 e 100 000. Uma solução que experimente todas as combinações é demasiado lenta.",
+      "signature": "public int minCoins(int[] coins, int amount)",
+      "methodName": "minCoins",
+      "examples": [
+        {
+          "input": "coins = [1, 2, 5], amount = 11",
+          "output": "3"
+        },
+        {
+          "input": "coins = [2], amount = 3",
+          "output": "-1"
+        },
+        {
+          "input": "coins = [1], amount = 0",
+          "output": "0"
+        }
+      ],
+      "tests": [
+        {
+          "args": "new int[]{1, 2, 5}, 11",
+          "expected": "3"
+        },
+        {
+          "args": "new int[]{2}, 3",
+          "expected": "-1"
+        },
+        {
+          "args": "new int[]{1}, 0",
+          "expected": "0"
+        },
+        {
+          "args": "new int[]{1}, 1",
+          "expected": "1"
+        },
+        {
+          "args": "new int[]{1, 2, 5}, 0",
+          "expected": "0"
+        },
+        {
+          "args": "new int[]{186, 419, 83, 408}, 6249",
+          "expected": "20"
+        },
+        {
+          "args": "new int[]{2, 5, 10, 1}, 27",
+          "expected": "4"
+        },
+        {
+          "args": "new int[]{5, 10}, 3",
+          "expected": "-1"
+        },
+        {
+          "args": "new int[]{3, 7}, 11",
+          "expected": "-1"
+        },
+        {
+          "args": "new int[]{1, 5, 6, 9}, 11",
+          "expected": "2"
+        },
+        {
+          "args": "new int[]{2, 3}, 7",
+          "expected": "3"
+        },
+        {
+          "args": "new int[]{7, 13, 29, 31}, 50000",
+          "expected": "1614"
+        }
+      ]
+    },
+    {
+      "id": "PROG-4-2",
+      "level": 4,
+      "variant": 2,
+      "statement": "Na classe `Solution`, escreve o método `lengthOfLIS`, que recebe um array de inteiros e devolve o comprimento da maior subsequência estritamente crescente. Os elementos da subsequência não têm de ser seguidos, mas têm de manter a ordem original.\n\nPor exemplo, em `[10, 9, 2, 5, 3, 7, 101, 18]` a maior subsequência crescente é `[2, 3, 7, 18]`, com comprimento 4. Se o array estiver vazio, devolve 0.\n\nRestrições: o array tem entre 0 e 100 000 elementos. Uma solução que compare todos os pares é demasiado lenta.",
+      "signature": "public int lengthOfLIS(int[] numbers)",
+      "methodName": "lengthOfLIS",
+      "examples": [
+        {
+          "input": "numbers = [10, 9, 2, 5, 3, 7, 101, 18]",
+          "output": "4"
+        },
+        {
+          "input": "numbers = [7, 7, 7, 7]",
+          "output": "1"
+        },
+        {
+          "input": "numbers = []",
+          "output": "0"
+        }
+      ],
+      "tests": [
+        {
+          "args": "new int[]{10, 9, 2, 5, 3, 7, 101, 18}",
+          "expected": "4"
+        },
+        {
+          "args": "new int[]{0, 1, 0, 3, 2, 3}",
+          "expected": "4"
+        },
+        {
+          "args": "new int[]{7, 7, 7, 7}",
+          "expected": "1"
+        },
+        {
+          "args": "new int[]{1}",
+          "expected": "1"
+        },
+        {
+          "args": "new int[]{}",
+          "expected": "0"
+        },
+        {
+          "args": "new int[]{1, 2, 3, 4, 5}",
+          "expected": "5"
+        },
+        {
+          "args": "new int[]{5, 4, 3, 2, 1}",
+          "expected": "1"
+        },
+        {
+          "args": "new int[]{4, 10, 4, 3, 8, 9}",
+          "expected": "3"
+        },
+        {
+          "args": "new int[]{-2, -1}",
+          "expected": "2"
+        },
+        {
+          "args": "new int[]{1, 3, 6, 7, 9, 4, 10, 5, 6}",
+          "expected": "6"
+        },
+        {
+          "args": "new int[]{2, 2, 3, 3, 4, 4}",
+          "expected": "3"
+        },
+        {
+          "args": "java.util.stream.IntStream.range(0, 100000).map(i -> (int) ((i * 7919L) % 100003)).toArray()",
+          "expected": "306"
+        }
+      ]
+    }
+  ]
+}

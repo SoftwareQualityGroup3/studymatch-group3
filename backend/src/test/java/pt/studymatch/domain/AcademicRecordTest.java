@@ -3,7 +3,8 @@ package pt.studymatch.domain;
 import org.junit.jupiter.api.Test;
 import java.math.BigDecimal;
 import java.util.Map;
-
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import static org.junit.jupiter.api.Assertions.*;
 
 class AcademicRecordTest {
@@ -97,5 +98,25 @@ class AcademicRecordTest {
         assertNotNull(record.getCourseUnit());
         assertEquals("MAT101", record.getCourseUnit().getCode());
         assertEquals("12345", record.getStudent().getNumber());
+    }
+
+    // A nota fica com duas casas decimais, arredondadas com HALF_UP.
+    @ParameterizedTest
+    @CsvSource({
+        "15.554, 15.55",
+        "15.555, 15.56",
+        "0.004, 0.00",
+        "19.996, 20.00"
+    })
+    void normalizesGradeToTwoDecimalPlaces(String input, String expected) {
+        Student student = new Student("12345", "João Silva", null, null, 1);
+        CourseUnit courseUnit = createValidCourseUnit();
+        AcademicYear academicYear = new AcademicYear("2024/25");
+
+        AcademicRecord record = new AcademicRecord(
+            student, courseUnit, academicYear, 1, new BigDecimal(input)
+        );
+
+        assertEquals(0, new BigDecimal(expected).compareTo(record.getGrade()));
     }
 }
