@@ -32,6 +32,18 @@ cd ../frontend
 npm test
 ```
 
+### Testes de API (Postman)
+
+A coleção `postman/StudyMatch.postman_collection.json` e o ambiente `postman/StudyMatch-local.postman_environment.json` testam a API com o backend a correr em `http://localhost:8080`. Correr a partir da raiz do repositório:
+
+```bash
+npx newman run postman/StudyMatch.postman_collection.json \
+  -e postman/StudyMatch-local.postman_environment.json \
+  --env-var "saPassword=$ADMIN_PASSWORD"
+```
+
+A password não fica no repositório; é passada no comando a partir do `ADMIN_PASSWORD` do `.env`.
+
 ## Inventário revisto nesta etapa
 
 | Ficheiro | Cobertura revista |
