@@ -1,0 +1,230 @@
+{
+  "info": {
+    "name": "StudyMatch — S3-29 Testes 1–3",
+    "description": "Testes de API com asserções automáticas: 1) sucesso, 2) pedidos inválidos, 3) persistência. Requer o ambiente StudyMatch-local.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "basic",
+    "basic": [
+      { "key": "username", "value": "{{saUsername}}", "type": "string" },
+      { "key": "password", "value": "{{saPassword}}", "type": "string" }
+    ]
+  },
+  "variable": [
+    { "key": "missingId", "value": "999999999" }
+  ],
+  "item": [
+    {
+      "name": "1 — Sucesso",
+      "item": [
+        {
+          "name": "1.1 Criar estudante (201)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": { "type": "text/javascript", "exec": [
+                "const number = 'PMS' + Date.now();",
+                "pm.collectionVariables.set('successPayload', JSON.stringify({",
+                "    number: number,",
+                "    name: 'Postman Sucesso',",
+                "    email: 'pms' + number.slice(3) + '@example.com',",
+                "    course: 'Engenharia Informática',",
+                "    curricularYear: 2",
+                "}));"
+              ] }
+            },
+            {
+              "listen": "test",
+              "script": { "type": "text/javascript", "exec": [
+                "const sent = JSON.parse(pm.collectionVariables.get('successPayload'));",
+                "",
+                "pm.test('Status 201 Created', () => pm.response.to.have.status(201));",
+                "",
+                "const body = pm.response.json();",
+                "",
+                "pm.test('Devolve o id e os campos enviados', () => {",
+                "    pm.expect(body.id).to.be.a('number');",
+                "    pm.expect(body).to.include(sent);",
+                "});",
+                "",
+                "pm.collectionVariables.set('successId', body.id);"
+              ] }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": { "mode": "raw", "raw": "{{successPayload}}" },
+            "url": "{{baseUrl}}/api/students"
+          }
+        },
+        {
+          "name": "1.2 Obter perfil do estudante (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": { "type": "text/javascript", "exec": [
+                "pm.test('Status 200 OK', () => pm.response.to.have.status(200));"
+              ] }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/students/{{successId}}/profile"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2 — Pedidos inválidos",
+      "item": [
+        {
+          "name": "2.1 Campo obrigatório em falta: name (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": { "type": "text/javascript", "exec": [
+                "pm.test('Status 400 Bad Request', () => pm.response.to.have.status(400));",
+                "pm.test('Erro indica o campo name', () => {",
+                "    pm.expect(pm.response.json().fieldErrors.name).to.eql('name is required');",
+                "});"
+              ] }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": { "mode": "raw", "raw": "{\n  \"number\": \"PMI{{$timestamp}}\",\n  \"email\": \"sem.nome@example.com\",\n  \"course\": \"Engenharia Informática\",\n  \"curricularYear\": 2\n}" },
+            "url": "{{baseUrl}}/api/students"
+          }
+        },
+        {
+          "name": "2.2 curricularYear fora do intervalo: 6 (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": { "type": "text/javascript", "exec": [
+                "pm.test('Status 400 Bad Request', () => pm.response.to.have.status(400));",
+                "pm.test('Erro indica o intervalo de curricularYear', () => {",
+                "    pm.expect(pm.response.json().fieldErrors.curricularYear)",
+                "        .to.eql('curricularYear must be between 1 and 5');",
+                "});"
+              ] }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": { "mode": "raw", "raw": "{\n  \"number\": \"PMI{{$timestamp}}\",\n  \"name\": \"Ano Invalido\",\n  \"curricularYear\": 6\n}" },
+            "url": "{{baseUrl}}/api/students"
+          }
+        },
+        {
+          "name": "2.3 Estudante inexistente (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": { "type": "text/javascript", "exec": [
+                "const missingId = pm.collectionVariables.get('missingId');",
+                "",
+                "pm.test('Status 404 Not Found', () => pm.response.to.have.status(404));",
+                "pm.test('Erro indica o id inexistente', () => {",
+                "    pm.expect(pm.response.json().fieldErrors.id)",
+                "        .to.eql('Student with id ' + missingId + ' was not found');",
+                "});"
+              ] }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/students/{{missingId}}"
+          }
+        },
+        {
+          "name": "2.4 JSON malformado (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": { "type": "text/javascript", "exec": [
+                "pm.test('Status 400 Bad Request', () => pm.response.to.have.status(400));",
+                "pm.test('Corpo de erro indica pedido inválido', () => {",
+                "    const body = pm.response.json();",
+                "    pm.expect(body.status).to.eql(400);",
+                "    pm.expect(body.error).to.eql('Bad Request');",
+                "    pm.expect(body.path).to.eql('/api/students');",
+                "});"
+              ] }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": { "mode": "raw", "raw": "{\n  \"number\": \"PMX{{$timestamp}}\",\n  \"name\": \"JSON partido\",\n  \"curricularYear\": 2\n" },
+            "url": "{{baseUrl}}/api/students"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3 — Persistência",
+      "item": [
+        {
+          "name": "3.1 Criar estudante (201)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": { "type": "text/javascript", "exec": [
+                "const number = 'PMP' + Date.now();",
+                "pm.collectionVariables.set('persistPayload', JSON.stringify({",
+                "    number: number,",
+                "    name: 'Postman Persistência',",
+                "    email: 'pmp' + number.slice(3) + '@example.com',",
+                "    course: 'Matemática Aplicada',",
+                "    curricularYear: 5",
+                "}));"
+              ] }
+            },
+            {
+              "listen": "test",
+              "script": { "type": "text/javascript", "exec": [
+                "pm.test('Status 201 Created', () => pm.response.to.have.status(201));",
+                "pm.collectionVariables.set('persistId', pm.response.json().id);"
+              ] }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": { "mode": "raw", "raw": "{{persistPayload}}" },
+            "url": "{{baseUrl}}/api/students"
+          }
+        },
+        {
+          "name": "3.2 Ler o estudante criado (200 e dados iguais)",
+          "event": [
+            {
+              "listen": "test",
+              "script": { "type": "text/javascript", "exec": [
+                "const sent = JSON.parse(pm.collectionVariables.get('persistPayload'));",
+                "const id = Number(pm.collectionVariables.get('persistId'));",
+                "",
+                "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                "pm.test('Dados lidos iguais aos enviados', () => {",
+                "    pm.expect(pm.response.json()).to.eql(Object.assign({ id: id }, sent));",
+                "});"
+              ] }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/students/{{persistId}}"
+          }
+        }
+      ]
+    }
+  ]
+}
