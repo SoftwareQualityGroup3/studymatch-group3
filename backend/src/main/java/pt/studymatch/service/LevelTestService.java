@@ -19,6 +19,9 @@ import pt.studymatch.domain.Student;
 import pt.studymatch.domain.TestAnswer;
 import pt.studymatch.domain.TestSession;
 import pt.studymatch.dto.AnswerRequest;
+import pt.studymatch.dto.CodeSubmissionRequest;
+import pt.studymatch.dto.CodeSubmissionResponse;
+import pt.studymatch.dto.ProgrammingInfo;
 import pt.studymatch.dto.QuestionResponse;
 import pt.studymatch.dto.TestResultResponse;
 import pt.studymatch.dto.TestSessionResponse;
@@ -49,18 +52,24 @@ public class LevelTestService {
     private final TestSessionRepository sessionRepository;
     private final TestAnswerRepository answerRepository;
     private final Clock clock;
+    private final CodeRunner codeRunner;
+    private final ProgrammingProblems programmingProblems;
 
     // O Spring entrega automaticamente estes objetos (injeção de dependências).
     public LevelTestService(StudentRepository studentRepository,
                             QuestionRepository questionRepository,
                             TestSessionRepository sessionRepository,
                             TestAnswerRepository answerRepository,
-                            Clock clock) {
+                            Clock clock,
+                            CodeRunner codeRunner,
+                            ProgrammingProblems programmingProblems) {
         this.studentRepository = studentRepository;
         this.questionRepository = questionRepository;
         this.sessionRepository = sessionRepository;
         this.answerRepository = answerRepository;
         this.clock = clock;
+        this.codeRunner = codeRunner;
+        this.programmingProblems = programmingProblems;
     }
 
     /** Começa um teste novo, ou retoma o que está a decorrer. */
@@ -81,14 +90,13 @@ public class LevelTestService {
             if (existing.isFinished()) {
                 throw new TestConflictException("This test is already finished");
             }
+            requireRunner(competency);
             // Ainda a decorrer: devolve-o para retomar.
             return advance(existing, answerRepository.findBySessionIdOrderByPosition(existing.getId()));
         }
 
-        // A execução de código só chega com a S3-08.
-        if (competency == Competency.PROGRAMMING) {
-            throw new TestUnavailableException("The programming test is not available yet");
-        }
+        // Sem executor o teste de Programação não começa, e a tentativa não é gasta.
+        requireRunner(competency);
 
         // Sorteia antes de gravar: se faltarem perguntas, a tentativa não é gasta.
         List<Question> questions = drawQuestions(competency);
@@ -116,6 +124,7 @@ public class LevelTestService {
         if (session.isFinished()) {
             return TestSessionResponse.from(session, null);
         }
+        requireRunner(competency);
         return advance(session, answerRepository.findBySessionIdOrderByPosition(session.getId()));
     }
 
@@ -131,6 +140,10 @@ public class LevelTestService {
         // Opção que não existe: 400.
         if (!VALID_ANSWERS.contains(request.answer())) {
             throw new IllegalArgumentException("Invalid option");
+        }
+        // Em Programação não há opções: aqui só serve o "Não sei".
+        if (competency == Competency.PROGRAMMING && !TestAnswer.DONT_KNOW.equals(request.answer())) {
+            throw new IllegalArgumentException("Programming problems are answered with code");
         }
 
         List<TestAnswer> items = answerRepository.findBySessionIdOrderByPosition(session.getId());
@@ -148,6 +161,44 @@ public class LevelTestService {
         // Não é preciso chamar save: o JPA grava as alterações no fim da transação.
 
         return advance(session, items);
+    }
+
+    /**
+     * Avalia o código do problema atual de Programação. Há uma só submissão por problema.
+     * Se o executor falhar, nada é gravado e o problema continua por responder.
+     */
+    @Transactional
+    public CodeSubmissionResponse submitCode(Long studentId, CodeSubmissionRequest request) {
+        // tem de ser a primeira leitura, para a segunda submissão ver o que a primeira gravou
+        TestSession session = sessionRepository
+            .findForUpdate(studentId, Competency.PROGRAMMING)
+            .orElseThrow(TestSessionNotFoundException::new);
+
+        if (session.isFinished()) {
+            throw new TestConflictException("This test is already finished");
+        }
+        List<TestAnswer> items = answerRepository.findBySessionIdOrderByPosition(session.getId());
+        TestAnswer current = currentItem(items);
+        if (current == null || current.getPosition() != request.position()) {
+            throw new TestConflictException("This is not the current item");
+        }
+
+        ProgrammingProblem problem = programmingProblems.problem(current.getQuestion().getId());
+        Instant now = clock.instant();
+
+        // fora de tempo: o código nem é corrido
+        if (isExpired(current, Competency.PROGRAMMING, now)) {
+            current.finish(null, now);
+            return new CodeSubmissionResponse(0, problem.tests().size(), null, true,
+                advance(session, items));
+        }
+
+        ExecutionResult result = codeRunner.run(request.code(), problem);
+        // o tempo gasto a avaliar não conta para o problema: usa a hora da submissão
+        current.finishWithTests(result.passedTests(), result.totalTests(), now);
+
+        return new CodeSubmissionResponse(result.passedTests(), result.totalTests(),
+            result.compilationError(), false, advance(session, items));
     }
 
     /** Lista os testes do estudante, com o resultado dos terminados. */
@@ -184,15 +235,25 @@ public class LevelTestService {
 
         // Não há mais itens: calcula a nota e termina.
         if (current == null) {
-            session.finish(score(items), now);
+            session.finish(score(session.getCompetency(), items), now);
             return TestSessionResponse.from(session, null);
         }
 
         // O relógio do item começa quando é servido pela primeira vez.
         current.start(now);
 
-        return TestSessionResponse.from(session,
-            QuestionResponse.from(current, items.size(), timeLimit(session.getCompetency())));
+        ProgrammingInfo programming = session.getCompetency() == Competency.PROGRAMMING
+            ? programmingProblems.info(current.getQuestion().getId())
+            : null;
+
+        return TestSessionResponse.from(session, QuestionResponse.from(
+            current, items.size(), timeLimit(session.getCompetency()), programming));
+    }
+
+    private void requireRunner(Competency competency) {
+        if (competency == Competency.PROGRAMMING && !codeRunner.isAvailable()) {
+            throw new TestUnavailableException("The programming test is not available");
+        }
     }
 
     // O item atual é o primeiro que ainda não foi terminado.
@@ -233,8 +294,11 @@ public class LevelTestService {
             .stream()
             .collect(Collectors.groupingBy(Question::getLevel, TreeMap::new, Collectors.toList()));
 
-        // Tem de haver perguntas para os 20 níveis.
-        if (byLevel.size() != TestRules.CHOICE_LEVELS) {
+        // Tem de haver perguntas para todos os níveis (20, ou 4 em Programação).
+        int levels = competency == Competency.PROGRAMMING
+            ? TestRules.PROGRAMMING_WEIGHTS.size()
+            : TestRules.CHOICE_LEVELS;
+        if (byLevel.size() != levels) {
             throw new TestUnavailableException("The question bank for this test is incomplete");
         }
 
@@ -245,9 +309,23 @@ public class LevelTestService {
     }
 
     // Calcula a nota (0 a 20) a partir do nível e acerto de cada item.
-    private BigDecimal score(List<TestAnswer> items) {
+    private BigDecimal score(Competency competency, List<TestAnswer> items) {
+        if (competency == Competency.PROGRAMMING) {
+            return TestScorer.scoreProgramming(items.stream()
+                .map(this::programmingItem)
+                .toList());
+        }
         return TestScorer.scoreChoice(items.stream()
             .map(item -> new TestScorer.ChoiceItem(item.getQuestion().getLevel(), item.isCorrect()))
             .toList());
+    }
+
+    // O peso depende da posição (nível 1 a 4). Sem submissão: 0 testes passados.
+    private TestScorer.ProgrammingItem programmingItem(TestAnswer item) {
+        int weight = TestRules.PROGRAMMING_WEIGHTS.get(item.getQuestion().getLevel() - 1);
+        if (item.getTotalTests() == null) {
+            return new TestScorer.ProgrammingItem(weight, 0, 1);
+        }
+        return new TestScorer.ProgrammingItem(weight, item.getPassedTests(), item.getTotalTests());
     }
 }

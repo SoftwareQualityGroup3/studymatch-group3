@@ -22,3 +22,28 @@ passaram a correr num contexto autenticado. Resultado: 116 testes a passar.
 A cobertura dos novos comportamentos (401, 403, papéis, criação de utilizadores
 e utilizador inicial) fica em `UserControllerTest`, `UserServiceTest` e
 `InitialAdminRunnerTest`.
+
+## S3-16: Persistência e API de grupos
+
+- Cada geração é imutável: gerar de novo cria outra e mantém o histórico.
+- Cada grupo guarda em JSON os membros, os perfis e a explicação no momento da geração.
+- O algoritmo está atrás da interface `GroupMatcher`. A `SequentialGroupMatcher` é provisória
+  (divide por ordem de id, score 0) até à S3-15.
+- Um recurso inexistente responde 404; um recurso de outro docente responde 403.
+- Em `GET /api/me/groups`, uma competência está coberta se pelo menos um membro tiver
+  nível >= 12 e confiança >= 0,4. Não são devolvidos scores nem níveis individuais.
+
+## S3-15: Algoritmo de matching
+
+O matching está dividido em duas classes puras, sem BD nem Spring:
+
+- `GroupEvaluator` avalia um grupo (Troca, Resiliência, Equilíbrio, Repetição, J e score 0–100) segundo `docs/matching-strategy.md`, sem arredondamentos intermédios. O score arredonda 0,5 para cima.
+- `GroupOptimizer` recebe os estudantes, os tamanhos e a geração anterior. Distribui primeiro os estudantes sem evidência pelos grupos (no máximo ⌈k/g⌉ cada) e os restantes por nível médio em ziguezag. Depois faz a troca entre dois grupos que mais aumenta o J, e repete até nenhuma troca melhorar (ou 1000 passos).
+
+**Determinismo:** os estudantes são ordenados por id e os desempates também; a mesma entrada, em qualquer ordem, dá os mesmos grupos. Os tamanhos podem vir em qualquer ordem.
+
+**Limitação conhecida:** o algoritmo é uma procura local (subida de encosta). Não garante o óptimo global. No exemplo da ADR chega a J ≈ 0,569, acima da distribuição A (5/9).
+
+`ScoreTerms` passa a guardar também o Equilíbrio, para o J ser reconstruível a partir dos termos guardados.
+
+A explicação detalhada de cada grupo (quem ajuda quem, resiliência por competência) fica para a S3-17: o otimizador só preenche os estudantes acolhidos.

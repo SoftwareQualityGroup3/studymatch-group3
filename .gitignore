@@ -12,3 +12,5 @@ frontend/dist/
 .idea/
 *.iml
 .vscode/
+# Relatórios HTML do ZAP (gerados; o .md e o .json ficam no repositório)
+docs/security/zap/out/*.html

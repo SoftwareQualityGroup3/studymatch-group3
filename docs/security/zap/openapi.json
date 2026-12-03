@@ -1,0 +1,702 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "StudyMatch API",
+    "version": "sprint-3",
+    "description": "Descrição escrita à mão dos endpoints, só para o ZAP saber onde ir. Não é gerada pelo código."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080"
+    }
+  ],
+  "security": [
+    {
+      "basicAuth": []
+    }
+  ],
+  "paths": {
+    "/api/health": {
+      "get": {
+        "summary": "Estado do sistema (público)",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/me": {
+      "get": {
+        "summary": "Utilizador autenticado",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/users": {
+      "post": {
+        "summary": "Criar utilizador (Serviços Académicos)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateUser"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Criado"
+          }
+        }
+      }
+    },
+    "/api/course-units": {
+      "get": {
+        "summary": "Unidades curriculares",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/students": {
+      "get": {
+        "summary": "Listar ou pesquisar estudantes",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "example": "ana"
+          },
+          {
+            "name": "course",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "example": "LEI"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "summary": "Criar estudante",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Student"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Criado"
+          }
+        }
+      }
+    },
+    "/api/students/{id}": {
+      "get": {
+        "summary": "Estudante",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "put": {
+        "summary": "Editar estudante",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Student"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/students/{id}/profile": {
+      "get": {
+        "summary": "Perfil de competências",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/students/{studentId}/records": {
+      "get": {
+        "summary": "Histórico académico",
+        "parameters": [
+          {
+            "name": "studentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "summary": "Registar resultado",
+        "parameters": [
+          {
+            "name": "studentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcademicRecord"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Criado"
+          }
+        }
+      }
+    },
+    "/api/students/{studentId}/self-assessment": {
+      "get": {
+        "summary": "Autoavaliação",
+        "parameters": [
+          {
+            "name": "studentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "put": {
+        "summary": "Gravar autoavaliação (só o próprio estudante)",
+        "parameters": [
+          {
+            "name": "studentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SelfAssessment"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/students/{studentId}/tests": {
+      "get": {
+        "summary": "Resultados dos testes de nível",
+        "parameters": [
+          {
+            "name": "studentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/students/{studentId}/tests/{competency}": {
+      "post": {
+        "summary": "Começar o teste",
+        "parameters": [
+          {
+            "name": "studentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "example": 1
+          },
+          {
+            "name": "competency",
+            "in": "path",
+            "required": true,
+            "example": "DATABASES",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PROGRAMMING",
+                "MATHEMATICS",
+                "DATABASES",
+                "SOFTWARE_ENGINEERING"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "get": {
+        "summary": "Estado da sessão",
+        "parameters": [
+          {
+            "name": "studentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "example": 1
+          },
+          {
+            "name": "competency",
+            "in": "path",
+            "required": true,
+            "example": "DATABASES",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PROGRAMMING",
+                "MATHEMATICS",
+                "DATABASES",
+                "SOFTWARE_ENGINEERING"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/students/{studentId}/tests/{competency}/answer": {
+      "put": {
+        "summary": "Responder ao item atual",
+        "parameters": [
+          {
+            "name": "studentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "example": 1
+          },
+          {
+            "name": "competency",
+            "in": "path",
+            "required": true,
+            "example": "DATABASES",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PROGRAMMING",
+                "MATHEMATICS",
+                "DATABASES",
+                "SOFTWARE_ENGINEERING"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Answer"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/students/{studentId}/tests/PROGRAMMING/code": {
+      "put": {
+        "summary": "Enviar código do problema atual",
+        "parameters": [
+          {
+            "name": "studentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeSubmission"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/grouping-contexts": {
+      "get": {
+        "summary": "Listar contextos",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "summary": "Criar contexto (Docente)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GroupingContext"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Criado"
+          }
+        }
+      }
+    },
+    "/api/grouping-contexts/{id}": {
+      "get": {
+        "summary": "Contexto",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/grouping-contexts/{id}/students": {
+      "put": {
+        "summary": "Trocar estudantes do contexto",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContextStudents"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "basicAuth": {
+        "type": "http",
+        "scheme": "basic"
+      }
+    },
+    "schemas": {
+      "CreateUser": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string",
+            "example": "ana"
+          },
+          "password": {
+            "type": "string",
+            "example": "segredo123"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "ESTUDANTE",
+              "DOCENTE",
+              "SERVICOS_ACADEMICOS"
+            ],
+            "example": "DOCENTE"
+          },
+          "studentId": {
+            "type": "integer",
+            "example": 1
+          }
+        }
+      },
+      "Student": {
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "string",
+            "example": "90001"
+          },
+          "name": {
+            "type": "string",
+            "example": "Estudante Demo"
+          },
+          "email": {
+            "type": "string",
+            "example": "demo@example.com"
+          },
+          "course": {
+            "type": "string",
+            "example": "Engenharia Informatica"
+          },
+          "curricularYear": {
+            "type": "integer",
+            "example": 2
+          }
+        }
+      },
+      "AcademicRecord": {
+        "type": "object",
+        "properties": {
+          "courseUnitCode": {
+            "type": "string",
+            "example": "PROG1"
+          },
+          "grade": {
+            "type": "number",
+            "example": 14.5
+          },
+          "academicYear": {
+            "type": "string",
+            "example": "2026/27"
+          },
+          "semester": {
+            "type": "integer",
+            "example": 1
+          }
+        }
+      },
+      "SelfAssessment": {
+        "type": "object",
+        "properties": {
+          "programming": {
+            "type": "integer",
+            "example": 3
+          },
+          "mathematics": {
+            "type": "integer",
+            "example": 3
+          },
+          "databases": {
+            "type": "integer",
+            "example": 3
+          },
+          "softwareEngineering": {
+            "type": "integer",
+            "example": 3
+          }
+        }
+      },
+      "Answer": {
+        "type": "object",
+        "properties": {
+          "position": {
+            "type": "integer",
+            "example": 1
+          },
+          "answer": {
+            "type": "string",
+            "example": "A"
+          }
+        }
+      },
+      "CodeSubmission": {
+        "type": "object",
+        "properties": {
+          "position": {
+            "type": "integer",
+            "example": 1
+          },
+          "code": {
+            "type": "string",
+            "example": "public class Solution { }"
+          }
+        }
+      },
+      "GroupingContext": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Contexto demo"
+          },
+          "courseUnitCode": {
+            "type": "string",
+            "example": "PROG1"
+          },
+          "studentIds": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "example": [
+              1,
+              2
+            ]
+          }
+        }
+      },
+      "ContextStudents": {
+        "type": "object",
+        "properties": {
+          "studentIds": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "example": [
+              1,
+              2
+            ]
+          }
+        }
+      }
+    }
+  }
+}
