@@ -151,3 +151,25 @@ Grupos {Ana, Bruno, Carla, Gil} e {Diogo, Eva, Filipe, Helena}.
 - **Peso da confiança:** em B, Carla só ensina Programação, com `T = 1/3`.
 - **Forte sem fiabilidade:** Carla tem 18 em Programação, mas `T < 0,4`, por isso não conta como forte.
 - **Sem evidência:** Gil e Helena ficam em grupos diferentes e não são tratados como zero.
+
+## 10. Tamanhos dos grupos
+
+Os grupos têm 4 ou 5 estudantes. A classe `GroupSizePlanner` transforma o número de estudantes `n` nos tamanhos dos grupos.
+
+**Regra.** Com `g` grupos, é preciso `4g ≤ n ≤ 5g`. Usa-se o menor `g` possível:
+
+```text
+g = ceil(n / 5)
+possível se e só se 4g ≤ n
+```
+
+Se algum número de grupos `g'` serve, este `g` também serve, porque `g ≤ g'` e portanto `4g ≤ 4g' ≤ n`. Os tamanhos são `n div g`, e os primeiros `n mod g` grupos têm mais um estudante. Assim os tamanhos diferem no máximo 1.
+
+| n | g | Tamanhos |
+|---|---|---|
+| 8 | 2 | 4, 4 |
+| 13 | 3 | 5, 4, 4 |
+| 20 | 4 | 5, 5, 5, 5 |
+| 23 | 5 | 5, 5, 5, 4, 4 |
+
+**Casos impossíveis.** Para `n` = 0, 1, 2, 3, 6, 7 e 11 não existe `g` com `4g ≤ n ≤ 5g`. A geração termina com `InvalidGroupConfigurationException`, que a API devolve como 422. Todos os outros valores de `n` são possíveis.
