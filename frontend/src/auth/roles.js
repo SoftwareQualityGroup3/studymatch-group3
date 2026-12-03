@@ -12,12 +12,17 @@ export const ROLE_LABELS = {
 }
 
 // ligações do menu de cada papel
-// "Os meus grupos" e os ecrãs de contextos e grupos entram quando existirem as páginas
+// os ecrãs de contextos e geração de grupos do docente entram quando existirem as páginas
 export function menuFor(user) {
   switch (user?.role) {
     case ROLES.STUDENT:
       // o estudante só vê o seu próprio estudante
-      return user.studentId ? [{ to: `/students/${user.studentId}`, label: 'O meu perfil' }] : []
+      return user.studentId
+        ? [
+            { to: `/students/${user.studentId}`, label: 'O meu perfil' },
+            { to: '/my-groups', label: 'Os meus grupos' },
+          ]
+        : []
     case ROLES.TEACHER:
       return [{ to: '/students', label: 'Estudantes' }]
     case ROLES.ACADEMIC_SERVICES:

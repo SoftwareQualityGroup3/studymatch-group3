@@ -5,6 +5,7 @@ import { menuFor, ROLE_LABELS, ROLES } from './auth/roles'
 import CreateUserPage from './pages/CreateUserPage'
 import HealthPage from './pages/HealthPage'
 import LoginPage from './pages/LoginPage'
+import MyGroupsPage from './pages/MyGroupsPage'
 import StudentCreatePage from './pages/StudentCreatePage'
 import StudentDetailPage from './pages/StudentDetailPage'
 import StudentEditPage from './pages/StudentEditPage'
@@ -13,6 +14,7 @@ import StudentListPage from './pages/StudentListPage'
 // quem lista estudantes e quem os gere
 const LIST_ROLES = [ROLES.TEACHER, ROLES.ACADEMIC_SERVICES]
 const MANAGE_ROLES = [ROLES.ACADEMIC_SERVICES]
+const STUDENT_ROLES = [ROLES.STUDENT]
 
 // a raiz leva cada papel à sua página inicial
 function HomeRedirect() {
@@ -86,6 +88,8 @@ function AppContent() {
         {/* o :id é a parte que muda, tipo /students/4; o backend decide quem pode ver cada estudante */}
         <Route path="/students/:id" element={<RequireRole><StudentDetailPage /></RequireRole>} />
         <Route path="/students/:id/edit" element={<RequireRole roles={MANAGE_ROLES}><StudentEditPage /></RequireRole>} />
+        {/* só o estudante vê os seus grupos */}
+        <Route path="/my-groups" element={<RequireRole roles={STUDENT_ROLES}><MyGroupsPage /></RequireRole>} />
         {/* só os Serviços Académicos criam utilizadores */}
         <Route path="/users/new" element={<RequireRole roles={MANAGE_ROLES}><CreateUserPage /></RequireRole>} />
         {/* o estado do sistema é público, como no backend */}

@@ -10,6 +10,7 @@ vi.mock('./pages/StudentListPage', () => ({ default: () => <p>Lista de estudante
 vi.mock('./pages/StudentDetailPage', () => ({ default: () => <p>Detalhe do estudante</p> }))
 vi.mock('./pages/StudentCreatePage', () => ({ default: () => <p>Criar estudante</p> }))
 vi.mock('./pages/StudentEditPage', () => ({ default: () => <p>Editar estudante</p> }))
+vi.mock('./pages/MyGroupsPage', () => ({ default: () => <p>Os meus grupos (página)</p> }))
 vi.mock('./pages/HealthPage', () => ({ default: () => <p>Estado do sistema</p> }))
 
 const STUDENT = { id: 2, username: 'ana', role: 'ESTUDANTE', studentId: 7 }
@@ -51,8 +52,23 @@ describe('rotas e menus por papel', () => {
     renderAs(STUDENT, '/')
 
     expect(await screen.findByText('Detalhe do estudante')).toBeTruthy()
-    expect(menuLinks()).toEqual(['O meu perfil', 'Estado do sistema'])
+    expect(menuLinks()).toEqual(['O meu perfil', 'Os meus grupos', 'Estado do sistema'])
     expect(screen.getByText('ana (Estudante)')).toBeTruthy()
+  })
+
+  it('o estudante abre "Os meus grupos"', async () => {
+    renderAs(STUDENT, '/my-groups')
+
+    expect(await screen.findByText('Os meus grupos (página)')).toBeTruthy()
+  })
+
+  it('o docente e os Serviços Académicos não abrem "Os meus grupos"', () => {
+    renderAs(TEACHER, '/my-groups')
+    expect(screen.getByRole('heading', { name: 'Sem permissão' })).toBeTruthy()
+
+    cleanup()
+    renderAs(SERVICES, '/my-groups')
+    expect(screen.getByRole('heading', { name: 'Sem permissão' })).toBeTruthy()
   })
 
   it('o estudante não abre a lista nem a criação de estudantes', () => {
