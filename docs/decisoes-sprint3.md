@@ -22,3 +22,13 @@ passaram a correr num contexto autenticado. Resultado: 116 testes a passar.
 A cobertura dos novos comportamentos (401, 403, papéis, criação de utilizadores
 e utilizador inicial) fica em `UserControllerTest`, `UserServiceTest` e
 `InitialAdminRunnerTest`.
+
+## S3-16: Persistência e API de grupos
+
+- Cada geração é imutável: gerar de novo cria outra e mantém o histórico.
+- Cada grupo guarda em JSON os membros, os perfis e a explicação no momento da geração.
+- O algoritmo está atrás da interface `GroupMatcher`. A `SequentialGroupMatcher` é provisória
+  (divide por ordem de id, score 0) até à S3-15.
+- Um recurso inexistente responde 404; um recurso de outro docente responde 403.
+- Em `GET /api/me/groups`, uma competência está coberta se pelo menos um membro tiver
+  nível >= 12 e confiança >= 0,4. Não são devolvidos scores nem níveis individuais.

@@ -79,6 +79,10 @@ SA = Serviços Académicos. "Próprio" = o estudante ligado ao utilizador.
 | `GET /api/grouping-contexts` | não | os seus | todos |
 | `GET /api/grouping-contexts/{id}` | não | se for dono | sim |
 | `PUT /api/grouping-contexts/{id}/students` | não | se for dono | não |
+| `POST /api/grouping-contexts/{id}/generate` | não | se for dono | não |
+| `GET /api/grouping-contexts/{id}/generations` | não | se for dono | sim |
+| `GET /api/generations/{id}` | não | se for dono | sim |
+| `GET /api/me/groups` | sim, só os seus | não | não |
 
 Os papéis são verificados com `@PreAuthorize`. A propriedade é verificada pela
 `AccessPolicy`. Um recurso de outra pessoa responde **403**, sem o esconder com 404.
@@ -155,3 +159,4 @@ no âmbito do projeto.
 - **ADR-003**: `SecurityConfig` em `config`, `UserService` em `service`,
   `AppUserRepository` em `repository`, `AppUser` e `Role` em `domain`.
 - **S3-10**: define as permissões por papel e por propriedade nos endpoints.
+
