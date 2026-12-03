@@ -77,10 +77,11 @@ describe('rotas e menus por papel', () => {
     expect(screen.getByRole('heading', { name: 'Sem permissão' })).toBeTruthy()
   })
 
-  it('um estudante sem estudante associado vê um aviso', () => {
+  it('um estudante sem estudante associado vê um aviso e só tem "Os meus grupos" no menu', () => {
     renderAs({ ...STUDENT, studentId: null }, '/')
 
     expect(screen.getByRole('alert').textContent).toContain('não está ligada a nenhum estudante')
+    expect(menuLinks()).toEqual(['Os meus grupos', 'Estado do sistema'])
   })
 
   it('o docente vê a lista mas não cria estudantes', async () => {

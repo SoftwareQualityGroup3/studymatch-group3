@@ -15,14 +15,14 @@ export const ROLE_LABELS = {
 // os ecrãs de contextos e geração de grupos do docente entram quando existirem as páginas
 export function menuFor(user) {
   switch (user?.role) {
-    case ROLES.STUDENT:
-      // o estudante só vê o seu próprio estudante
+    case ROLES.STUDENT: {
+      // "Os meus grupos" não precisa de estudante associado: sem ele o backend devolve uma lista vazia
+      const items = [{ to: '/my-groups', label: 'Os meus grupos' }]
+      // o perfil só aparece se a conta estiver ligada a um estudante (e é sempre o dele)
       return user.studentId
-        ? [
-            { to: `/students/${user.studentId}`, label: 'O meu perfil' },
-            { to: '/my-groups', label: 'Os meus grupos' },
-          ]
-        : []
+        ? [{ to: `/students/${user.studentId}`, label: 'O meu perfil' }, ...items]
+        : items
+    }
     case ROLES.TEACHER:
       return [{ to: '/students', label: 'Estudantes' }]
     case ROLES.ACADEMIC_SERVICES:
