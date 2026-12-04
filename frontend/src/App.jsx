@@ -4,6 +4,7 @@ import StudentCreatePage from './pages/StudentCreatePage'
 import StudentDetailPage from './pages/StudentDetailPage'
 import StudentEditPage from './pages/StudentEditPage'
 import StudentListPage from './pages/StudentListPage'
+import GroupGenerationPage from './pages/GroupGenerationPage'
 
 // aqui liga-se cada endereço a uma página
 // quando houver mais páginas é só acrescentar uma rota
@@ -27,6 +28,10 @@ function App() {
         <Route path="/students/:id" element={<StudentDetailPage />} />
         <Route path="/students/:id/edit" element={<StudentEditPage />} />
         <Route path="/health" element={<HealthPage />} />
+        <Route
+          path="/grouping-contexts/:contextId/groups"
+          element={<GroupGenerationPage />}
+        />
       </Routes>
     </main>
   )
