@@ -4,7 +4,7 @@ import java.util.List;
 
 import pt.studymatch.domain.Competency;
 
-/** Explicação de um grupo. O conteúdo é calculado na S3-17. */
+/** Explicação de um grupo. É calculada pelo GroupExplainer (S3-17). */
 public record GroupExplanation(
     List<Help> helpMap,
     List<Resilience> resilience,
