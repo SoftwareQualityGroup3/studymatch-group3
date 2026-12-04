@@ -3,6 +3,7 @@ package pt.studymatch.controller;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
@@ -22,6 +23,8 @@ import pt.studymatch.exception.StudentNotFoundException;
 import pt.studymatch.exception.TestConflictException;
 import pt.studymatch.exception.TestSessionNotFoundException;
 import pt.studymatch.exception.TestUnavailableException;
+import pt.studymatch.exception.GroupGenerationNotFoundException;
+import pt.studymatch.exception.InvalidGroupConfigurationException;
 
 /**
  * Trata as exceções da aplicação e transforma-as
@@ -103,6 +106,16 @@ public class GlobalExceptionHandler {
         return error(HttpStatus.BAD_REQUEST, "general", exception.getMessage());
     }
 
+    // A base de dados recusou o valor (por exemplo, dois pedidos ao mesmo tempo com o mesmo
+    // número de estudante: a verificação prévia passa nos dois e só a restrição UNIQUE trava o segundo).
+    // Sem isto o ZAP via um 500; agora é um conflito (409), sem detalhes internos na resposta.
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ApiErrorResponse> handleDataIntegrity(
+        DataIntegrityViolationException exception
+    ) {
+        return error(HttpStatus.CONFLICT, "general", "The request conflicts with existing data");
+    }
+
     // Username repetido (409).
     @ExceptionHandler(DuplicateUsernameException.class)
     public ResponseEntity<ApiErrorResponse> handleDuplicateUsername(
@@ -149,6 +162,22 @@ public class GlobalExceptionHandler {
         TestUnavailableException exception
     ) {
         return error(HttpStatus.SERVICE_UNAVAILABLE, "general", exception.getMessage());
+    }
+
+    // Geração inexistente (404).
+    @ExceptionHandler(GroupGenerationNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleGroupGenerationNotFound(
+        GroupGenerationNotFoundException exception
+    ) {
+        return error(HttpStatus.NOT_FOUND, "id", exception.getMessage());
+    }
+
+    // Não é possível formar grupos de 4 ou 5 (422).
+    @ExceptionHandler(InvalidGroupConfigurationException.class)
+    public ResponseEntity<ApiErrorResponse> handleInvalidGroupConfiguration(
+        InvalidGroupConfigurationException exception
+    ) {
+        return error(HttpStatus.UNPROCESSABLE_CONTENT, "general", exception.getMessage());
     }
 
     // Monta o corpo de erro comum a toda a API.

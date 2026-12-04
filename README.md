@@ -53,8 +53,16 @@ A formação automática de grupos está fora do âmbito deste sprint. As decis�
 | Java (JDK) | 21 |
 | Node.js | 20 ou superior (LTS recomendada), com `npm` |
 | MySQL Community Server | 8.4 LTS, a correr em `localhost:3306` |
+| Docker (Docker Desktop ou Docker Engine) | Só para o teste de Programação (opcional) |
 
 O Maven **não** precisa de ser instalado: o projeto inclui o Maven Wrapper (`backend/mvnw` e `backend/mvnw.cmd`), que descarrega a versão certa na primeira execução (é preciso ligação à internet).
+O **Docker** só é necessário para o teste de Programação, que corre o código dos estudantes num contentor isolado. Sem ele a aplicação funciona e os outros testes não são afetados; o teste de Programação responde 503. Para o ativar, com o Docker a correr, constrói a imagem uma vez, na raiz do projeto:
+
+```bash
+docker build -t studymatch-executor executor
+```
+
+Se o backend arrancar a partir de um IDE e não encontrar o comando `docker`, indica o caminho completo em `studymatch.executor.docker-command` (por omissão é `docker`). A segurança do executor está descrita em [`docs/security/code-runner.md`](docs/security/code-runner.md).
 
 ---
 
@@ -181,6 +189,60 @@ npm test            # testes (Vitest)
 npm run build       # build de produção, gera frontend/dist/
 ```
 
+### Passo 8 (opcional): Dados de demonstração
+
+O perfil Spring `demo` carrega dados fictícios para a demonstração, o Postman, o JMeter e o ZAP. Usa uma base própria, `studymatch_demo`, por isso nunca mistura estes dados com os da base normal.
+
+**1. Criar a base de demonstração** (no MySQL, como `root`, uma só vez):
+
+```sql
+CREATE DATABASE IF NOT EXISTS studymatch_demo CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+GRANT ALL PRIVILEGES ON studymatch_demo.* TO 'studymatch'@'localhost';
+FLUSH PRIVILEGES;
+```
+
+**2. Arrancar o backend com o perfil `demo`** (com as variáveis carregadas, passo 3):
+
+**Linux / macOS / Git Bash**
+
+```bash
+cd backend
+SPRING_PROFILES_ACTIVE=demo ./mvnw spring-boot:run
+```
+
+**Windows PowerShell**
+
+```powershell
+cd backend
+$env:SPRING_PROFILES_ACTIVE = "demo"
+.\mvnw.cmd spring-boot:run
+Remove-Item Env:SPRING_PROFILES_ACTIVE   # depois de parar o backend
+```
+
+No primeiro arranque os dados são criados; nos seguintes não se repetem. Para recomeçar, apagar e voltar a criar a base `studymatch_demo`. Para usar outro nome de base, definir `DEMO_DB_NAME`.
+
+**O que é carregado**
+
+- **23 estudantes** (`DEMO001` a `DEMO023`, de vários cursos e anos): 8 com notas e testes, 5 só com teste, 6 só com notas e 4 sem nada (perfil `null`). Há perfis complementares: `DEMO001`, `DEMO007` e `DEMO016` são fortes em Bases de Dados e fracos em Matemática; `DEMO002`, `DEMO014` e `DEMO019` são o contrário.
+- **Utilizadores**, todos com a palavra-passe `StudyMatchDemo1`:
+
+| Papel | Utilizador |
+| --- | --- |
+| Serviços Académicos | `demo.sa` |
+| Docente 1 | `demo.docente1` |
+| Docente 2 | `demo.docente2` |
+| Estudante (um por estudante) | `demo001` a `demo023` |
+
+- **Dois contextos de agrupamento:** "Demo - turma completa (Docente 1)", com os 23 estudantes, e "Demo - turma reduzida (Docente 2)", com 8.
+
+Para confirmar, com o backend a correr:
+
+```bash
+curl -u demo.docente1:StudyMatchDemo1 http://localhost:8080/api/me
+```
+
+> A palavra-passe de demonstração é pública: usar este perfil só em desenvolvimento, nunca em produção.
+
 ---
 
 ## 6. Resumo dos Comandos
@@ -209,6 +271,7 @@ No Windows, usar `.\mvnw.cmd` em vez de `./mvnw`.
 | `StudyMatchApplicationTest` falha com erro de ligação | MySQL parado ou variáveis em falta; este é o único teste que precisa de base de dados |
 | `Permission denied` ao correr `./mvnw` | Falta a permissão de execução: `chmod +x backend/mvnw` |
 | Frontend mostra erros ao carregar dados | Backend não está a correr |
+| O teste de Programação responde 503 | Docker parado ou imagem em falta (`docker build -t studymatch-executor executor`) |
 
 Mais detalhe em [`docs/readme-como-executar.md`](docs/readme-como-executar.md).
 

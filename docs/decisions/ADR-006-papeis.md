@@ -74,10 +74,15 @@ SA = Serviços Académicos. "Próprio" = o estudante ligado ao utilizador.
 | `POST /api/students/{id}/tests/{competency}` | próprio | não | não |
 | `GET /api/students/{id}/tests/{competency}` | próprio | não | não |
 | `PUT /api/students/{id}/tests/{competency}/answer` | próprio | não | não |
+| `PUT /api/students/{id}/tests/PROGRAMMING/code` | próprio | não | não |
 | `POST /api/grouping-contexts` | não | sim, fica dono | não |
 | `GET /api/grouping-contexts` | não | os seus | todos |
 | `GET /api/grouping-contexts/{id}` | não | se for dono | sim |
 | `PUT /api/grouping-contexts/{id}/students` | não | se for dono | não |
+| `POST /api/grouping-contexts/{id}/generate` | não | se for dono | não |
+| `GET /api/grouping-contexts/{id}/generations` | não | se for dono | sim |
+| `GET /api/generations/{id}` | não | se for dono | sim |
+| `GET /api/me/groups` | sim, só os seus | não | não |
 
 Os papéis são verificados com `@PreAuthorize`. A propriedade é verificada pela
 `AccessPolicy`. Um recurso de outra pessoa responde **403**, sem o esconder com 404.
@@ -87,7 +92,7 @@ Os contextos criados antes desta migração não têm dono: só os Serviços Aca
 consultam.
 
 Os testes de nível (S3-02) são exclusivos do próprio estudante: os Docentes, os
-Serviços Académicos e os outros estudantes recebem **403** nos quatro endpoints.
+Serviços Académicos e os outros estudantes recebem **403** nos cinco endpoints.
 
 Os endpoints de grupos (S3-16) devem seguir estas regras quando forem integrados.
 
@@ -154,3 +159,4 @@ no âmbito do projeto.
 - **ADR-003**: `SecurityConfig` em `config`, `UserService` em `service`,
   `AppUserRepository` em `repository`, `AppUser` e `Role` em `domain`.
 - **S3-10**: define as permissões por papel e por propriedade nos endpoints.
+
