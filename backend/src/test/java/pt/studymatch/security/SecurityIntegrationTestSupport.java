@@ -1,18 +1,19 @@
 package pt.studymatch.security;
 
+import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
 
 import java.util.Set;
 
-import jakarta.servlet.ServletException;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
@@ -22,11 +23,11 @@ import org.springframework.web.context.WebApplicationContext;
 
 import pt.studymatch.domain.AppUser;
 import pt.studymatch.domain.GroupingContext;
-import pt.studymatch.domain.Role;
 import pt.studymatch.domain.Student;
 import pt.studymatch.repository.AppUserRepository;
 import pt.studymatch.repository.GroupingContextRepository;
 import pt.studymatch.repository.StudentRepository;
+import pt.studymatch.service.CodeRunner;
 
 /**
  * Base dos testes de segurança (S3-27): a aplicação inteira, com a segurança e a base de dados
@@ -46,23 +47,6 @@ abstract class SecurityIntegrationTestSupport {
 
     protected static final String PASSWORD = "segredo123";
 
-    /** Quem faz o pedido. */
-    enum Who {
-        ESTUDANTE_A("mx-est-a", Role.ESTUDANTE),
-        ESTUDANTE_B("mx-est-b", Role.ESTUDANTE),
-        DOCENTE_DONO("mx-doc-dono", Role.DOCENTE),
-        DOCENTE_OUTRO("mx-doc-outro", Role.DOCENTE),
-        SERVICOS("mx-servicos", Role.SERVICOS_ACADEMICOS);
-
-        final String username;
-        final Role role;
-
-        Who(String username, Role role) {
-            this.username = username;
-            this.role = role;
-        }
-    }
-
     protected static final Set<Who> ALL = Set.of(Who.values());
 
     @Autowired
@@ -80,6 +64,11 @@ abstract class SecurityIntegrationTestSupport {
     @Autowired
     protected PasswordEncoder passwordEncoder;
 
+    // Sem Docker: os testes não dependem da máquina onde correm. Começar o teste de
+    // Programação dá 503 (indisponível), em qualquer computador.
+    @MockitoBean
+    protected CodeRunner codeRunner;
+
     protected MockMvc mockMvc;
 
     protected Student studentA;
@@ -89,6 +78,8 @@ abstract class SecurityIntegrationTestSupport {
 
     @BeforeEach
     void setUpFixture() {
+        when(codeRunner.isAvailable()).thenReturn(false);
+
         // a cadeia de filtros de segurança é a real (springSecurity)
         mockMvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
 
@@ -144,21 +135,10 @@ abstract class SecurityIntegrationTestSupport {
     }
 
     /**
-     * Executa o pedido e devolve o resultado. Se a segurança deixou passar e a lógica de negócio
-     * falhou com uma exceção sem tratamento, devolve null: o que interessa nestes testes é que
-     * não foi o 401 nem o 403.
+     * Executa o pedido e devolve o resultado. Uma exceção sem tratamento (erro 500 do servidor)
+     * não é escondida: faz o teste falhar, para uma operação que rebenta nunca passar por boa.
      */
     protected MvcResult perform(MockHttpServletRequestBuilder builder) throws Exception {
-        try {
-            return mockMvc.perform(builder).andReturn();
-        } catch (ServletException exception) {
-            return null;
-        }
-    }
-
-    /** 401 e 403 são as respostas da segurança; qualquer outra coisa quer dizer que passou. */
-    protected static boolean blockedBySecurity(MvcResult result) {
-        return result != null
-            && (result.getResponse().getStatus() == 401 || result.getResponse().getStatus() == 403);
+        return mockMvc.perform(builder).andReturn();
     }
 }
