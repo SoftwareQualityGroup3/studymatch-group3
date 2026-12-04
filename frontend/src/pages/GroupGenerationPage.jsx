@@ -6,10 +6,37 @@ import {
   listGenerations,
 } from '../api/grouping'
 
-const resilienceLabels = {
-  GREEN: 'Verde — 2 ou mais membros fortes',
-  YELLOW: 'Amarelo — 1 membro forte',
-  RED: 'Vermelho — nenhum membro forte',
+// nomes das competências e das origens, tal como o backend os envia (enum)
+const COMPETENCY_LABELS = {
+  PROGRAMMING: 'Programação',
+  MATHEMATICS: 'Matemática',
+  DATABASES: 'Bases de dados',
+  SOFTWARE_ENGINEERING: 'Engenharia de software',
+}
+
+const SOURCE_LABELS = {
+  ACADEMIC: 'Notas',
+  TEST: 'Teste de nível',
+  MIXED: 'Notas e teste',
+}
+
+// cor e texto: a cor nunca aparece sozinha
+const RESILIENCE = {
+  GREEN: { color: '🟢', label: 'Verde — 2 ou mais membros fortes' },
+  YELLOW: { color: '🟡', label: 'Amarelo — 1 membro forte' },
+  RED: { color: '🔴', label: 'Vermelho — nenhum membro forte' },
+}
+
+function competencyLabel(competency) {
+  return COMPETENCY_LABELS[competency] ?? competency
+}
+
+function sourceLabel(source) {
+  return SOURCE_LABELS[source] ?? source
+}
+
+function formatNumber(value, decimals) {
+  return Number(value).toLocaleString('pt-PT', { maximumFractionDigits: decimals })
 }
 
 function GroupGenerationPage() {
@@ -57,7 +84,8 @@ function GroupGenerationPage() {
       }
     }
 
-    loadHistory()
+    // os erros já são tratados dentro da função
+    void loadHistory()
     return () => {
       active = false
     }
@@ -91,7 +119,7 @@ function GroupGenerationPage() {
       )
       setGenerations(ordered)
 
-      // Assume que POST devolve a geração criada com o respetivo id.
+      // o POST devolve a geração criada, com o respetivo id
       const id = created.id
       setSelectedId(String(id))
       setLoadingGeneration(true)
@@ -152,8 +180,9 @@ function GroupGenerationPage() {
                   <ul>
                     {member.profileSummary.map((profile) => (
                       <li key={profile.competency}>
-                        {profile.competency}: {profile.level}; origem:{' '}
-                        {profile.source}; confiança:{' '}
+                        {competencyLabel(profile.competency)}:{' '}
+                        {formatNumber(profile.level, 1)}/20; origem:{' '}
+                        {sourceLabel(profile.source)}; confiança:{' '}
                         {Math.round(profile.confidence * 100)}%
                       </li>
                     ))}
@@ -167,9 +196,10 @@ function GroupGenerationPage() {
 
           <h4>Contributos para J</h4>
           <ul>
-            <li>Troca: {group.scoreTerms.troca}</li>
-            <li>Resiliência: {group.scoreTerms.resiliencia}</li>
-            <li>Repetição: {group.scoreTerms.repeticao}</li>
+            <li>Troca: {formatNumber(group.scoreTerms.troca, 2)}</li>
+            <li>Resiliência: {formatNumber(group.scoreTerms.resiliencia, 2)}</li>
+            <li>Equilíbrio: {formatNumber(group.scoreTerms.equilibrio, 2)}</li>
+            <li>Repetição: {formatNumber(group.scoreTerms.repeticao, 2)}</li>
           </ul>
 
           <h4>Mapa de ajuda</h4>
@@ -179,8 +209,9 @@ function GroupGenerationPage() {
             <ul>
               {group.explanation.helpMap.map((item, index) => (
                 <li key={`${item.helperName}-${item.helpedName}-${index}`}>
-                  {item.helperName} → {item.helpedName} · {item.competency} · +
-                  {item.points}
+                  {item.helperName} → {item.helpedName} ·{' '}
+                  {competencyLabel(item.competency)} · +
+                  {formatNumber(item.points, 1)}
                 </li>
               ))}
             </ul>
@@ -190,7 +221,9 @@ function GroupGenerationPage() {
           <ul>
             {group.explanation.resilience.map((item) => (
               <li key={item.competency}>
-                {item.competency}: {resilienceLabels[item.status]} (
+                <span aria-hidden="true">{RESILIENCE[item.status]?.color} </span>
+                {competencyLabel(item.competency)}:{' '}
+                {RESILIENCE[item.status]?.label ?? item.status} (
                 {item.strongMembers} membros fortes)
               </li>
             ))}

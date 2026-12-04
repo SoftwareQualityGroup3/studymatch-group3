@@ -32,6 +32,42 @@ function renderPage() {
   )
 }
 
+// uma geração com um grupo, no formato de GET /api/generations/{id}
+function generationWith(resilience) {
+  return {
+    id: 1,
+    contextId: 9,
+    generatedAt: '2026-11-28T19:00:00Z',
+    strategy: 'TROCA_JUSTA',
+    groups: [{
+      number: 1,
+      score: 82,
+      scoreTerms: { troca: 0.5, resiliencia: 0.4, equilibrio: 0.75, repeticao: 0 },
+      members: [{
+        id: 3,
+        name: 'Ana',
+        profileSummary: [{
+          competency: 'DATABASES',
+          level: 16,
+          source: 'ACADEMIC',
+          confidence: 0.9,
+        }],
+      }],
+      explanation: {
+        helpMap: [{
+          helperName: 'Ana',
+          helpedName: 'Rui',
+          competency: 'DATABASES',
+          points: 6,
+        }],
+        resilience,
+        reasons: ['Todos ensinam e aprendem.'],
+        welcomedStudents: [],
+      },
+    }],
+  }
+}
+
 describe('GroupGenerationPage', () => {
   it('mostra uma mensagem quando ainda não existem gerações', async () => {
     listGenerations.mockResolvedValue([])
@@ -45,48 +81,37 @@ describe('GroupGenerationPage', () => {
 
   it('mostra os grupos e a explicação da geração', async () => {
     listGenerations.mockResolvedValue([
-      { id: 1, generatedAt: '2026-11-28T19:00:00Z' },
+      { id: 1, generatedAt: '2026-11-28T19:00:00Z', strategy: 'TROCA_JUSTA' },
     ])
-    getGeneration.mockResolvedValue({
-      id: 1,
-      groups: [{
-        number: 1,
-        score: 82,
-        scoreTerms: { troca: 50, resiliencia: 40, repeticao: -8 },
-        members: [{
-          id: 3,
-          name: 'Ana',
-          profileSummary: [{
-            competency: 'Bases de Dados',
-            level: 'Avançado',
-            source: 'Histórico académico',
-            confidence: 0.9,
-          }],
-        }],
-        explanation: {
-          helpMap: [{
-            helperName: 'Ana',
-            helpedName: 'Rui',
-            competency: 'Bases de Dados',
-            points: 6,
-          }],
-          resilience: [{
-            competency: 'Bases de Dados',
-            strongMembers: 2,
-            status: 'GREEN',
-          }],
-          reasons: ['Todos ensinam e aprendem.'],
-          welcomedStudents: [],
-        },
-      }],
-    })
+    getGeneration.mockResolvedValue(generationWith([
+      { competency: 'DATABASES', status: 'GREEN', strongMembers: 2 },
+    ]))
 
     renderPage()
 
     expect(await screen.findByText('Grupo 1')).toBeTruthy()
-    expect(screen.getByText(/Ana → Rui/)).toBeTruthy()
+    expect(screen.getByText(/Ana → Rui · Bases de dados · \+6/)).toBeTruthy()
+    expect(screen.getByText(/Bases de dados: 16\/20; origem: Notas; confiança: 90%/)).toBeTruthy()
+    expect(screen.getByText('Equilíbrio: 0,75')).toBeTruthy()
     expect(screen.getByText('Todos ensinam e aprendem.')).toBeTruthy()
-    expect(screen.getByText(/Bases de Dados: Verde/)).toBeTruthy()
+    expect(screen.getByText(/Bases de dados: Verde/)).toBeTruthy()
+  })
+
+  it('mostra o estado amarelo e o vermelho com cor e texto', async () => {
+    listGenerations.mockResolvedValue([
+      { id: 1, generatedAt: '2026-11-28T19:00:00Z', strategy: 'TROCA_JUSTA' },
+    ])
+    getGeneration.mockResolvedValue(generationWith([
+      { competency: 'MATHEMATICS', status: 'YELLOW', strongMembers: 1 },
+      { competency: 'PROGRAMMING', status: 'RED', strongMembers: 0 },
+    ]))
+
+    renderPage()
+
+    const yellow = await screen.findByText(/Matemática: Amarelo — 1 membro forte/)
+    const red = screen.getByText(/Programação: Vermelho — nenhum membro forte/)
+    expect(yellow.textContent).toContain('🟡')
+    expect(red.textContent).toContain('🔴')
   })
 
   it('mostra uma mensagem clara se a geração falhar com erro 422', async () => {
