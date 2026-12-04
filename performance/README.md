@@ -88,14 +88,14 @@ Para o confirmar, mediram-se à parte, com `curl` e 8 pedidos cada:
 | `GET /api/health` (público) | 4 ms |
 
 Uma palavra-passe errada custa quase o mesmo que um pedido completo, e sem palavra-passe o pedido é
-imediato. A diferença está na verificação da palavra-passe com BCrypt (`BCryptPasswordEncoder`, no
-`SecurityConfig`), que é propositadamente lenta e **corre em todos os pedidos**, porque o HTTP Basic
+imediato. A diferença parece estar na verificação da palavra-passe com BCrypt (`BCryptPasswordEncoder`,
+no `SecurityConfig`), que é propositadamente lenta e corre em todos os pedidos, porque o HTTP Basic
 reenvia as credenciais sempre. Fica, por estimativa (145 ms menos 137 ms), uns **10 ms** para o cálculo
 do perfil e a base de dados.
 
-Consequência: com mais utilizadores em simultâneo, o limite é a CPU gasta no BCrypt, e não o perfil.
-Alternativas como tokens (JWT) foram rejeitadas neste sprint (ADR-006), por isso fica como observação
-para uma medição futura, não como alteração.
+Isto é uma **hipótese**, medida só com 1 utilizador: a verificação da palavra-passe parece pesar na
+baseline, e a [S3-32 (#141)](https://github.com/SoftwareQualityGroup3/studymatch-group3/issues/141)
+verifica se isto se mantém com carga.
 
 ## 6. Limitações
 
