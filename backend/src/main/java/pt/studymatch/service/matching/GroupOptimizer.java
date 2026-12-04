@@ -19,6 +19,7 @@ public final class GroupOptimizer {
     private static final int MAX_PASSES = 1000;
 
     private final GroupEvaluator evaluator;
+    private final GroupExplainer explainer;
     private final int welcomedLimit;
     private final List<MatchingStudent> students;
     private final List<Integer> sizes;
@@ -27,6 +28,7 @@ public final class GroupOptimizer {
         this.students = students.stream().sorted(Comparator.comparing(MatchingStudent::id)).toList();
         this.sizes = sizes.stream().sorted(Comparator.reverseOrder()).toList();
         this.evaluator = new GroupEvaluator(GroupEvaluator.globalMean(this.students), previousGroups);
+        this.explainer = new GroupExplainer(previousGroups);
 
         long withoutEvidence = this.students.stream().filter(GroupOptimizer::hasNoEvidence).count();
         this.welcomedLimit = (int) Math.ceil((double) withoutEvidence / this.sizes.size());
@@ -169,17 +171,11 @@ public final class GroupOptimizer {
     private MatchedGroup toMatchedGroup(List<MatchingStudent> group) {
         GroupEvaluation evaluation = evaluator.evaluate(group);
 
-        List<Long> welcomedIds = group.stream()
-            .filter(GroupOptimizer::hasNoEvidence)
-            .map(MatchingStudent::id)
-            .toList();
-
         return new MatchedGroup(
             group.stream().map(MatchingStudent::id).toList(),
             evaluation.score(),
             evaluation.terms(),
-            // o conteúdo completo da explicação é a S3-17
-            new GroupExplanation(List.of(), List.of(), List.of(), welcomedIds));
+            explainer.explain(group));
     }
 
     private static boolean hasNoEvidence(MatchingStudent student) {
