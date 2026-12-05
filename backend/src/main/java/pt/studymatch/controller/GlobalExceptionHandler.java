@@ -11,6 +11,7 @@ import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import pt.studymatch.dto.ApiErrorResponse;
 import pt.studymatch.exception.CourseUnitNotFoundException;
@@ -96,6 +97,15 @@ public class GlobalExceptionHandler {
         AccessDeniedException exception
     ) {
         return error(HttpStatus.FORBIDDEN, "general", "Access denied");
+    }
+
+    // Parâmetro do URL com o tipo errado, por exemplo /api/students/abc (400).
+    // A mensagem é fixa: a do Java ("For input string: ...") não deve chegar ao cliente.
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ApiErrorResponse> handleTypeMismatch(
+        MethodArgumentTypeMismatchException exception
+    ) {
+        return error(HttpStatus.BAD_REQUEST, exception.getName(), "Invalid value");
     }
 
     // Outras regras do domínio (400).
