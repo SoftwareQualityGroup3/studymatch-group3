@@ -83,7 +83,7 @@ function LevelTestPage() {
       }
     }
 
-    load()
+    void load()
 
     return () => {
       ignore = true
@@ -222,9 +222,11 @@ function LevelTestPage() {
 
           {competency === 'MATHEMATICS' && <p>Resolva no papel.</p>}
 
-          {screen.submission ? (
+          {screen.submission && (
             <SubmissionResult submission={screen.submission} onContinue={handleContinue} />
-          ) : competency === 'PROGRAMMING' ? (
+          )}
+
+          {!screen.submission && competency === 'PROGRAMMING' && (
             <ProgrammingQuestion
               key={item.position}
               item={item}
@@ -232,7 +234,9 @@ function LevelTestPage() {
               onSubmitCode={handleSubmitCode}
               onDontKnow={() => handleAnswer(DONT_KNOW)}
             />
-          ) : (
+          )}
+
+          {!screen.submission && competency !== 'PROGRAMMING' && (
             <ChoiceQuestion
               key={item.position}
               item={item}

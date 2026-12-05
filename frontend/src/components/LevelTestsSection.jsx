@@ -41,7 +41,7 @@ function LevelTestsSection({ studentId }) {
       }
     }
 
-    loadTests()
+    void loadTests()
 
     return () => {
       ignore = true

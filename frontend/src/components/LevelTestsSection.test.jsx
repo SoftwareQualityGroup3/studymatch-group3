@@ -106,7 +106,7 @@ describe('LevelTestsSection', () => {
 
     renderSection()
 
-    await screen.findByText('Resultado: 0.00 / 20')
+    expect(await screen.findByText('Resultado: 0.00 / 20')).toBeTruthy()
   })
 
   it('mostra um erro quando o backend não responde', async () => {
