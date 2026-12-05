@@ -1,4 +1,5 @@
 import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import ProfileSection from './ProfileSection'
 import { ApiError, getStudentProfile } from '../api/students'
@@ -14,13 +15,13 @@ afterEach(() => {
 })
 
 // perfil com as quatro competências, como o backend o devolve
-// só a programação tem notas, as outras ainda não têm dados
+// a programação tem notas e teste, a matemática só teste, as outras ainda não têm dados
 const PROFILE = {
   profiles: {
-    PROGRAMMING: { score: 15.38, evidenceCount: 2, source: 'MIXED' },
-    MATHEMATICS: { score: 12, evidenceCount: 0, source: 'SELF_ASSESSMENT' },
-    DATABASES: { score: null, evidenceCount: 0, source: 'ACADEMIC' },
-    SOFTWARE_ENGINEERING: { score: null, evidenceCount: 0, source: 'ACADEMIC' },
+    PROGRAMMING: { score: 15.38, evidenceCount: 2, source: 'MIXED', confidence: 0.5 },
+    MATHEMATICS: { score: 12, evidenceCount: 1, source: 'TEST', confidence: 0.3333 },
+    DATABASES: { score: null, evidenceCount: 0, source: null, confidence: 0 },
+    SOFTWARE_ENGINEERING: { score: null, evidenceCount: 0, source: null, confidence: 0 },
   },
 }
 
@@ -50,15 +51,15 @@ describe('ProfileSection', () => {
     expect(screen.getByText('A carregar...')).toBeTruthy()
   })
 
-  it('mostra por competência a pontuação, as evidências e a origem', async () => {
+  it('mostra por competência a pontuação, a origem, a confiança e as evidências', async () => {
     getStudentProfile.mockResolvedValue(PROFILE)
 
     render(<ProfileSection studentId={4} />)
 
     await screen.findByRole('table')
     expect(getStudentProfile).toHaveBeenCalledWith(4)
-    expect(rowOf('Programação')).toEqual(['Programação', '15.38 / 20', '2', 'Notas e autoavaliação'])
-    expect(rowOf('Matemática')).toEqual(['Matemática', '12.00 / 20', '0', 'Autoavaliação'])
+    expect(rowOf('Programação')).toEqual(['Programação', '15.38 / 20', 'Notas e teste', '50 %', '2'])
+    expect(rowOf('Matemática')).toEqual(['Matemática', '12.00 / 20', 'Teste', '33 %', '1'])
   })
 
   it('mostra "Sem dados" quando a pontuação é null e nunca 0', async () => {
@@ -67,19 +68,82 @@ describe('ProfileSection', () => {
     render(<ProfileSection studentId={4} />)
 
     await screen.findByRole('table')
-    expect(rowOf('Bases de dados')).toEqual(['Bases de dados', 'Sem dados', '0', '—'])
+    expect(rowOf('Bases de dados')).toEqual(['Bases de dados', 'Sem dados', '—', '—', '0'])
     expect(rowOf('Engenharia de software')[1]).toBe('Sem dados')
   })
 
   it('mostra o 0 quando a pontuação é mesmo 0 (limite da escala)', async () => {
     getStudentProfile.mockResolvedValue({
-      profiles: { PROGRAMMING: { score: 0, evidenceCount: 1, source: 'ACADEMIC' } },
+      profiles: { PROGRAMMING: { score: 0, evidenceCount: 1, source: 'ACADEMIC', confidence: 0.25 } },
     })
 
     render(<ProfileSection studentId={4} />)
 
     await screen.findByRole('table')
-    expect(rowOf('Programação')).toEqual(['Programação', '0.00 / 20', '1', 'Notas'])
+    expect(rowOf('Programação')).toEqual(['Programação', '0.00 / 20', 'Notas', '25 %', '1'])
+  })
+
+  it('mostra um traço na confiança quando o backend não a manda', async () => {
+    getStudentProfile.mockResolvedValue({
+      profiles: { PROGRAMMING: { score: 10, evidenceCount: 1, source: 'TEST' } },
+    })
+
+    render(<ProfileSection studentId={4} />)
+
+    await screen.findByRole('table')
+    expect(rowOf('Programação')).toEqual(['Programação', '10.00 / 20', 'Teste', '—', '1'])
+  })
+
+  it('o próprio estudante vê o teste de nível nas competências sem dados', async () => {
+    getStudentProfile.mockResolvedValue(PROFILE)
+
+    render(
+      <MemoryRouter>
+        <ProfileSection studentId={4} canTakeTests />
+      </MemoryRouter>
+    )
+
+    await screen.findByRole('table')
+    expect(screen.getByRole('heading', { name: 'Próximos passos' })).toBeTruthy()
+    expect(
+      screen.getByRole('link', { name: 'Fazer o teste de nível de Bases de dados' }).getAttribute('href')
+    ).toBe('/students/4/tests/DATABASES')
+    expect(
+      screen.getByRole('link', { name: 'Fazer o teste de nível de Engenharia de software' }).getAttribute('href')
+    ).toBe('/students/4/tests/SOFTWARE_ENGINEERING')
+    // as competências que já têm dados não aparecem
+    expect(screen.queryByRole('link', { name: /Programação/ })).toBeNull()
+    expect(screen.queryByRole('link', { name: /Matemática/ })).toBeNull()
+  })
+
+  it('não mostra os próximos passos a quem não é o próprio estudante', async () => {
+    getStudentProfile.mockResolvedValue(PROFILE)
+
+    render(<ProfileSection studentId={4} />)
+
+    await screen.findByRole('table')
+    expect(screen.queryByRole('heading', { name: 'Próximos passos' })).toBeNull()
+    expect(screen.queryByRole('link')).toBeNull()
+  })
+
+  it('não mostra os próximos passos quando todas as competências têm dados', async () => {
+    getStudentProfile.mockResolvedValue({
+      profiles: {
+        PROGRAMMING: { score: 10, evidenceCount: 1, source: 'TEST', confidence: 0.3 },
+        MATHEMATICS: { score: 10, evidenceCount: 1, source: 'TEST', confidence: 0.3 },
+        DATABASES: { score: 10, evidenceCount: 1, source: 'TEST', confidence: 0.3 },
+        SOFTWARE_ENGINEERING: { score: 10, evidenceCount: 1, source: 'TEST', confidence: 0.3 },
+      },
+    })
+
+    render(
+      <MemoryRouter>
+        <ProfileSection studentId={4} canTakeTests />
+      </MemoryRouter>
+    )
+
+    await screen.findByRole('table')
+    expect(screen.queryByRole('heading', { name: 'Próximos passos' })).toBeNull()
   })
 
   it('mostra as quatro competências mesmo que o backend não mande alguma', async () => {

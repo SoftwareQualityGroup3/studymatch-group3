@@ -16,3 +16,8 @@ export function canManageStudents(user) {
 export function canListStudents(user) {
   return user?.role === ROLES.TEACHER || user?.role === ROLES.ACADEMIC_SERVICES
 }
+
+// só o próprio estudante faz os seus testes de nível (o backend dá 403 a todos os outros)
+export function canTakeTests(user, studentId) {
+  return user?.role === ROLES.STUDENT && Number(user.studentId) === Number(studentId)
+}

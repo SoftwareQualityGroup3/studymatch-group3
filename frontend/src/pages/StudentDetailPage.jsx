@@ -2,8 +2,8 @@ import { Link, useParams } from 'react-router-dom'
 import useStudent from '../hooks/useStudent'
 import AcademicHistorySection from '../components/AcademicHistorySection'
 import ProfileSection from '../components/ProfileSection'
-import SelfAssessmentSection from '../components/SelfAssessmentSection'
-import { canListStudents, canManageStudents, currentUser } from '../auth/permissions'
+import LevelTestsSection from '../components/LevelTestsSection'
+import { canListStudents, canManageStudents, canTakeTests, currentUser } from '../auth/permissions'
 
 function StudentDetailPage() {
   // lê o id que vem no endereço, tipo /students/4
@@ -47,10 +47,10 @@ function StudentDetailPage() {
           {/* S2-06: histórico académico, avisa o perfil quando há um resultado novo */}
           {/* só os Serviços Académicos registam notas; os outros só as veem */}
           <AcademicHistorySection studentId={student.id} canRegister={canManageStudents(user)} />
-          {/* S2-09: perfil calculado, recarrega sozinho quando há resultados ou autoavaliação novos */}
-          <ProfileSection studentId={student.id} />
-          {/* S2-11: o estudante preenche a autoavaliação inicial */}
-          <SelfAssessmentSection studentId={student.id} />
+          {/* S2-09: perfil calculado, recarrega sozinho quando há resultados novos */}
+          <ProfileSection studentId={student.id} canTakeTests={canTakeTests(user, student.id)} />
+          {/* S3-04: só o próprio estudante faz os testes de nível, que substituem a autoavaliação */}
+          {canTakeTests(user, student.id) && <LevelTestsSection studentId={student.id} />}
         </>
       )}
     </section>
