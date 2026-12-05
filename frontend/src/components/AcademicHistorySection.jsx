@@ -5,7 +5,7 @@ import {
   listCourseUnits,
 } from '../api/academicRecords'
 
-function AcademicHistorySection({ studentId, onRecordCreated }) {
+function AcademicHistorySection({ studentId, onRecordCreated, canRegister = true }) {
   const [records, setRecords] = useState([])
   const [courseUnits, setCourseUnits] = useState([])
 
@@ -149,6 +149,8 @@ function AcademicHistorySection({ studentId, onRecordCreated }) {
             </table>
           )}
 
+          {/* só quem pode registar notas vê o formulário */}
+          {canRegister && (<>
           <h4>Registar novo resultado</h4>
 
           <form onSubmit={handleSubmit}>
@@ -264,6 +266,7 @@ function AcademicHistorySection({ studentId, onRecordCreated }) {
                 : 'Registar resultado'}
             </button>
           </form>
+          </>)}
         </>
       )}
     </section>

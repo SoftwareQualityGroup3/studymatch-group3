@@ -1,0 +1,132 @@
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import App from './App'
+import { UNAUTHORIZED_EVENT } from './api/http'
+import { clearSession, loadSession, saveSession } from './auth/session'
+
+// as páginas tratam dos seus dados; aqui só interessa saber quem as consegue abrir
+vi.mock('./pages/StudentListPage', () => ({ default: () => <p>Lista de estudantes</p> }))
+vi.mock('./pages/StudentDetailPage', () => ({ default: () => <p>Detalhe do estudante</p> }))
+vi.mock('./pages/StudentCreatePage', () => ({ default: () => <p>Criar estudante</p> }))
+vi.mock('./pages/StudentEditPage', () => ({ default: () => <p>Editar estudante</p> }))
+vi.mock('./pages/MyGroupsPage', () => ({ default: () => <p>Os meus grupos (página)</p> }))
+vi.mock('./pages/HealthPage', () => ({ default: () => <p>Estado do sistema</p> }))
+
+const STUDENT = { id: 2, username: 'ana', role: 'ESTUDANTE', studentId: 7 }
+const TEACHER = { id: 3, username: 'rui', role: 'DOCENTE', studentId: null }
+const SERVICES = { id: 1, username: 'admin', role: 'SERVICOS_ACADEMICOS', studentId: null }
+
+afterEach(() => {
+  cleanup()
+  clearSession()
+})
+
+// começa com a sessão do papel indicado (ou sem sessão) no endereço indicado
+function renderAs(user, path = '/') {
+  if (user) saveSession({ token: 'abc', user })
+  return render(
+    <MemoryRouter initialEntries={[path]}>
+      <App />
+    </MemoryRouter>
+  )
+}
+
+// nomes das ligações que estão no menu
+function menuLinks() {
+  return screen.getAllByRole('link').map((link) => link.textContent)
+}
+
+describe('rotas e menus por papel', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
+  it('sem sessão manda qualquer página protegida para o login', async () => {
+    renderAs(null, '/students')
+
+    expect(await screen.findByRole('heading', { name: 'Entrar' })).toBeTruthy()
+  })
+
+  it('o estudante só vê "O meu perfil" e a raiz leva ao seu estudante', async () => {
+    renderAs(STUDENT, '/')
+
+    expect(await screen.findByText('Detalhe do estudante')).toBeTruthy()
+    expect(menuLinks()).toEqual(['O meu perfil', 'Os meus grupos', 'Estado do sistema'])
+    expect(screen.getByText('ana (Estudante)')).toBeTruthy()
+  })
+
+  it('o estudante abre "Os meus grupos"', async () => {
+    renderAs(STUDENT, '/my-groups')
+
+    expect(await screen.findByText('Os meus grupos (página)')).toBeTruthy()
+  })
+
+  it('o docente e os Serviços Académicos não abrem "Os meus grupos"', () => {
+    renderAs(TEACHER, '/my-groups')
+    expect(screen.getByRole('heading', { name: 'Sem permissão' })).toBeTruthy()
+
+    cleanup()
+    renderAs(SERVICES, '/my-groups')
+    expect(screen.getByRole('heading', { name: 'Sem permissão' })).toBeTruthy()
+  })
+
+  it('o estudante não abre a lista nem a criação de estudantes', () => {
+    renderAs(STUDENT, '/students/new')
+
+    expect(screen.getByRole('heading', { name: 'Sem permissão' })).toBeTruthy()
+  })
+
+  it('um estudante sem estudante associado vê um aviso e só tem "Os meus grupos" no menu', () => {
+    renderAs({ ...STUDENT, studentId: null }, '/')
+
+    expect(screen.getByRole('alert').textContent).toContain('não está ligada a nenhum estudante')
+    expect(menuLinks()).toEqual(['Os meus grupos', 'Estado do sistema'])
+  })
+
+  it('o docente vê a lista mas não cria estudantes', async () => {
+    renderAs(TEACHER, '/students')
+
+    expect(await screen.findByText('Lista de estudantes')).toBeTruthy()
+    expect(menuLinks()).toEqual(['Estudantes', 'Estado do sistema'])
+
+    cleanup()
+    renderAs(TEACHER, '/students/new')
+    expect(screen.getByRole('heading', { name: 'Sem permissão' })).toBeTruthy()
+
+  })
+
+  it('os Serviços Académicos veem estudantes e novo utilizador, e gerem estudantes', async () => {
+    renderAs(SERVICES, '/students/new')
+
+    expect(await screen.findByText('Criar estudante')).toBeTruthy()
+    expect(menuLinks()).toEqual(['Estudantes', 'Novo utilizador', 'Estado do sistema'])
+  })
+
+  it('"Terminar sessão" apaga a sessão e volta ao login', async () => {
+    renderAs(SERVICES, '/students')
+    await screen.findByText('Lista de estudantes')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Terminar sessão' }))
+
+    expect(await screen.findByRole('heading', { name: 'Entrar' })).toBeTruthy()
+    expect(loadSession()).toBeNull()
+  })
+
+  it('um 401 do servidor devolve ao login', async () => {
+    renderAs(SERVICES, '/students')
+    await screen.findByText('Lista de estudantes')
+
+    act(() => {
+      window.dispatchEvent(new Event(UNAUTHORIZED_EVENT))
+    })
+
+    expect(await screen.findByRole('heading', { name: 'Entrar' })).toBeTruthy()
+  })
+
+  it('o estado do sistema abre sem sessão', async () => {
+    renderAs(null, '/health')
+
+    expect(await screen.findByText('Estado do sistema', { selector: 'p' })).toBeTruthy()
+  })
+})

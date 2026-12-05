@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
 import { getHealth } from './api/health'
 import { listStudents } from './api/students'
+import { clearSession, saveSession } from './auth/session'
 
 // as páginas chamam a api, por isso trocamos as funções por versões falsas
 vi.mock('./api/health', () => ({
@@ -16,6 +17,7 @@ vi.mock('./api/students', () => ({
 
 afterEach(() => {
   cleanup()
+  clearSession()
 })
 
 // o app precisa de um router à volta, por isso usamos o memoryrouter
@@ -31,6 +33,11 @@ function renderAt(path) {
 describe('App', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    // as rotas são protegidas: os testes correm como Serviços Académicos
+    saveSession({
+      token: 'abc',
+      user: { id: 1, username: 'admin', role: 'SERVICOS_ACADEMICOS', studentId: null },
+    })
     listStudents.mockResolvedValue([])
     getHealth.mockResolvedValue({ status: 'UP', database: 'UP' })
   })

@@ -19,11 +19,11 @@ function useStudent(id) {
         if (!ignore) setResult({ id, student, error: '' })
       } catch (e) {
         if (ignore) return
-        // 404 é um estudante que não existe, qualquer outro erro é do servidor
-        const error =
-          e.status === 404
-            ? 'Estudante não encontrado.'
-            : 'Não foi possível carregar o estudante. Verifique se o backend está ligado.'
+        // 404 é um estudante que não existe, 403 é um estudante que não pode ver,
+        // qualquer outro erro é do servidor
+        let error = 'Não foi possível carregar o estudante. Verifique se o backend está ligado.'
+        if (e.status === 404) error = 'Estudante não encontrado.'
+        if (e.status === 403) error = 'Não tem permissão para ver este estudante.'
         setResult({ id, student: null, error })
       }
     }
