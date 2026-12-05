@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "StudyMatch — S3-29 Testes 1–3",
-    "description": "Testes de API com asserções automáticas: 1) sucesso, 2) pedidos inválidos, 3) persistência. Requer o ambiente StudyMatch-local.",
+    "description": "Testes de API com asserções automáticas: 1) sucesso, 2) pedidos inválidos, 3) persistência, e a pasta Security (S3-38, testes de segurança). Requer o ambiente StudyMatch-local.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -223,6 +223,1281 @@
             "header": [],
             "url": "{{baseUrl}}/api/students/{{persistId}}"
           }
+        }
+      ]
+    },
+    {
+      "name": "Security",
+      "description": "S3-38: testes manuais de segurança orientados à API. Correr a pasta toda, por ordem (a 0.x guarda os ids). Requer o perfil demo e o ambiente StudyMatch-local com os três utilizadores preenchidos (ver docs/security/manual-tests.md).",
+      "item": [
+        {
+          "name": "0 — Preparação",
+          "item": [
+            {
+              "name": "0.1 Preparação: ids dos estudantes A e B (SA)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const text = pm.response.text();",
+                      "console.log('[SEC 0.1] status=' + pm.response.code + ' body=' + text.slice(0, 220).replace(/\\s+/g, ' '));",
+                      "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                      "const students = pm.response.json();",
+                      "const own = String(pm.variables.get('estudanteUsername') || '').toUpperCase();",
+                      "const a = students.find(s => s.number === own);",
+                      "pm.test('estudanteUsername é um utilizador demo (demo001 a demo023)', () => pm.expect(a, 'não existe o estudante ' + own).to.not.be.undefined);",
+                      "const b = students.find(s => a && s.id !== a.id && /^DEMO/.test(s.number));",
+                      "if (a && b) {",
+                      "    pm.collectionVariables.set('secIdA', a.id);",
+                      "    pm.collectionVariables.set('secIdB', b.id);",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/students"
+              }
+            },
+            {
+              "name": "0.2 Preparação: contextos dos dois docentes (SA)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const text = pm.response.text();",
+                      "console.log('[SEC 0.2] status=' + pm.response.code + ' body=' + text.slice(0, 220).replace(/\\s+/g, ' '));",
+                      "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                      "const contexts = pm.response.json();",
+                      "const own = contexts.find(c => /turma reduzida/.test(c.name));",
+                      "const other = contexts.find(c => /turma completa/.test(c.name));",
+                      "pm.test('Existem os dois contextos demo', () => { pm.expect(own).to.not.be.undefined; pm.expect(other).to.not.be.undefined; });",
+                      "if (own && other) {",
+                      "    pm.collectionVariables.set('secCtxOwn', own.id);",
+                      "    pm.collectionVariables.set('secCtxOther', other.id);",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/grouping-contexts"
+              }
+            }
+          ]
+        },
+        {
+          "name": "A — Controlo de acesso",
+          "item": [
+            {
+              "name": "A1 Sem credenciais pede um estudante (401)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const text = pm.response.text();",
+                      "console.log('[SEC A1] status=' + pm.response.code + ' body=' + text.slice(0, 220).replace(/\\s+/g, ' '));",
+                      "pm.test('Status 401 Unauthorized', () => pm.response.to.have.status(401));",
+                      "pm.test('Corpo de erro da API (fieldErrors.general)', () => pm.expect(pm.response.json().fieldErrors.general).to.eql('Authentication is required'));",
+                      "// marcas de detalhes internos: stack traces, classes Java, SQL, hash de palavra-passe",
+                      "const leaks = [/Exception/, /stackTrace/i, /org\\.springframework/, /\\bjava\\./, /jakarta\\./, /com\\.mysql/, /hibernate/i,",
+                      "    /SQLSyntax/i, /\\bat\\s+[\\w.$]+\\([\\w.]+:\\d+\\)/, /pt\\.studymatch/, /\\$2[aby]\\$/, /passwordHash/i, /password_hash/i];",
+                      "pm.test('A resposta não expõe detalhes internos nem hash de palavra-passe', () => {",
+                      "    leaks.forEach(re => pm.expect(re.test(text), 'encontrou ' + re).to.be.false);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/students/{{secIdB}}",
+                "auth": {
+                  "type": "noauth"
+                }
+              }
+            },
+            {
+              "name": "A2 Palavra-passe errada (401)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const text = pm.response.text();",
+                      "console.log('[SEC A2] status=' + pm.response.code + ' body=' + text.slice(0, 220).replace(/\\s+/g, ' '));",
+                      "pm.test('Status 401 Unauthorized', () => pm.response.to.have.status(401));",
+                      "pm.test('Corpo de erro da API (fieldErrors.general)', () => pm.expect(pm.response.json().fieldErrors.general).to.eql('Authentication is required'));",
+                      "// marcas de detalhes internos: stack traces, classes Java, SQL, hash de palavra-passe",
+                      "const leaks = [/Exception/, /stackTrace/i, /org\\.springframework/, /\\bjava\\./, /jakarta\\./, /com\\.mysql/, /hibernate/i,",
+                      "    /SQLSyntax/i, /\\bat\\s+[\\w.$]+\\([\\w.]+:\\d+\\)/, /pt\\.studymatch/, /\\$2[aby]\\$/, /passwordHash/i, /password_hash/i];",
+                      "pm.test('A resposta não expõe detalhes internos nem hash de palavra-passe', () => {",
+                      "    leaks.forEach(re => pm.expect(re.test(text), 'encontrou ' + re).to.be.false);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/students/{{secIdB}}",
+                "auth": {
+                  "type": "basic",
+                  "basic": [
+                    {
+                      "key": "username",
+                      "value": "{{saUsername}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "password",
+                      "value": "palavra-passe-errada",
+                      "type": "string"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "A3 Controlo: o estudante A vê o seu próprio estudante (200)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const text = pm.response.text();",
+                      "console.log('[SEC A3] status=' + pm.response.code + ' body=' + text.slice(0, 220).replace(/\\s+/g, ' '));",
+                      "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                      "pm.test('É o estudante A', () => pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get('secIdA'))));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/students/{{secIdA}}",
+                "auth": {
+                  "type": "basic",
+                  "basic": [
+                    {
+                      "key": "username",
+                      "value": "{{estudanteUsername}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "password",
+                      "value": "{{estudantePassword}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "A4 O estudante A pede os dados do estudante B (403)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const text = pm.response.text();",
+                      "console.log('[SEC A4] status=' + pm.response.code + ' body=' + text.slice(0, 220).replace(/\\s+/g, ' '));",
+                      "pm.test('Status 403 Forbidden', () => pm.response.to.have.status(403));",
+                      "pm.test('Corpo de erro da API (fieldErrors.general)', () => pm.expect(pm.response.json().fieldErrors.general).to.eql('Access denied'));",
+                      "// marcas de detalhes internos: stack traces, classes Java, SQL, hash de palavra-passe",
+                      "const leaks = [/Exception/, /stackTrace/i, /org\\.springframework/, /\\bjava\\./, /jakarta\\./, /com\\.mysql/, /hibernate/i,",
+                      "    /SQLSyntax/i, /\\bat\\s+[\\w.$]+\\([\\w.]+:\\d+\\)/, /pt\\.studymatch/, /\\$2[aby]\\$/, /passwordHash/i, /password_hash/i];",
+                      "pm.test('A resposta não expõe detalhes internos nem hash de palavra-passe', () => {",
+                      "    leaks.forEach(re => pm.expect(re.test(text), 'encontrou ' + re).to.be.false);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/students/{{secIdB}}",
+                "auth": {
+                  "type": "basic",
+                  "basic": [
+                    {
+                      "key": "username",
+                      "value": "{{estudanteUsername}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "password",
+                      "value": "{{estudantePassword}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "A5 O estudante A pede o perfil do estudante B (403)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const text = pm.response.text();",
+                      "console.log('[SEC A5] status=' + pm.response.code + ' body=' + text.slice(0, 220).replace(/\\s+/g, ' '));",
+                      "pm.test('Status 403 Forbidden', () => pm.response.to.have.status(403));",
+                      "pm.test('Corpo de erro da API (fieldErrors.general)', () => pm.expect(pm.response.json().fieldErrors.general).to.eql('Access denied'));",
+                      "// marcas de detalhes internos: stack traces, classes Java, SQL, hash de palavra-passe",
+                      "const leaks = [/Exception/, /stackTrace/i, /org\\.springframework/, /\\bjava\\./, /jakarta\\./, /com\\.mysql/, /hibernate/i,",
+                      "    /SQLSyntax/i, /\\bat\\s+[\\w.$]+\\([\\w.]+:\\d+\\)/, /pt\\.studymatch/, /\\$2[aby]\\$/, /passwordHash/i, /password_hash/i];",
+                      "pm.test('A resposta não expõe detalhes internos nem hash de palavra-passe', () => {",
+                      "    leaks.forEach(re => pm.expect(re.test(text), 'encontrou ' + re).to.be.false);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/students/{{secIdB}}/profile",
+                "auth": {
+                  "type": "basic",
+                  "basic": [
+                    {
+                      "key": "username",
+                      "value": "{{estudanteUsername}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "password",
+                      "value": "{{estudantePassword}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "A6 O estudante A pede as notas do estudante B (403)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const text = pm.response.text();",
+                      "console.log('[SEC A6] status=' + pm.response.code + ' body=' + text.slice(0, 220).replace(/\\s+/g, ' '));",
+                      "pm.test('Status 403 Forbidden', () => pm.response.to.have.status(403));",
+                      "pm.test('Corpo de erro da API (fieldErrors.general)', () => pm.expect(pm.response.json().fieldErrors.general).to.eql('Access denied'));",
+                      "// marcas de detalhes internos: stack traces, classes Java, SQL, hash de palavra-passe",
+                      "const leaks = [/Exception/, /stackTrace/i, /org\\.springframework/, /\\bjava\\./, /jakarta\\./, /com\\.mysql/, /hibernate/i,",
+                      "    /SQLSyntax/i, /\\bat\\s+[\\w.$]+\\([\\w.]+:\\d+\\)/, /pt\\.studymatch/, /\\$2[aby]\\$/, /passwordHash/i, /password_hash/i];",
+                      "pm.test('A resposta não expõe detalhes internos nem hash de palavra-passe', () => {",
+                      "    leaks.forEach(re => pm.expect(re.test(text), 'encontrou ' + re).to.be.false);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/students/{{secIdB}}/records",
+                "auth": {
+                  "type": "basic",
+                  "basic": [
+                    {
+                      "key": "username",
+                      "value": "{{estudanteUsername}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "password",
+                      "value": "{{estudantePassword}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "A7 O docente cria um estudante (403)",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const number = 'SEC' + Date.now();",
+                      "pm.collectionVariables.set('secNumber', number);",
+                      "pm.collectionVariables.set('secEmail', number.toLowerCase() + '@example.com');",
+                      "pm.collectionVariables.set('secName', 'Papel Errado');"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const text = pm.response.text();",
+                      "console.log('[SEC A7] status=' + pm.response.code + ' body=' + text.slice(0, 220).replace(/\\s+/g, ' '));",
+                      "pm.test('Status 403 Forbidden', () => pm.response.to.have.status(403));",
+                      "pm.test('Corpo de erro da API (fieldErrors.general)', () => pm.expect(pm.response.json().fieldErrors.general).to.eql('Access denied'));",
+                      "// marcas de detalhes internos: stack traces, classes Java, SQL, hash de palavra-passe",
+                      "const leaks = [/Exception/, /stackTrace/i, /org\\.springframework/, /\\bjava\\./, /jakarta\\./, /com\\.mysql/, /hibernate/i,",
+                      "    /SQLSyntax/i, /\\bat\\s+[\\w.$]+\\([\\w.]+:\\d+\\)/, /pt\\.studymatch/, /\\$2[aby]\\$/, /passwordHash/i, /password_hash/i];",
+                      "pm.test('A resposta não expõe detalhes internos nem hash de palavra-passe', () => {",
+                      "    leaks.forEach(re => pm.expect(re.test(text), 'encontrou ' + re).to.be.false);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/students",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"number\": \"{{secNumber}}\",\n  \"name\": \"{{secName}}\",\n  \"email\": \"{{secEmail}}\",\n  \"course\": \"Engenharia Informática\",\n  \"curricularYear\": 2\n}"
+                },
+                "auth": {
+                  "type": "basic",
+                  "basic": [
+                    {
+                      "key": "username",
+                      "value": "{{docenteUsername}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "password",
+                      "value": "{{docentePassword}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "A8 O estudante cria um estudante (403)",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const number = 'SEC' + Date.now();",
+                      "pm.collectionVariables.set('secNumber', number);",
+                      "pm.collectionVariables.set('secEmail', number.toLowerCase() + '@example.com');",
+                      "pm.collectionVariables.set('secName', 'Papel Errado');"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const text = pm.response.text();",
+                      "console.log('[SEC A8] status=' + pm.response.code + ' body=' + text.slice(0, 220).replace(/\\s+/g, ' '));",
+                      "pm.test('Status 403 Forbidden', () => pm.response.to.have.status(403));",
+                      "pm.test('Corpo de erro da API (fieldErrors.general)', () => pm.expect(pm.response.json().fieldErrors.general).to.eql('Access denied'));",
+                      "// marcas de detalhes internos: stack traces, classes Java, SQL, hash de palavra-passe",
+                      "const leaks = [/Exception/, /stackTrace/i, /org\\.springframework/, /\\bjava\\./, /jakarta\\./, /com\\.mysql/, /hibernate/i,",
+                      "    /SQLSyntax/i, /\\bat\\s+[\\w.$]+\\([\\w.]+:\\d+\\)/, /pt\\.studymatch/, /\\$2[aby]\\$/, /passwordHash/i, /password_hash/i];",
+                      "pm.test('A resposta não expõe detalhes internos nem hash de palavra-passe', () => {",
+                      "    leaks.forEach(re => pm.expect(re.test(text), 'encontrou ' + re).to.be.false);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/students",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"number\": \"{{secNumber}}\",\n  \"name\": \"{{secName}}\",\n  \"email\": \"{{secEmail}}\",\n  \"course\": \"Engenharia Informática\",\n  \"curricularYear\": 2\n}"
+                },
+                "auth": {
+                  "type": "basic",
+                  "basic": [
+                    {
+                      "key": "username",
+                      "value": "{{estudanteUsername}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "password",
+                      "value": "{{estudantePassword}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "A9 O docente cria um utilizador (403)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const text = pm.response.text();",
+                      "console.log('[SEC A9] status=' + pm.response.code + ' body=' + text.slice(0, 220).replace(/\\s+/g, ' '));",
+                      "pm.test('Status 403 Forbidden', () => pm.response.to.have.status(403));",
+                      "pm.test('Corpo de erro da API (fieldErrors.general)', () => pm.expect(pm.response.json().fieldErrors.general).to.eql('Access denied'));",
+                      "// marcas de detalhes internos: stack traces, classes Java, SQL, hash de palavra-passe",
+                      "const leaks = [/Exception/, /stackTrace/i, /org\\.springframework/, /\\bjava\\./, /jakarta\\./, /com\\.mysql/, /hibernate/i,",
+                      "    /SQLSyntax/i, /\\bat\\s+[\\w.$]+\\([\\w.]+:\\d+\\)/, /pt\\.studymatch/, /\\$2[aby]\\$/, /passwordHash/i, /password_hash/i];",
+                      "pm.test('A resposta não expõe detalhes internos nem hash de palavra-passe', () => {",
+                      "    leaks.forEach(re => pm.expect(re.test(text), 'encontrou ' + re).to.be.false);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/users",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"username\": \"sec.docente.{{$timestamp}}\",\n  \"password\": \"StudyMatchSec1\",\n  \"role\": \"DOCENTE\"\n}"
+                },
+                "auth": {
+                  "type": "basic",
+                  "basic": [
+                    {
+                      "key": "username",
+                      "value": "{{docenteUsername}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "password",
+                      "value": "{{docentePassword}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "A10 Controlo: o docente abre o seu contexto (200)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const text = pm.response.text();",
+                      "console.log('[SEC A10] status=' + pm.response.code + ' body=' + text.slice(0, 220).replace(/\\s+/g, ' '));",
+                      "pm.test('Status 200 OK', () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/grouping-contexts/{{secCtxOwn}}",
+                "auth": {
+                  "type": "basic",
+                  "basic": [
+                    {
+                      "key": "username",
+                      "value": "{{docenteUsername}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "password",
+                      "value": "{{docentePassword}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "A11 O docente abre o contexto de outro docente (403)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const text = pm.response.text();",
+                      "console.log('[SEC A11] status=' + pm.response.code + ' body=' + text.slice(0, 220).replace(/\\s+/g, ' '));",
+                      "pm.test('Status 403 Forbidden', () => pm.response.to.have.status(403));",
+                      "pm.test('Corpo de erro da API (fieldErrors.general)', () => pm.expect(pm.response.json().fieldErrors.general).to.eql('Access denied'));",
+                      "// marcas de detalhes internos: stack traces, classes Java, SQL, hash de palavra-passe",
+                      "const leaks = [/Exception/, /stackTrace/i, /org\\.springframework/, /\\bjava\\./, /jakarta\\./, /com\\.mysql/, /hibernate/i,",
+                      "    /SQLSyntax/i, /\\bat\\s+[\\w.$]+\\([\\w.]+:\\d+\\)/, /pt\\.studymatch/, /\\$2[aby]\\$/, /passwordHash/i, /password_hash/i];",
+                      "pm.test('A resposta não expõe detalhes internos nem hash de palavra-passe', () => {",
+                      "    leaks.forEach(re => pm.expect(re.test(text), 'encontrou ' + re).to.be.false);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/grouping-contexts/{{secCtxOther}}",
+                "auth": {
+                  "type": "basic",
+                  "basic": [
+                    {
+                      "key": "username",
+                      "value": "{{docenteUsername}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "password",
+                      "value": "{{docentePassword}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "A12 Serviços Académicos pedem os testes de nível de um estudante (403)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const text = pm.response.text();",
+                      "console.log('[SEC A12] status=' + pm.response.code + ' body=' + text.slice(0, 220).replace(/\\s+/g, ' '));",
+                      "pm.test('Status 403 Forbidden', () => pm.response.to.have.status(403));",
+                      "pm.test('Corpo de erro da API (fieldErrors.general)', () => pm.expect(pm.response.json().fieldErrors.general).to.eql('Access denied'));",
+                      "// marcas de detalhes internos: stack traces, classes Java, SQL, hash de palavra-passe",
+                      "const leaks = [/Exception/, /stackTrace/i, /org\\.springframework/, /\\bjava\\./, /jakarta\\./, /com\\.mysql/, /hibernate/i,",
+                      "    /SQLSyntax/i, /\\bat\\s+[\\w.$]+\\([\\w.]+:\\d+\\)/, /pt\\.studymatch/, /\\$2[aby]\\$/, /passwordHash/i, /password_hash/i];",
+                      "pm.test('A resposta não expõe detalhes internos nem hash de palavra-passe', () => {",
+                      "    leaks.forEach(re => pm.expect(re.test(text), 'encontrou ' + re).to.be.false);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/students/{{secIdA}}/tests"
+              }
+            },
+            {
+              "name": "A13 O docente lista estudantes: sem email (200)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const text = pm.response.text();",
+                      "console.log('[SEC A13] status=' + pm.response.code + ' body=' + text.slice(0, 220).replace(/\\s+/g, ' '));",
+                      "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                      "const list = pm.response.json();",
+                      "pm.test('A lista tem estudantes e nenhum tem o campo email', () => {",
+                      "    pm.expect(list.length).to.be.above(0);",
+                      "    list.forEach(s => pm.expect(s).to.not.have.property('email'));",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/students",
+                "auth": {
+                  "type": "basic",
+                  "basic": [
+                    {
+                      "key": "username",
+                      "value": "{{docenteUsername}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "password",
+                      "value": "{{docentePassword}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "A14 O docente pesquisa por email: não encontra nada (200)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const text = pm.response.text();",
+                      "console.log('[SEC A14] status=' + pm.response.code + ' body=' + text.slice(0, 220).replace(/\\s+/g, ' '));",
+                      "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                      "pm.test('A pesquisa por parte de um email não devolve estudantes ao docente', () => pm.expect(pm.response.json()).to.eql([]));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/students?q=%40example.com",
+                "auth": {
+                  "type": "basic",
+                  "basic": [
+                    {
+                      "key": "username",
+                      "value": "{{docenteUsername}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "password",
+                      "value": "{{docentePassword}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "B — Texto malicioso e tamanhos",
+          "item": [
+            {
+              "name": "B1 Texto com <script> no nome",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const number = 'SEC' + Date.now();",
+                      "pm.collectionVariables.set('secNumber', number);",
+                      "pm.collectionVariables.set('secEmail', number.toLowerCase() + '@example.com');",
+                      "pm.collectionVariables.set('secName', '<script>alert(1)</script>');"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const text = pm.response.text();",
+                      "console.log('[SEC B1] status=' + pm.response.code + ' body=' + text.slice(0, 220).replace(/\\s+/g, ' '));",
+                      "pm.test('Status 201 Created', () => pm.response.to.have.status(201));",
+                      "pm.test('Content-Type é JSON e o browser não adivinha o tipo (nosniff)', () => {",
+                      "    pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                      "    pm.expect(pm.response.headers.get('X-Content-Type-Options')).to.eql('nosniff');",
+                      "});",
+                      "pm.test('O texto fica guardado e devolvido como dados, sem alteração', () => pm.expect(pm.response.json().name).to.eql(pm.collectionVariables.get('secName')));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/students",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"number\": \"{{secNumber}}\",\n  \"name\": \"{{secName}}\",\n  \"email\": \"{{secEmail}}\",\n  \"course\": \"Engenharia Informática\",\n  \"curricularYear\": 2\n}"
+                }
+              }
+            },
+            {
+              "name": "B2 Injeção de SQL no nome",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const number = 'SEC' + Date.now();",
+                      "pm.collectionVariables.set('secNumber', number);",
+                      "pm.collectionVariables.set('secEmail', number.toLowerCase() + '@example.com');",
+                      "pm.collectionVariables.set('secName', \"x' OR 1=1 --\");"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const text = pm.response.text();",
+                      "console.log('[SEC B2] status=' + pm.response.code + ' body=' + text.slice(0, 220).replace(/\\s+/g, ' '));",
+                      "pm.test('Status 201 Created', () => pm.response.to.have.status(201));",
+                      "pm.test('Content-Type é JSON e o browser não adivinha o tipo (nosniff)', () => {",
+                      "    pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                      "    pm.expect(pm.response.headers.get('X-Content-Type-Options')).to.eql('nosniff');",
+                      "});",
+                      "pm.test('O texto fica guardado e devolvido como dados, sem alteração', () => pm.expect(pm.response.json().name).to.eql(pm.collectionVariables.get('secName')));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/students",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"number\": \"{{secNumber}}\",\n  \"name\": \"{{secName}}\",\n  \"email\": \"{{secEmail}}\",\n  \"course\": \"Engenharia Informática\",\n  \"curricularYear\": 2\n}"
+                }
+              }
+            },
+            {
+              "name": "B3 Injeção de SQL na pesquisa (q): não devolve toda a gente (200)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const text = pm.response.text();",
+                      "console.log('[SEC B3] status=' + pm.response.code + ' body=' + text.slice(0, 220).replace(/\\s+/g, ' '));",
+                      "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                      "pm.test('A pesquisa trata o texto como valor e devolve a lista vazia', () => pm.expect(pm.response.json()).to.eql([]));",
+                      "// marcas de detalhes internos: stack traces, classes Java, SQL, hash de palavra-passe",
+                      "const leaks = [/Exception/, /stackTrace/i, /org\\.springframework/, /\\bjava\\./, /jakarta\\./, /com\\.mysql/, /hibernate/i,",
+                      "    /SQLSyntax/i, /\\bat\\s+[\\w.$]+\\([\\w.]+:\\d+\\)/, /pt\\.studymatch/, /\\$2[aby]\\$/, /passwordHash/i, /password_hash/i];",
+                      "pm.test('A resposta não expõe detalhes internos nem hash de palavra-passe', () => {",
+                      "    leaks.forEach(re => pm.expect(re.test(text), 'encontrou ' + re).to.be.false);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/students?q=' OR '1'='1' --"
+              }
+            },
+            {
+              "name": "B4 Nome com 151 caracteres (400)",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const number = 'SEC' + Date.now();",
+                      "pm.collectionVariables.set('secNumber', number);",
+                      "pm.collectionVariables.set('secEmail', number.toLowerCase() + '@example.com');",
+                      "pm.collectionVariables.set('secName', 'N'.repeat(151));"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const text = pm.response.text();",
+                      "console.log('[SEC B4] status=' + pm.response.code + ' body=' + text.slice(0, 220).replace(/\\s+/g, ' '));",
+                      "pm.test('Status 400 Bad Request', () => pm.response.to.have.status(400));",
+                      "pm.test('Erro no campo name com o limite de 150 caracteres', () => pm.expect(pm.response.json().fieldErrors.name).to.include('at most 150 characters'));",
+                      "// marcas de detalhes internos: stack traces, classes Java, SQL, hash de palavra-passe",
+                      "const leaks = [/Exception/, /stackTrace/i, /org\\.springframework/, /\\bjava\\./, /jakarta\\./, /com\\.mysql/, /hibernate/i,",
+                      "    /SQLSyntax/i, /\\bat\\s+[\\w.$]+\\([\\w.]+:\\d+\\)/, /pt\\.studymatch/, /\\$2[aby]\\$/, /passwordHash/i, /password_hash/i];",
+                      "pm.test('A resposta não expõe detalhes internos nem hash de palavra-passe', () => {",
+                      "    leaks.forEach(re => pm.expect(re.test(text), 'encontrou ' + re).to.be.false);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/students",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"number\": \"{{secNumber}}\",\n  \"name\": \"{{secName}}\",\n  \"email\": \"{{secEmail}}\",\n  \"course\": \"Engenharia Informática\",\n  \"curricularYear\": 2\n}"
+                }
+              }
+            },
+            {
+              "name": "B5 Número de estudante com 21 caracteres (400)",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const number = 'SEC' + Date.now();",
+                      "pm.collectionVariables.set('secNumber', number);",
+                      "pm.collectionVariables.set('secEmail', number.toLowerCase() + '@example.com');",
+                      "pm.collectionVariables.set('secName', 'Numero Grande');",
+                      "pm.collectionVariables.set('secNumber', 'N'.repeat(21));"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const text = pm.response.text();",
+                      "console.log('[SEC B5] status=' + pm.response.code + ' body=' + text.slice(0, 220).replace(/\\s+/g, ' '));",
+                      "pm.test('Status 400 Bad Request', () => pm.response.to.have.status(400));",
+                      "pm.test('Erro no campo number com o limite de 20 caracteres', () => pm.expect(pm.response.json().fieldErrors.number).to.include('at most 20 characters'));",
+                      "// marcas de detalhes internos: stack traces, classes Java, SQL, hash de palavra-passe",
+                      "const leaks = [/Exception/, /stackTrace/i, /org\\.springframework/, /\\bjava\\./, /jakarta\\./, /com\\.mysql/, /hibernate/i,",
+                      "    /SQLSyntax/i, /\\bat\\s+[\\w.$]+\\([\\w.]+:\\d+\\)/, /pt\\.studymatch/, /\\$2[aby]\\$/, /passwordHash/i, /password_hash/i];",
+                      "pm.test('A resposta não expõe detalhes internos nem hash de palavra-passe', () => {",
+                      "    leaks.forEach(re => pm.expect(re.test(text), 'encontrou ' + re).to.be.false);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/students",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"number\": \"{{secNumber}}\",\n  \"name\": \"{{secName}}\",\n  \"email\": \"{{secEmail}}\",\n  \"course\": \"Engenharia Informática\",\n  \"curricularYear\": 2\n}"
+                }
+              }
+            },
+            {
+              "name": "B6 Email com 256 caracteres (400)",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const number = 'SEC' + Date.now();",
+                      "pm.collectionVariables.set('secNumber', number);",
+                      "pm.collectionVariables.set('secEmail', number.toLowerCase() + '@example.com');",
+                      "pm.collectionVariables.set('secName', 'Email Grande');",
+                      "pm.collectionVariables.set('secEmail', 'e'.repeat(256 - 12) + '@example.com');"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const text = pm.response.text();",
+                      "console.log('[SEC B6] status=' + pm.response.code + ' body=' + text.slice(0, 220).replace(/\\s+/g, ' '));",
+                      "pm.test('Status 400 Bad Request', () => pm.response.to.have.status(400));",
+                      "pm.test('Erro no campo email com o limite de 255 caracteres', () => pm.expect(pm.response.json().fieldErrors.email).to.include('at most 255 characters'));",
+                      "// marcas de detalhes internos: stack traces, classes Java, SQL, hash de palavra-passe",
+                      "const leaks = [/Exception/, /stackTrace/i, /org\\.springframework/, /\\bjava\\./, /jakarta\\./, /com\\.mysql/, /hibernate/i,",
+                      "    /SQLSyntax/i, /\\bat\\s+[\\w.$]+\\([\\w.]+:\\d+\\)/, /pt\\.studymatch/, /\\$2[aby]\\$/, /passwordHash/i, /password_hash/i];",
+                      "pm.test('A resposta não expõe detalhes internos nem hash de palavra-passe', () => {",
+                      "    leaks.forEach(re => pm.expect(re.test(text), 'encontrou ' + re).to.be.false);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/students",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"number\": \"{{secNumber}}\",\n  \"name\": \"{{secName}}\",\n  \"email\": \"{{secEmail}}\",\n  \"course\": \"Engenharia Informática\",\n  \"curricularYear\": 2\n}"
+                }
+              }
+            },
+            {
+              "name": "B7 Nome com 1 000 000 de caracteres (400)",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const number = 'SEC' + Date.now();",
+                      "pm.collectionVariables.set('secNumber', number);",
+                      "pm.collectionVariables.set('secEmail', number.toLowerCase() + '@example.com');",
+                      "pm.collectionVariables.set('secName', 'N'.repeat(1000000));"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const text = pm.response.text();",
+                      "console.log('[SEC B7] status=' + pm.response.code + ' body=' + text.slice(0, 220).replace(/\\s+/g, ' '));",
+                      "pm.test('Status 400 Bad Request', () => pm.response.to.have.status(400));",
+                      "pm.test('Erro no campo name com o limite de 150 caracteres', () => pm.expect(pm.response.json().fieldErrors.name).to.include('at most 150 characters'));",
+                      "// marcas de detalhes internos: stack traces, classes Java, SQL, hash de palavra-passe",
+                      "const leaks = [/Exception/, /stackTrace/i, /org\\.springframework/, /\\bjava\\./, /jakarta\\./, /com\\.mysql/, /hibernate/i,",
+                      "    /SQLSyntax/i, /\\bat\\s+[\\w.$]+\\([\\w.]+:\\d+\\)/, /pt\\.studymatch/, /\\$2[aby]\\$/, /passwordHash/i, /password_hash/i];",
+                      "pm.test('A resposta não expõe detalhes internos nem hash de palavra-passe', () => {",
+                      "    leaks.forEach(re => pm.expect(re.test(text), 'encontrou ' + re).to.be.false);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/students",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"number\": \"{{secNumber}}\",\n  \"name\": \"{{secName}}\",\n  \"email\": \"{{secEmail}}\",\n  \"course\": \"Engenharia Informática\",\n  \"curricularYear\": 2\n}"
+                }
+              }
+            },
+            {
+              "name": "B8 Palavra-passe com 73 caracteres ao criar utilizador (400)",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.collectionVariables.set('secLongPassword', 'p'.repeat(73));"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const text = pm.response.text();",
+                      "console.log('[SEC B8] status=' + pm.response.code + ' body=' + text.slice(0, 220).replace(/\\s+/g, ' '));",
+                      "pm.test('Status 400 Bad Request', () => pm.response.to.have.status(400));",
+                      "pm.test('Erro no campo password', () => pm.expect(pm.response.json().fieldErrors.password).to.include('between 8 and 72'));",
+                      "// marcas de detalhes internos: stack traces, classes Java, SQL, hash de palavra-passe",
+                      "const leaks = [/Exception/, /stackTrace/i, /org\\.springframework/, /\\bjava\\./, /jakarta\\./, /com\\.mysql/, /hibernate/i,",
+                      "    /SQLSyntax/i, /\\bat\\s+[\\w.$]+\\([\\w.]+:\\d+\\)/, /pt\\.studymatch/, /\\$2[aby]\\$/, /passwordHash/i, /password_hash/i];",
+                      "pm.test('A resposta não expõe detalhes internos nem hash de palavra-passe', () => {",
+                      "    leaks.forEach(re => pm.expect(re.test(text), 'encontrou ' + re).to.be.false);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/users",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"username\": \"sec.longa.{{$timestamp}}\",\n  \"password\": \"{{secLongPassword}}\",\n  \"role\": \"DOCENTE\"\n}"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "C — Erros e dados sensíveis",
+          "item": [
+            {
+              "name": "C1 Estudante inexistente (404): sem detalhes internos",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const text = pm.response.text();",
+                      "console.log('[SEC C1] status=' + pm.response.code + ' body=' + text.slice(0, 220).replace(/\\s+/g, ' '));",
+                      "pm.test('Status 404 Not Found', () => pm.response.to.have.status(404));",
+                      "// marcas de detalhes internos: stack traces, classes Java, SQL, hash de palavra-passe",
+                      "const leaks = [/Exception/, /stackTrace/i, /org\\.springframework/, /\\bjava\\./, /jakarta\\./, /com\\.mysql/, /hibernate/i,",
+                      "    /SQLSyntax/i, /\\bat\\s+[\\w.$]+\\([\\w.]+:\\d+\\)/, /pt\\.studymatch/, /\\$2[aby]\\$/, /passwordHash/i, /password_hash/i];",
+                      "pm.test('A resposta não expõe detalhes internos nem hash de palavra-passe', () => {",
+                      "    leaks.forEach(re => pm.expect(re.test(text), 'encontrou ' + re).to.be.false);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/students/{{missingId}}"
+              }
+            },
+            {
+              "name": "C2 JSON malformado (400): sem detalhes internos",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const text = pm.response.text();",
+                      "console.log('[SEC C2] status=' + pm.response.code + ' body=' + text.slice(0, 220).replace(/\\s+/g, ' '));",
+                      "pm.test('Status 400 Bad Request', () => pm.response.to.have.status(400));",
+                      "// marcas de detalhes internos: stack traces, classes Java, SQL, hash de palavra-passe",
+                      "const leaks = [/Exception/, /stackTrace/i, /org\\.springframework/, /\\bjava\\./, /jakarta\\./, /com\\.mysql/, /hibernate/i,",
+                      "    /SQLSyntax/i, /\\bat\\s+[\\w.$]+\\([\\w.]+:\\d+\\)/, /pt\\.studymatch/, /\\$2[aby]\\$/, /passwordHash/i, /password_hash/i];",
+                      "pm.test('A resposta não expõe detalhes internos nem hash de palavra-passe', () => {",
+                      "    leaks.forEach(re => pm.expect(re.test(text), 'encontrou ' + re).to.be.false);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/students",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{ \"number\": "
+                }
+              }
+            },
+            {
+              "name": "C3 Id que não é número (400): sem detalhes internos",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const text = pm.response.text();",
+                      "console.log('[SEC C3] status=' + pm.response.code + ' body=' + text.slice(0, 220).replace(/\\s+/g, ' '));",
+                      "pm.test('Erro do cliente (400), nunca 500', () => pm.expect(pm.response.code).to.eql(400));",
+                      "// marcas de detalhes internos: stack traces, classes Java, SQL, hash de palavra-passe",
+                      "const leaks = [/Exception/, /stackTrace/i, /org\\.springframework/, /\\bjava\\./, /jakarta\\./, /com\\.mysql/, /hibernate/i,",
+                      "    /SQLSyntax/i, /\\bat\\s+[\\w.$]+\\([\\w.]+:\\d+\\)/, /pt\\.studymatch/, /\\$2[aby]\\$/, /passwordHash/i, /password_hash/i];",
+                      "pm.test('A resposta não expõe detalhes internos nem hash de palavra-passe', () => {",
+                      "    leaks.forEach(re => pm.expect(re.test(text), 'encontrou ' + re).to.be.false);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/students/abc"
+              }
+            },
+            {
+              "name": "C4 Endereço que não existe (404): sem detalhes internos",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const text = pm.response.text();",
+                      "console.log('[SEC C4] status=' + pm.response.code + ' body=' + text.slice(0, 220).replace(/\\s+/g, ' '));",
+                      "pm.test('404 Not Found', () => pm.expect(pm.response.code).to.eql(404));",
+                      "// marcas de detalhes internos: stack traces, classes Java, SQL, hash de palavra-passe",
+                      "const leaks = [/Exception/, /stackTrace/i, /org\\.springframework/, /\\bjava\\./, /jakarta\\./, /com\\.mysql/, /hibernate/i,",
+                      "    /SQLSyntax/i, /\\bat\\s+[\\w.$]+\\([\\w.]+:\\d+\\)/, /pt\\.studymatch/, /\\$2[aby]\\$/, /passwordHash/i, /password_hash/i];",
+                      "pm.test('A resposta não expõe detalhes internos nem hash de palavra-passe', () => {",
+                      "    leaks.forEach(re => pm.expect(re.test(text), 'encontrou ' + re).to.be.false);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/nao-existe"
+              }
+            },
+            {
+              "name": "C5 GET /api/me: sem palavra-passe nem hash (200)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const text = pm.response.text();",
+                      "console.log('[SEC C5] status=' + pm.response.code + ' body=' + text.slice(0, 220).replace(/\\s+/g, ' '));",
+                      "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                      "pm.test('Só tem id, username, role e studentId', () => Object.keys(pm.response.json()).forEach(k => pm.expect(['id', 'username', 'role', 'studentId']).to.include(k)));",
+                      "// marcas de detalhes internos: stack traces, classes Java, SQL, hash de palavra-passe",
+                      "const leaks = [/Exception/, /stackTrace/i, /org\\.springframework/, /\\bjava\\./, /jakarta\\./, /com\\.mysql/, /hibernate/i,",
+                      "    /SQLSyntax/i, /\\bat\\s+[\\w.$]+\\([\\w.]+:\\d+\\)/, /pt\\.studymatch/, /\\$2[aby]\\$/, /passwordHash/i, /password_hash/i];",
+                      "pm.test('A resposta não expõe detalhes internos nem hash de palavra-passe', () => {",
+                      "    leaks.forEach(re => pm.expect(re.test(text), 'encontrou ' + re).to.be.false);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/me"
+              }
+            },
+            {
+              "name": "C6 Criar utilizador: a resposta não tem palavra-passe nem hash (201)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const text = pm.response.text();",
+                      "console.log('[SEC C6] status=' + pm.response.code + ' body=' + text.slice(0, 220).replace(/\\s+/g, ' '));",
+                      "pm.test('Status 201 Created', () => pm.response.to.have.status(201));",
+                      "pm.test('Só tem id, username, role e studentId', () => Object.keys(pm.response.json()).forEach(k => pm.expect(['id', 'username', 'role', 'studentId']).to.include(k)));",
+                      "pm.test('A palavra-passe enviada não aparece na resposta', () => pm.expect(text).to.not.include('StudyMatchSec1'));",
+                      "// marcas de detalhes internos: stack traces, classes Java, SQL, hash de palavra-passe",
+                      "const leaks = [/Exception/, /stackTrace/i, /org\\.springframework/, /\\bjava\\./, /jakarta\\./, /com\\.mysql/, /hibernate/i,",
+                      "    /SQLSyntax/i, /\\bat\\s+[\\w.$]+\\([\\w.]+:\\d+\\)/, /pt\\.studymatch/, /\\$2[aby]\\$/, /passwordHash/i, /password_hash/i];",
+                      "pm.test('A resposta não expõe detalhes internos nem hash de palavra-passe', () => {",
+                      "    leaks.forEach(re => pm.expect(re.test(text), 'encontrou ' + re).to.be.false);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/users",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"username\": \"sec.docente.{{$timestamp}}\",\n  \"password\": \"StudyMatchSec1\",\n  \"role\": \"DOCENTE\"\n}"
+                }
+              }
+            },
+            {
+              "name": "C7 Utilizador repetido (409): sem detalhes internos",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const text = pm.response.text();",
+                      "console.log('[SEC C7] status=' + pm.response.code + ' body=' + text.slice(0, 220).replace(/\\s+/g, ' '));",
+                      "pm.test('Status 409 Conflict', () => pm.response.to.have.status(409));",
+                      "// marcas de detalhes internos: stack traces, classes Java, SQL, hash de palavra-passe",
+                      "const leaks = [/Exception/, /stackTrace/i, /org\\.springframework/, /\\bjava\\./, /jakarta\\./, /com\\.mysql/, /hibernate/i,",
+                      "    /SQLSyntax/i, /\\bat\\s+[\\w.$]+\\([\\w.]+:\\d+\\)/, /pt\\.studymatch/, /\\$2[aby]\\$/, /passwordHash/i, /password_hash/i];",
+                      "pm.test('A resposta não expõe detalhes internos nem hash de palavra-passe', () => {",
+                      "    leaks.forEach(re => pm.expect(re.test(text), 'encontrou ' + re).to.be.false);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/users",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"username\": \"{{saUsername}}\",\n  \"password\": \"StudyMatchSec1\",\n  \"role\": \"DOCENTE\"\n}"
+                }
+              }
+            }
+          ]
         }
       ]
     }
