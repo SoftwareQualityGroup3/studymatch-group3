@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Plano de teste de desempenho (S3-31): baseline de GET /api/students/{id}/profile.
-     1 utilizador, 20 iterações, ids lidos de student-ids.csv (dataset demo).
-     Correr com performance/run-baseline.sh (modo CLI) ou abrir no JMeter para ver os elementos. -->
+<!-- Plano de teste de desempenho de GET /api/students/{id}/profile (S3-31 baseline, S3-32 carga).
+     Por omissão é a baseline: 1 utilizador, ramp-up 1 s, 20 iterações. A carga muda-se na linha de comandos:
+       -Jthreads=50 -Jrampup=30 -Jloops=20   (utilizadores, ramp-up em segundos, iterações por utilizador)
+       -Jids=<ficheiro>                       (ids dos estudantes; por omissão student-ids.csv)
+     Correr com performance/run-baseline.sh ou performance/run-load.ps1 (modo CLI), ou abrir no JMeter. -->
 <jmeterTestPlan version="1.2" properties="5.0" jmeter="5.6.3">
   <hashTree>
-    <TestPlan guiclass="TestPlanGui" testclass="TestPlan" testname="StudyMatch - baseline do perfil do estudante" enabled="true">
+    <TestPlan guiclass="TestPlanGui" testclass="TestPlan" testname="StudyMatch - perfil do estudante (baseline e carga)" enabled="true">
       <boolProp name="TestPlan.functional_mode">false</boolProp>
       <boolProp name="TestPlan.serialize_threadgroups">false</boolProp>
       <elementProp name="TestPlan.user_defined_variables" elementType="Arguments" guiclass="ArgumentsPanel" testclass="Arguments" testname="User Defined Variables" enabled="true">
@@ -41,7 +43,7 @@
       <CSVDataSet guiclass="TestBeanGUI" testclass="CSVDataSet" testname="Ids dos estudantes (dataset demo)" enabled="true">
         <stringProp name="delimiter">,</stringProp>
         <stringProp name="fileEncoding">UTF-8</stringProp>
-        <stringProp name="filename">student-ids.csv</stringProp>
+        <stringProp name="filename">${__P(ids,student-ids.csv)}</stringProp>
         <boolProp name="ignoreFirstLine">false</boolProp>
         <boolProp name="quotedData">false</boolProp>
         <boolProp name="recycle">true</boolProp>
@@ -50,15 +52,15 @@
         <stringProp name="variableNames">studentId</stringProp>
       </CSVDataSet>
       <hashTree/>
-      <!-- baseline: 1 utilizador e 20 iterações -->
-      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="1 utilizador, 20 iterações" enabled="true">
+      <!-- por omissão a baseline (1 utilizador, 20 iterações); a carga define-se com -Jthreads, -Jrampup e -Jloops -->
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="Utilizadores virtuais" enabled="true">
         <stringProp name="ThreadGroup.on_sample_error">continue</stringProp>
         <elementProp name="ThreadGroup.main_controller" elementType="LoopController" guiclass="LoopControlPanel" testclass="LoopController" testname="Loop Controller" enabled="true">
-          <stringProp name="LoopController.loops">20</stringProp>
+          <stringProp name="LoopController.loops">${__P(loops,20)}</stringProp>
           <boolProp name="LoopController.continue_forever">false</boolProp>
         </elementProp>
-        <stringProp name="ThreadGroup.num_threads">1</stringProp>
-        <stringProp name="ThreadGroup.ramp_time">1</stringProp>
+        <stringProp name="ThreadGroup.num_threads">${__P(threads,1)}</stringProp>
+        <stringProp name="ThreadGroup.ramp_time">${__P(rampup,1)}</stringProp>
         <boolProp name="ThreadGroup.scheduler">false</boolProp>
         <stringProp name="ThreadGroup.duration"></stringProp>
         <stringProp name="ThreadGroup.delay"></stringProp>
