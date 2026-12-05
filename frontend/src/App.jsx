@@ -4,6 +4,7 @@ import RequireRole from './auth/RequireRole'
 import { menuFor, ROLE_LABELS, ROLES } from './auth/roles'
 import CreateUserPage from './pages/CreateUserPage'
 import HealthPage from './pages/HealthPage'
+import LevelTestPage from './pages/LevelTestPage'
 import LoginPage from './pages/LoginPage'
 import MyGroupsPage from './pages/MyGroupsPage'
 import StudentCreatePage from './pages/StudentCreatePage'
@@ -88,6 +89,8 @@ function AppContent() {
         {/* o :id é a parte que muda, tipo /students/4; o backend decide quem pode ver cada estudante */}
         <Route path="/students/:id" element={<RequireRole><StudentDetailPage /></RequireRole>} />
         <Route path="/students/:id/edit" element={<RequireRole roles={MANAGE_ROLES}><StudentEditPage /></RequireRole>} />
+        {/* só o estudante faz os seus testes de nível; o backend confirma que são os dele */}
+        <Route path="/students/:id/tests/:competency" element={<RequireRole roles={STUDENT_ROLES}><LevelTestPage /></RequireRole>} />
         {/* só o estudante vê os seus grupos */}
         <Route path="/my-groups" element={<RequireRole roles={STUDENT_ROLES}><MyGroupsPage /></RequireRole>} />
         {/* só os Serviços Académicos criam utilizadores */}

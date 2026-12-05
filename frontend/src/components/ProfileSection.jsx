@@ -1,24 +1,17 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { getStudentProfile } from '../api/students'
+import { COMPETENCIES } from '../levelTests/constants'
 
-// as quatro competências, com o mesmo nome que o backend usa no perfil (enum)
-// a ordem desta lista é a ordem das linhas no ecrã
-const COMPETENCIES = [
-  { key: 'PROGRAMMING', label: 'Programação' },
-  { key: 'MATHEMATICS', label: 'Matemática' },
-  { key: 'DATABASES', label: 'Bases de dados' },
-  { key: 'SOFTWARE_ENGINEERING', label: 'Engenharia de software' },
-]
-
-// texto para cada origem que o backend pode mandar
+// texto para cada origem que o backend pode mandar (enum ProfileSource)
 const SOURCE_LABELS = {
   ACADEMIC: 'Notas',
-  SELF_ASSESSMENT: 'Autoavaliação',
-  MIXED: 'Notas e autoavaliação',
+  TEST: 'Teste',
+  MIXED: 'Notas e teste',
 }
 
 // nome do evento que avisa que o perfil mudou
-// quem registar um resultado (S2-06) ou uma autoavaliação (S2-11) dispara-o
+// quem registar um resultado académico (S2-06) dispara-o
 const REFRESH_EVENT = 'student-profile-refresh'
 
 // pontuação em texto
@@ -35,9 +28,18 @@ function formatSource(result) {
   return SOURCE_LABELS[result.source] ?? result.source
 }
 
+// confiança (0 a 1) em percentagem, ex: 0.5 -> "50 %"
+// sem pontuação não há confiança para mostrar
+function formatConfidence(result) {
+  if (!result || result.score === null || result.score === undefined) return '—'
+  if (result.confidence === null || result.confidence === undefined) return '—'
+  return `${Math.round(result.confidence * 100)} %`
+}
+
 // secção "Perfil" do detalhe do estudante
-// mostra por competência a pontuação, o número de evidências e a origem
-function ProfileSection({ studentId }) {
+// mostra por competência a pontuação, a origem (notas, teste ou ambos), a confiança e as evidências
+// com canTakeTests (o próprio estudante) sugere o teste de nível nas competências sem dados
+function ProfileSection({ studentId, canTakeTests = false }) {
   // sobe um número sempre que o perfil tem de ser pedido outra vez
   const [reloads, setReloads] = useState(0)
   // guarda também a chave a que o resultado pertence (estudante + recarga)
@@ -93,6 +95,11 @@ function ProfileSection({ studentId }) {
   const loading = result.key !== key
   // o backend manda as competências dentro de "profiles", indexadas pelo nome
   const profiles = result.profile?.profiles ?? {}
+  // competências sem pontuação (null quer dizer que não há dados)
+  const withoutData = COMPETENCIES.filter(({ key: name }) => {
+    const score = profiles[name]?.score
+    return score === null || score === undefined
+  })
 
   return (
     <section data-testid="profile">
@@ -111,8 +118,9 @@ function ProfileSection({ studentId }) {
           <tr>
             <th>Competência</th>
             <th>Pontuação</th>
-            <th>Evidências</th>
             <th>Origem</th>
+            <th>Confiança</th>
+            <th>Evidências</th>
           </tr>
           </thead>
           <tbody>
@@ -124,13 +132,30 @@ function ProfileSection({ studentId }) {
               <tr key={name}>
                 <td>{label}</td>
                 <td>{formatScore(competency?.score)}</td>
-                <td>{competency?.evidenceCount ?? 0}</td>
                 <td>{formatSource(competency)}</td>
+                <td>{formatConfidence(competency)}</td>
+                <td>{competency?.evidenceCount ?? 0}</td>
               </tr>
             )
           })}
           </tbody>
         </table>
+      )}
+
+      {/* próximos passos: o teste de nível das competências que ainda não têm dados */}
+      {!loading && result.profile && canTakeTests && withoutData.length > 0 && (
+        <>
+          <h4>Próximos passos</h4>
+          <ul>
+            {withoutData.map(({ key: name, label }) => (
+              <li key={name}>
+                <Link to={`/students/${studentId}/tests/${name}`}>
+                  Fazer o teste de nível de {label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </>
       )}
     </section>
   )

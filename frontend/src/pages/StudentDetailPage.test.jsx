@@ -4,12 +4,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import StudentDetailPage from './StudentDetailPage'
 import { ApiError, getStudent, getStudentProfile } from '../api/students'
 import { listAcademicRecords, listCourseUnits } from '../api/academicRecords'
+import { listTests } from '../api/levelTests'
 import { clearSession, saveSession } from '../auth/session'
 
 vi.mock('../api/students', async (importOriginal) => ({
   ...(await importOriginal()),
   getStudent: vi.fn(),
   getStudentProfile: vi.fn(),
+}))
+
+vi.mock('../api/levelTests', () => ({
+  listTests: vi.fn(),
 }))
 
 vi.mock('../api/academicRecords', () => ({
@@ -48,6 +53,8 @@ describe('StudentDetailPage', () => {
     // o histórico académico também carrega ao abrir o detalhe
     listAcademicRecords.mockResolvedValue([])
     listCourseUnits.mockResolvedValue([])
+    // os testes de nível só carregam para o próprio estudante
+    listTests.mockReturnValue(new Promise(() => {}))
   })
 
   it('apresenta os dados do estudante e a ligação para editar', async () => {
@@ -103,13 +110,30 @@ describe('StudentDetailPage', () => {
     await waitFor(() => expect(getStudentProfile).toHaveBeenCalledWith(4))
   })
 
-  it('mostra a secção de autoavaliação do estudante', async () => {
+  it('o próprio estudante vê os testes de nível e já não vê a autoavaliação', async () => {
+    saveSession({
+      token: 'abc',
+      user: { id: 9, username: 'ana', role: 'ESTUDANTE', studentId: 4 },
+    })
     getStudent.mockResolvedValue({ id: 4, number: '100', name: 'Ana', curricularYear: 1 })
 
     renderAt('/students/4')
 
     await screen.findByRole('heading', { name: 'Ana' })
-    expect(screen.getByRole('heading', { name: 'Autoavaliação' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'Testes de nível' })).toBeTruthy()
+    await waitFor(() => expect(listTests).toHaveBeenCalledWith(4))
+    expect(screen.queryByRole('heading', { name: 'Autoavaliação' })).toBeNull()
+  })
+
+  it('quem não é o próprio estudante não vê os testes de nível', async () => {
+    getStudent.mockResolvedValue({ id: 4, number: '100', name: 'Ana', curricularYear: 1 })
+
+    renderAt('/students/4')
+
+    await screen.findByRole('heading', { name: 'Ana' })
+    expect(screen.queryByRole('heading', { name: 'Testes de nível' })).toBeNull()
+    expect(screen.queryByRole('heading', { name: 'Autoavaliação' })).toBeNull()
+    expect(listTests).not.toHaveBeenCalled()
   })
 
   it('mostra um traço nos campos opcionais vazios', async () => {
