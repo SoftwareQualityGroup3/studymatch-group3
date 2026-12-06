@@ -56,4 +56,18 @@ class ColdStartCalculatorTest {
     void rejectsNegativeEvidenceForConfidence() {
         assertThrows(IllegalArgumentException.class, () -> calculator.confidence(-1));
     }
+
+    @Test
+    void theGradesWeighMoreThanTheTest() {
+        // 0,7 × 10 + 0,3 × 20 = 13 (o exemplo da issue)
+        assertEquals(13.0, calculator.combine(10.0, 20.0), 0.001);
+        // trocando os valores o resultado muda: 0,7 × 20 + 0,3 × 10 = 17
+        assertEquals(17.0, calculator.combine(20.0, 10.0), 0.001);
+    }
+
+    @Test
+    void confidenceWithFiveEvidencesIsFiveSevenths() {
+        // T = E / (E + 2) = 5 / 7
+        assertEquals(0.7143, calculator.confidence(5), 0.0001);
+    }
 }
