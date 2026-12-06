@@ -8,7 +8,7 @@ Correspondência entre o §16 do enunciado e a evidência no repositório.
 - [x] Geração automática de grupos: `POST /api/grouping-contexts/{id}/generate` (tabela da API em [`docs/readme-como-executar.md`](readme-como-executar.md)) e ecrã de geração do docente.
 - [x] Estratégia de matching implementada e documentada: [`docs/matching-strategy.md`](matching-strategy.md) e [ADR-005](decisions/ADR-005-matching.md).
 - [x] Grupos guardados e consultáveis: histórico de gerações (`GET /api/grouping-contexts/{id}/generations`, `GET /api/generations/{id}`) e "Os meus grupos" para o estudante ([`docs/decisoes-sprint3.md`](decisoes-sprint3.md)).
-- [x] Extensão de produto da equipa: papéis e permissões (estudante, docente e Serviços Académicos), com autorização por papel e por propriedade ([ADR-006](decisions/ADR-006-papeis.md)). [Confirmar com a equipa.]
+- [x] Extensão de produto da equipa: papéis e permissões (estudante, docente e Serviços Académicos), com autorização por papel e por propriedade ([ADR-006](decisions/ADR-006-papeis.md)).
 
 ## Testes funcionais
 
@@ -50,8 +50,8 @@ Correspondência entre o §16 do enunciado e a evidência no repositório.
 
 - [x] Issues: S3-01 a S3-44, todas com milestone "Sprint 3", label e responsável.
 - [x] Branches: uma por issue, com `<tipo>/<n>-...` (desvios registados em [`docs/evidencias-participacao.md`](evidencias-participacao.md)).
-- [x] Pull Requests: 95 integradas, todas por squash.
-- [x] Reviews: todas as PRs integradas têm aprovação de um membro que não o autor.
+- [x] Pull Requests: 95 integradas
+- [x] Reviews: 93 das 95 PRs integradas têm aprovação de um membro que não o autor.
 - [x] Participação individual: [`docs/evidencias-participacao.md`](evidencias-participacao.md).
 
 ## Release final
