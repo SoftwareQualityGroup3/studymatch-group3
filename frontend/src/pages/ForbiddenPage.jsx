@@ -3,7 +3,7 @@ function ForbiddenPage() {
   return (
     <section>
       <h2>Sem permissão</h2>
-      <p role="alert">O seu perfil não tem permissão para aceder a esta página.</p>
+      <p role="alert" className="alert alert--warning">O seu perfil não tem permissão para aceder a esta página.</p>
     </section>
   )
 }

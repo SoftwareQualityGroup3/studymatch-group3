@@ -32,14 +32,14 @@ function HealthPage() {
       <h2>Estado do sistema</h2>
 
       {/* só aparece enquanto espera pela resposta */}
-      {loading && <p>A carregar...</p>}
+      {loading && <p className="muted">A carregar...</p>}
 
       {/* só aparece se o pedido falhou */}
-      {error && <p>Não foi possível obter o estado da aplicação.</p>}
+      {error && <p className="alert alert--danger">Não foi possível obter o estado da aplicação.</p>}
 
       {/* só aparece se correu bem e já temos a resposta */}
       {!loading && !error && health && (
-        <div>
+        <div className="card">
           <p>Aplicação: {health.status}</p>
           <p>Base de dados: {health.database}</p>
         </div>

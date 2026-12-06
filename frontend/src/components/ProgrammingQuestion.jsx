@@ -35,6 +35,7 @@ function ProgrammingQuestion({ item, disabled, onSubmitCode, onDontKnow }) {
       </div>
       <textarea
         id="code"
+        className="code-editor"
         rows={16}
         cols={80}
         spellCheck={false}
@@ -43,14 +44,16 @@ function ProgrammingQuestion({ item, disabled, onSubmitCode, onDontKnow }) {
         onChange={(event) => setCode(event.target.value)}
       />
 
-      <p>Só pode submeter uma vez por problema. Os testes que avaliam o código não são mostrados.</p>
+      <p className="muted">Só pode submeter uma vez por problema. Os testes que avaliam o código não são mostrados.</p>
 
-      <button type="button" disabled={disabled || code.trim() === ''} onClick={() => onSubmitCode(code)}>
-        Submeter
-      </button>{' '}
-      <button type="button" disabled={disabled} onClick={onDontKnow}>
-        Não sei
-      </button>
+      <div className="actions">
+        <button type="button" disabled={disabled || code.trim() === ''} onClick={() => onSubmitCode(code)}>
+          Submeter
+        </button>
+        <button type="button" className="button--secondary" disabled={disabled} onClick={onDontKnow}>
+          Não sei
+        </button>
+      </div>
     </div>
   )
 }

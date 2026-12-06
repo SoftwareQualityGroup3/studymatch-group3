@@ -192,6 +192,8 @@ describe('AcademicHistorySection', () => {
 
     // Confirma que o evento para atualizar o perfil foi lançado.
     expect(profileRefresh).toHaveBeenCalled()
+
+    expect(await screen.findByText('Resultado registado.')).toBeTruthy()
   })
 
   it('mostra erro quando o resultado já existe', async () => {

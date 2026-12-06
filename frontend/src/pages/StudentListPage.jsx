@@ -32,17 +32,21 @@ function StudentListPage() {
       <h2>Estudantes</h2>
 
       {/* leva ao formulário de criar; só os Serviços Académicos criam estudantes */}
-      {canManageStudents(currentUser()) && <Link to="/students/new">Novo estudante</Link>}
+      {canManageStudents(currentUser()) && (
+        <div className="actions">
+          <Link className="button" to="/students/new">Novo estudante</Link>
+        </div>
+      )}
 
       {/* só aparece enquanto espera pela resposta */}
-      {loading && <p>A carregar...</p>}
+      {loading && <p className="muted">A carregar...</p>}
 
       {/* só aparece se o pedido falhou */}
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert" className="alert alert--danger">{error}</p>}
 
       {/* só aparece se correu bem mas ainda não há estudantes */}
       {!loading && !error && students.length === 0 && (
-        <p>Ainda não existem estudantes registados.</p>
+        <p className="alert">Ainda não existem estudantes registados.</p>
       )}
 
       {/* só aparece se correu bem e há estudantes */}

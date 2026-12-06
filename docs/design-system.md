@@ -77,6 +77,7 @@ O servidor de pré-visualização define `style-src 'self'` (S3-37, `vite.config
 | `BusIndicator` | Resiliência de uma competência (verde, amarelo, vermelho), sempre com texto |
 | `HelpMap` | Mapa de ajuda de um grupo: quem ajuda quem, competência e pontos |
 | `GroupCard` | Cartão de um grupo gerado (composição, contributos para J, mapa de ajuda, resiliência, razões) |
+| `RadarChart` | Gráfico de radar em SVG puro para as 4 competências, usado no perfil do estudante e nos cartões de grupo. Uma competência sem dados fica sem ponto e com o texto "sem dados" |~~~~~~~~
 
 Os textos das competências e das origens estão em `components/labels.js`.
 

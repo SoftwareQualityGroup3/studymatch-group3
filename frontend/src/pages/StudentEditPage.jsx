@@ -18,7 +18,7 @@ function StudentEditPage() {
     await updateStudent(id, data)
 
     // só chega aqui se correu bem, e volta ao detalhe
-    navigate(`/students/${id}`)
+    navigate(`/students/${id}`, { state: { success: 'Alterações guardadas.' } })
   }
 
   return (
@@ -26,10 +26,10 @@ function StudentEditPage() {
       <h2>Editar estudante</h2>
 
       {/* só aparece enquanto espera pela resposta */}
-      {loading && <p>A carregar...</p>}
+      {loading && <p className="muted">A carregar...</p>}
 
       {/* só aparece se não conseguiu carregar o estudante */}
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert" className="alert alert--danger">{error}</p>}
 
       {/* o formulário só aparece quando já temos os dados deste estudante
           a key obriga a criar um formulário novo se mudarmos de estudante,

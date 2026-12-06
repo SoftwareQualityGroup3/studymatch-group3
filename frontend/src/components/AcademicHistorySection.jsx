@@ -16,6 +16,8 @@ function AcademicHistorySection({ studentId, onRecordCreated, canRegister = true
   const [formError, setFormError] = useState('')
   const [fieldErrors, setFieldErrors] = useState({})
 
+  const [saved, setSaved] = useState(false)
+
   const [form, setForm] = useState({
     courseUnitCode: '',
     grade: '',
@@ -63,6 +65,7 @@ function AcademicHistorySection({ studentId, onRecordCreated, canRegister = true
     setSaving(true)
     setFormError('')
     setFieldErrors({})
+    setSaved(false)
 
     try {
       await createAcademicRecord(studentId, {
@@ -84,6 +87,8 @@ function AcademicHistorySection({ studentId, onRecordCreated, canRegister = true
         academicYear: '',
         semester: '1',
       })
+
+      setSaved(true)
 
       // Avisa a futura secção S2-09 de que o perfil deve ser atualizado.
       window.dispatchEvent(
@@ -115,22 +120,22 @@ function AcademicHistorySection({ studentId, onRecordCreated, canRegister = true
     <section>
       <h3>Histórico académico</h3>
 
-      {loading && <p>A carregar histórico...</p>}
+      {loading && <p className="muted">A carregar histórico...</p>}
 
       {loadError && (
-        <p role="alert">{loadError}</p>
+        <p role="alert" className="alert alert--danger">{loadError}</p>
       )}
 
       {!loading && !loadError && (
         <>
           {records.length === 0 ? (
-            <p>Sem resultados académicos.</p>
+            <p className="alert">Sem resultados académicos.</p>
           ) : (
             <table>
               <thead>
               <tr>
                 <th>UC</th>
-                <th>Nota</th>
+                <th className="num">Nota</th>
                 <th>Ano letivo</th>
                 <th>Semestre</th>
               </tr>
@@ -140,7 +145,7 @@ function AcademicHistorySection({ studentId, onRecordCreated, canRegister = true
               {records.map((record) => (
                 <tr key={record.id}>
                   <td>{record.courseUnitName}</td>
-                  <td>{record.grade}</td>
+                  <td className="num">{record.grade}</td>
                   <td>{record.academicYear}</td>
                   <td>{record.semester}</td>
                 </tr>
@@ -153,8 +158,8 @@ function AcademicHistorySection({ studentId, onRecordCreated, canRegister = true
           {canRegister && (<>
           <h4>Registar novo resultado</h4>
 
-          <form onSubmit={handleSubmit}>
-            <div>
+            <form className="form" onSubmit={handleSubmit}>
+              <div className="form-field">
               <label htmlFor="courseUnitCode">
                 Unidade curricular
               </label>
@@ -181,13 +186,13 @@ function AcademicHistorySection({ studentId, onRecordCreated, canRegister = true
               </select>
 
               {fieldErrors.courseUnitCode && (
-                <p role="alert">
+                <p role="alert" className="field-error">
                   {fieldErrors.courseUnitCode}
                 </p>
               )}
             </div>
 
-            <div>
+              <div className="form-field">
               <label htmlFor="grade">Nota</label>
 
               <input
@@ -203,13 +208,13 @@ function AcademicHistorySection({ studentId, onRecordCreated, canRegister = true
               />
 
               {fieldErrors.grade && (
-                <p role="alert">
+                <p role="alert" className="field-error">
                   {fieldErrors.grade}
                 </p>
               )}
             </div>
 
-            <div>
+              <div className="form-field">
               <label htmlFor="academicYear">
                 Ano letivo
               </label>
@@ -225,13 +230,13 @@ function AcademicHistorySection({ studentId, onRecordCreated, canRegister = true
               />
 
               {fieldErrors.academicYear && (
-                <p role="alert">
+                <p role="alert" className="field-error">
                   {fieldErrors.academicYear}
                 </p>
               )}
             </div>
 
-            <div>
+              <div className="form-field">
               <label htmlFor="semester">
                 Semestre
               </label>
@@ -247,15 +252,19 @@ function AcademicHistorySection({ studentId, onRecordCreated, canRegister = true
               </select>
 
               {fieldErrors.semester && (
-                <p role="alert">
+                <p role="alert" className="field-error">
                   {fieldErrors.semester}
                 </p>
               )}
             </div>
 
-            {formError && (
-              <p role="alert">{formError}</p>
-            )}
+              {formError && (
+                <p role="alert" className="alert alert--danger">{formError}</p>
+              )}
+
+              {saved && (
+                <p role="status" className="alert alert--success">Resultado registado.</p>
+              )}
 
             <button
               type="submit"

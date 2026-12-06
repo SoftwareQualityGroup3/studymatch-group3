@@ -12,7 +12,7 @@ function StudentCreatePage() {
     const created = await createStudent(data)
 
     // só chega aqui se correu bem, e vai para o detalhe do estudante novo
-    navigate(`/students/${created.id}`)
+    navigate(`/students/${created.id}`, { state: { success: `Estudante "${data.name}" criado.` } })
   }
 
   return (
