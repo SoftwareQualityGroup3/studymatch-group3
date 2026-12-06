@@ -84,8 +84,10 @@ function jsonOptions(method, data) {
 }
 
 // get /api/students
-export function listStudents() {
-  return request(STUDENTS_URL)
+// com texto filtra no backend por nome ou número (get /api/students?q=...)
+export function listStudents(query) {
+  const text = query?.trim()
+  return request(text ? `${STUDENTS_URL}?${new URLSearchParams({ q: text })}` : STUDENTS_URL)
 }
 
 // get /api/students/{id}

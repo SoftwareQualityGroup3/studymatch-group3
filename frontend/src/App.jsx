@@ -3,6 +3,8 @@ import { AuthProvider, useAuth } from './auth/AuthContext'
 import RequireRole from './auth/RequireRole'
 import { menuFor, ROLE_LABELS, ROLES } from './auth/roles'
 import LevelTestsSection from './components/LevelTestsSection'
+import ContextCreatePage from './pages/ContextCreatePage'
+import ContextListPage from './pages/ContextListPage'
 import CreateUserPage from './pages/CreateUserPage'
 import GroupGenerationPage from './pages/GroupGenerationPage'
 import HealthPage from './pages/HealthPage'
@@ -18,6 +20,7 @@ import StudentListPage from './pages/StudentListPage'
 const LIST_ROLES = [ROLES.TEACHER, ROLES.ACADEMIC_SERVICES]
 const MANAGE_ROLES = [ROLES.ACADEMIC_SERVICES]
 const STUDENT_ROLES = [ROLES.STUDENT]
+const TEACHER_ROLES = [ROLES.TEACHER]
 // quem vê as gerações de grupos de um contexto (ADR-006): o docente dono e os Serviços Académicos
 // só o docente gera; o backend recusa a geração aos Serviços Académicos com 403
 const GENERATION_ROLES = [ROLES.TEACHER, ROLES.ACADEMIC_SERVICES]
@@ -116,6 +119,9 @@ function AppContent() {
         <Route path="/my-tests" element={<RequireRole roles={STUDENT_ROLES}><MyLevelTests /></RequireRole>} />
         {/* só o estudante vê os seus grupos */}
         <Route path="/my-groups" element={<RequireRole roles={STUDENT_ROLES}><MyGroupsPage /></RequireRole>} />
+        {/* só o docente tem contextos; o backend só lhe mostra os seus */}
+        <Route path="/contexts" element={<RequireRole roles={TEACHER_ROLES}><ContextListPage /></RequireRole>} />
+        <Route path="/contexts/new" element={<RequireRole roles={TEACHER_ROLES}><ContextCreatePage /></RequireRole>} />
         {/* só os Serviços Académicos criam utilizadores */}
         <Route path="/users/new" element={<RequireRole roles={MANAGE_ROLES}><CreateUserPage /></RequireRole>} />
         {/* o estado do sistema é público, como no backend */}

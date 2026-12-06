@@ -16,6 +16,8 @@ vi.mock('./pages/GroupGenerationPage', () => ({ default: () => <p>Geração de g
 vi.mock('./components/LevelTestsSection', () => ({
   default: ({ studentId }) => <p>Testes de nível do estudante {studentId}</p>,
 }))
+vi.mock('./pages/ContextListPage', () => ({ default: () => <p>Lista de contextos</p> }))
+vi.mock('./pages/ContextCreatePage', () => ({ default: () => <p>Criar contexto</p> }))
 vi.mock('./pages/HealthPage', () => ({ default: () => <p>Estado do sistema</p> }))
 
 const STUDENT = { id: 2, username: 'ana', role: 'ESTUDANTE', studentId: 7 }
@@ -93,12 +95,29 @@ describe('rotas e menus por papel', () => {
     renderAs(TEACHER, '/students')
 
     expect(await screen.findByText('Lista de estudantes')).toBeTruthy()
-    expect(menuLinks()).toEqual(['Estudantes', 'Estado do sistema'])
+    expect(menuLinks()).toEqual(['Estudantes', 'Contextos', 'Estado do sistema'])
 
     cleanup()
     renderAs(TEACHER, '/students/new')
     expect(screen.getByRole('heading', { name: 'Sem permissão' })).toBeTruthy()
+  })
 
+  it('o docente abre os contextos e a criação de contexto', async () => {
+    renderAs(TEACHER, '/contexts')
+    expect(await screen.findByText('Lista de contextos')).toBeTruthy()
+
+    cleanup()
+    renderAs(TEACHER, '/contexts/new')
+    expect(await screen.findByText('Criar contexto')).toBeTruthy()
+  })
+
+  it('o estudante e os Serviços Académicos não abrem os contextos', () => {
+    renderAs(STUDENT, '/contexts')
+    expect(screen.getByRole('heading', { name: 'Sem permissão' })).toBeTruthy()
+
+    cleanup()
+    renderAs(SERVICES, '/contexts/new')
+    expect(screen.getByRole('heading', { name: 'Sem permissão' })).toBeTruthy()
   })
 
   it('o estudante abre "Testes de nível" com os testes do seu estudante', async () => {

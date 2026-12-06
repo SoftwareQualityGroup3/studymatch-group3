@@ -12,7 +12,7 @@ export const ROLE_LABELS = {
 }
 
 // ligações do menu de cada papel
-// os ecrãs de contextos e geração de grupos do docente entram quando existirem as páginas
+// a geração de grupos abre-se a partir de cada contexto (ligação na lista de contextos)
 export function menuFor(user) {
   switch (user?.role) {
     case ROLES.STUDENT: {
@@ -28,7 +28,10 @@ export function menuFor(user) {
         : items
     }
     case ROLES.TEACHER:
-      return [{ to: '/students', label: 'Estudantes' }]
+      return [
+        { to: '/students', label: 'Estudantes' },
+        { to: '/contexts', label: 'Contextos' },
+      ]
     case ROLES.ACADEMIC_SERVICES:
       return [
         { to: '/students', label: 'Estudantes' },
