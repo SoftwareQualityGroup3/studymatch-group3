@@ -89,13 +89,13 @@ function StudentForm({ initialStudent, submitLabel, onSubmit }) {
 
   return (
     // o novalidate deixa a validação para o backend, para vermos as mensagens dele
-    <form onSubmit={handleSubmit} noValidate>
+    <form className="form" onSubmit={handleSubmit} noValidate>
       {/* erro geral, tipo número repetido ou servidor desligado */}
-      {formError && <p role="alert">{formError}</p>}
+      {formError && <p role="alert" className="alert alert--danger">{formError}</p>}
 
       {/* repete isto para cada campo da lista de campos lá de cima */}
       {FIELDS.map(({ name, label, type, min, max }) => (
-        <div key={name}>
+        <div key={name} className="form-field">
           <label htmlFor={name}>{label}</label>
           <input
             id={name}
@@ -110,7 +110,7 @@ function StudentForm({ initialStudent, submitLabel, onSubmit }) {
             aria-describedby={fieldErrors[name] ? `${name}-error` : undefined}
           />
           {/* só aparece se o backend disse que este campo tem erro */}
-          {fieldErrors[name] && <p id={`${name}-error`}>{fieldErrors[name]}</p>}
+          {fieldErrors[name] && <p id={`${name}-error`} className="field-error">{fieldErrors[name]}</p>}
         </div>
       ))}
 

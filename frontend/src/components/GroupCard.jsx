@@ -2,6 +2,21 @@ import BusIndicator from './BusIndicator'
 import HelpMap from './HelpMap'
 import SourceBadge from './SourceBadge'
 import { competencyLabel, formatNumber } from './labels'
+import { COMPETENCIES } from '../levelTests/constants'
+import RadarChart from './RadarChart'
+
+// nível médio do grupo em cada competência, só com os membros que têm dados nela
+function averageLevels(members) {
+  return COMPETENCIES.map(({ key, label }) => {
+    const levels = members.flatMap((member) =>
+      (member.profileSummary ?? [])
+        .filter((profile) => profile.competency === key)
+        .map((profile) => profile.level),
+    )
+    const value = levels.length === 0 ? null : levels.reduce((sum, level) => sum + level, 0) / levels.length
+    return { key, label, value }
+  })
+}
 
 // cartão de um grupo gerado, com os mesmos dados que a página de grupos mostra
 function GroupCard({ group }) {
@@ -21,7 +36,7 @@ function GroupCard({ group }) {
               <ul>
                 {member.profileSummary.map((profile) => (
                   <li key={profile.competency}>
-                    {competencyLabel(profile.competency)}: {formatNumber(profile.level, 1)}/20;{' '}
+                    {competencyLabel(profile.competency)}: {formatNumber(profile.level, 1)}/20; origem:{' '}
                     <SourceBadge source={profile.source} />; confiança:{' '}
                     {Math.round(profile.confidence * 100)}%
                   </li>
@@ -41,6 +56,9 @@ function GroupCard({ group }) {
         <li>Equilíbrio: {formatNumber(scoreTerms.equilibrio, 2)}</li>
         <li>Repetição: {formatNumber(scoreTerms.repeticao, 2)}</li>
       </ul>
+
+      <h4>Perfil do grupo</h4>
+      <RadarChart label={`Nível médio do grupo ${group.number}`} axes={averageLevels(group.members)} />
 
       <h4>Mapa de ajuda</h4>
       <HelpMap items={explanation.helpMap} />

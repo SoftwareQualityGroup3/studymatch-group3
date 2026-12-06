@@ -40,30 +40,36 @@ function LoginPage() {
     <section>
       <h2>Entrar</h2>
 
-      <form onSubmit={handleSubmit}>
-        <label>
-          Utilizador
+      <form className="form" onSubmit={handleSubmit}>
+        <div className="form-field">
+          <label htmlFor="username">Utilizador</label>
           <input
+            id="username"
             value={username}
             onChange={(event) => setUsername(event.target.value)}
             autoComplete="username"
             required
           />
-        </label>
+        </div>
 
-        <label>
-          Palavra-passe
+        <div className="form-field">
+          <label htmlFor="password">Palavra-passe</label>
           <input
+            id="password"
             type="password"
             value={password}
             onChange={(event) => setPassword(event.target.value)}
             autoComplete="current-password"
             required
           />
-        </label>
+        </div>
 
         {/* só aparece se o login falhou */}
-        {error && <p role="alert">{error}</p>}
+        {error && (
+          <p role="alert" className="alert alert--danger">
+            {error}
+          </p>
+        )}
 
         <button type="submit" disabled={submitting}>
           {submitting ? 'A entrar...' : 'Entrar'}

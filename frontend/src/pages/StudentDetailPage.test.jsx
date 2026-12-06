@@ -181,4 +181,25 @@ describe('StudentDetailPage', () => {
       (await screen.findByRole('alert')).textContent
     ).toContain('Verifique se o backend')
   })
+
+  it('mostra a mensagem de sucesso que vem da página de criar ou editar', async () => {
+    getStudent.mockResolvedValue({
+      id: 4,
+      number: '100',
+      name: 'Ana Silva',
+      email: 'ana@isep.ipp.pt',
+      course: 'LEI',
+      curricularYear: 2,
+    })
+
+    render(
+      <MemoryRouter initialEntries={[{ pathname: '/students/4', state: { success: 'Alterações guardadas.' } }]}>
+        <Routes>
+          <Route path="/students/:id" element={<StudentDetailPage />} />
+        </Routes>
+      </MemoryRouter>,
+    )
+
+    expect((await screen.findByRole('status')).textContent).toBe('Alterações guardadas.')
+  })
 })

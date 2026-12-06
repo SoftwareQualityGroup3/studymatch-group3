@@ -45,20 +45,21 @@ function MyGroupsPage() {
     <section>
       <h2>Os meus grupos</h2>
 
-      {loading && <p>A carregar...</p>}
+      {loading && <p className="muted">A carregar...</p>}
 
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert" className="alert alert--danger">{error}</p>}
 
       {/* correu bem mas o docente ainda não gerou grupos para si */}
       {!loading && !error && groups.length === 0 && (
-        <p>Ainda não tem nenhum grupo atribuído.</p>
+        <p className="alert">Ainda não tem nenhum grupo atribuído.</p>
       )}
 
-      {/* um bloco por grupo */}
-      {!loading &&
-        !error &&
-        groups.map((group) => (
-          <article key={`${group.generationId}-${group.groupNumber}`}>
+      {/* um cartão por grupo */}
+      <div className="card-grid">
+        {!loading &&
+          !error &&
+          groups.map((group) => (
+            <article className="card" key={`${group.generationId}-${group.groupNumber}`}>
             <h3>
               {group.contextName}: grupo {group.groupNumber}
             </h3>
@@ -83,6 +84,7 @@ function MyGroupsPage() {
             )}
           </article>
         ))}
+      </div>
     </section>
   )
 }

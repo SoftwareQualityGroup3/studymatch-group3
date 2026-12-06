@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getStudentProfile } from '../api/students'
 import { COMPETENCIES } from '../levelTests/constants'
+import RadarChart from './RadarChart'
 
 // texto para cada origem que o backend pode mandar (enum ProfileSource)
 const SOURCE_LABELS = {
@@ -106,10 +107,10 @@ function ProfileSection({ studentId, canTakeTests = false }) {
       <h3>Perfil</h3>
 
       {/* só aparece enquanto espera pela resposta */}
-      {loading && <p>A carregar...</p>}
+      {loading && <p className="muted">A carregar...</p>}
 
       {/* só aparece se não conseguiu carregar o perfil */}
-      {!loading && result.error && <p role="alert">{result.error}</p>}
+      {!loading && result.error && <p role="alert" className="alert alert--danger">{result.error}</p>}
 
       {/* só aparece depois de o perfil chegar */}
       {!loading && result.profile && (
@@ -141,7 +142,17 @@ function ProfileSection({ studentId, canTakeTests = false }) {
           </tbody>
         </table>
       )}
-
+      {/* o mesmo perfil em gráfico: uma competência sem dados não tem ponto e diz "sem dados" */}
+      {!loading && result.profile && (
+        <RadarChart
+          label="Perfil de competências"
+          axes={COMPETENCIES.map(({ key: name, label }) => ({
+            key: name,
+            label,
+            value: profiles[name]?.score ?? null,
+          }))}
+        />
+      )}
       {/* próximos passos: o teste de nível das competências que ainda não têm dados */}
       {!loading && result.profile && canTakeTests && withoutData.length > 0 && (
         <>

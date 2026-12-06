@@ -108,8 +108,8 @@ function ContextCreatePage() {
     <section>
       <h2>Novo contexto</h2>
 
-      <form onSubmit={handleSearch}>
-        <label>
+      <form className="form form--inline" onSubmit={handleSearch}>
+        <label className="field">
           Pesquisar estudantes
           <input
             type="search"
@@ -122,17 +122,17 @@ function ContextCreatePage() {
       </form>
 
       <form onSubmit={handleSubmit}>
-        <label>
+        <label className="field">
           Nome do contexto
           <input value={name} onChange={(event) => setName(event.target.value)} maxLength={150} required />
         </label>
 
-        {loading && <p>A carregar...</p>}
+        {loading && <p className="muted">A carregar...</p>}
 
-        {loadError && <p role="alert">{loadError}</p>}
+        {loadError && <p role="alert" className="alert alert--danger">{loadError}</p>}
 
         {!loading && !loadError && students.length === 0 && (
-          <p>{query ? 'Nenhum estudante encontrado.' : 'Ainda não existem estudantes registados.'}</p>
+          <p className="alert">{query ? 'Nenhum estudante encontrado.' : 'Ainda não existem estudantes registados.'}</p>
         )}
 
         {!loading && !loadError && students.length > 0 && (
@@ -174,12 +174,12 @@ function ContextCreatePage() {
           </table>
         )}
 
-        <p>Selecionados: {selected.size}</p>
+        <p className="muted">Selecionados: {selected.size}</p>
 
         {/* aviso imediato: aparece logo que o número escolhido não dá grupos de 4 ou 5 */}
-        {warning && <p role="status">{warning}</p>}
+        {warning && <p role="status" className="alert alert--warning">{warning}</p>}
 
-        {submitError && <p role="alert">{submitError}</p>}
+        {submitError && <p role="alert" className="alert alert--danger">{submitError}</p>}
 
         <button type="submit" disabled={submitting}>
           {submitting ? 'A criar...' : 'Criar contexto'}

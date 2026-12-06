@@ -1,4 +1,4 @@
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import useStudent from '../hooks/useStudent'
 import AcademicHistorySection from '../components/AcademicHistorySection'
 import ProfileSection from '../components/ProfileSection'
@@ -8,6 +8,9 @@ import { canListStudents, canManageStudents, canTakeTests, currentUser } from '.
 function StudentDetailPage() {
   // lê o id que vem no endereço, tipo /students/4
   const { id } = useParams()
+
+  // a página de criar ou editar manda aqui a mensagem de sucesso
+  const success = useLocation().state?.success
 
   // vai buscar o estudante ao backend
   const { student, loading, error } = useStudent(id)
@@ -21,19 +24,25 @@ function StudentDetailPage() {
       {canListStudents(user) && <Link to="/students">Voltar à lista</Link>}
 
       {/* só aparece enquanto espera pela resposta */}
-      {loading && <p>A carregar...</p>}
+      {loading && <p className="muted">A carregar...</p>}
+
+      {success && <p role="status" className="alert alert--success">{success}</p>}
 
       {/* só aparece se não conseguiu carregar o estudante */}
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert" className="alert alert--danger">{error}</p>}
 
       {/* só mostra os dados depois de o estudante chegar */}
       {student && (
         <>
           <h2>{student.name}</h2>
           {/* só os Serviços Académicos editam estudantes */}
-          {canManageStudents(user) && <Link to={`/students/${student.id}/edit`}>Editar</Link>}
+          {canManageStudents(user) && (
+            <div className="actions">
+              <Link className="button button--secondary" to={`/students/${student.id}/edit`}>Editar</Link>
+            </div>
+          )}
 
-          <dl>
+          <dl className="details">
             <dt>Número de estudante</dt>
             <dd>{student.number}</dd>
             <dt>Contacto institucional</dt>

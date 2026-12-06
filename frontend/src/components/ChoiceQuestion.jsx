@@ -14,7 +14,7 @@ function ChoiceQuestion({ item, disabled, onAnswer }) {
   }
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form className="form" onSubmit={handleSubmit}>
       <Statement text={item.statement} />
 
       <fieldset disabled={disabled}>
@@ -22,7 +22,7 @@ function ChoiceQuestion({ item, disabled, onAnswer }) {
 
         {options.map((option) => (
           <div key={option.id}>
-            <label>
+            <label className="option">
               <input
                 type="radio"
                 name="answer"

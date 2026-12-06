@@ -55,22 +55,22 @@ function LevelTestsSection({ studentId }) {
     <section data-testid="level-tests">
       <h3>Testes de nível</h3>
 
-      {loading && <p>A carregar...</p>}
+      {loading && <p className="muted">A carregar...</p>}
 
-      {!loading && result.error && <p role="alert">{result.error}</p>}
+      {!loading && result.error && <p role="alert" className="alert alert--danger">{result.error}</p>}
 
       {!loading && result.tests && (
         <>
-          {result.tests.length === 0 && <p>Ainda não fez nenhum teste de nível.</p>}
+          {result.tests.length === 0 && <p className="alert">Ainda não fez nenhum teste de nível.</p>}
 
-          <ul>
+          <ul className="card-grid">
             {COMPETENCIES.map(({ key, label }) => {
               const test = byCompetency[key]
               const status = test?.status ?? 'PENDING'
 
               return (
                 <li key={key}>
-                  <article aria-label={`Teste de ${label}`}>
+                  <article className="card" data-status={status} aria-label={`Teste de ${label}`}>
                     <h4>{label}</h4>
                     <p>Estado: {STATUS_LABELS[status] ?? status}</p>
 
@@ -78,6 +78,7 @@ function LevelTestsSection({ studentId }) {
 
                     {ACTION_LABELS[status] && (
                       <Link
+                        className="button"
                         to={`/students/${studentId}/tests/${key}`}
                         aria-label={`${ACTION_LABELS[status]} de ${label}`}
                       >

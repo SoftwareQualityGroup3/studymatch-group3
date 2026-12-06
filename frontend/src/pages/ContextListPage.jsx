@@ -30,15 +30,17 @@ function ContextListPage() {
     <section>
       <h2>Contextos</h2>
 
-      <Link to="/contexts/new">Novo contexto</Link>
+      <div className="actions">
+        <Link className="button" to="/contexts/new">Novo contexto</Link>
+      </div>
 
-      {created && <p role="status">Contexto "{created}" criado.</p>}
+      {created && <p role="status" className="alert alert--success">Contexto "{created}" criado.</p>}
 
-      {loading && <p>A carregar...</p>}
+      {loading && <p className="muted">A carregar...</p>}
 
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert" className="alert alert--danger">{error}</p>}
 
-      {!loading && !error && contexts.length === 0 && <p>Ainda não tem nenhum contexto.</p>}
+      {!loading && !error && contexts.length === 0 && <p className="alert">Ainda não tem nenhum contexto.</p>}
 
       {!loading && !error && contexts.length > 0 && (
         <table>

@@ -165,7 +165,7 @@ function LevelTestPage() {
   if (!validCompetency) {
     return (
       <section>
-        <p role="alert">Teste não encontrado.</p>
+        <p role="alert" className="alert alert--danger">Teste não encontrado.</p>
         <Link to={`/students/${id}`}>Voltar ao perfil</Link>
       </section>
     )
@@ -177,32 +177,36 @@ function LevelTestPage() {
     <section>
       <h2>Teste de nível: {label}</h2>
 
-      {screen.phase === 'loading' && <p>A carregar...</p>}
+      {screen.phase === 'loading' && <p className="muted">A carregar...</p>}
 
       {screen.phase === 'error' && (
         <>
-          <p role="alert">{screen.message}</p>
+          <p role="alert" className="alert alert--danger">{screen.message}</p>
           <Link to={`/students/${id}`}>Voltar ao perfil</Link>
         </>
       )}
 
       {screen.phase === 'intro' && (
         <>
-          <p>
-            Este teste tem {info.items} {competency === 'PROGRAMMING' ? 'problemas' : 'perguntas'} e cada uma tem
-            um tempo limite de {formatDuration(info.secondsPerItem)}. O tempo é medido pelo servidor e conta
-            desde que a pergunta aparece.
-          </p>
-          <p>
-            Não pode voltar atrás: depois de responder a uma pergunta não a pode mudar. Uma pergunta sem resposta
-            no tempo certo fica em branco. Só pode fazer este teste uma vez.
-          </p>
-          {competency === 'MATHEMATICS' && <p>Resolva no papel.</p>}
+          <div className="card">
+            <p>
+              Este teste tem {info.items} {competency === 'PROGRAMMING' ? 'problemas' : 'perguntas'} e cada uma tem
+              um tempo limite de {formatDuration(info.secondsPerItem)}. O tempo é medido pelo servidor e conta
+              desde que a pergunta aparece.
+            </p>
+            <p>
+              Não pode voltar atrás: depois de responder a uma pergunta não a pode mudar. Uma pergunta sem resposta
+              no tempo certo fica em branco. Só pode fazer este teste uma vez.
+            </p>
+            {competency === 'MATHEMATICS' && <p>Resolva no papel.</p>}
+          </div>
 
-          <button type="button" disabled={busy} onClick={handleStart}>
-            {busy ? 'A começar...' : 'Começar o teste'}
-          </button>{' '}
-          <Link to={`/students/${id}`}>Voltar ao perfil</Link>
+          <div className="actions">
+            <button type="button" disabled={busy} onClick={handleStart}>
+              {busy ? 'A começar...' : 'Começar o teste'}
+            </button>
+            <Link to={`/students/${id}`}>Voltar ao perfil</Link>
+          </div>
         </>
       )}
 
@@ -214,13 +218,13 @@ function LevelTestPage() {
           <progress aria-label="Progresso do teste" max={item.totalItems} value={item.position} />
 
           {!screen.submission && remaining !== null && (
-            <p role="timer">
+            <p role="timer" className="timer">
               Tempo restante: {formatClock(remaining)}
               {expired && ' — tempo esgotado, a passar à seguinte...'}
             </p>
           )}
 
-          {competency === 'MATHEMATICS' && <p>Resolva no papel.</p>}
+          {competency === 'MATHEMATICS' && <p className="alert">Resolva no papel.</p>}
 
           {screen.submission && (
             <SubmissionResult submission={screen.submission} onContinue={handleContinue} />
@@ -249,13 +253,17 @@ function LevelTestPage() {
 
       {screen.phase === 'result' && (
         <>
-          <p>Teste terminado.</p>
-          <p>Resultado: {formatScore(screen.session.score)}</p>
-          <Link to={`/students/${id}`}>Voltar ao perfil</Link>
+          <div className="card">
+            <p>Teste terminado.</p>
+            <p>Resultado: {formatScore(screen.session.score)}</p>
+          </div>
+          <div className="actions">
+            <Link to={`/students/${id}`}>Voltar ao perfil</Link>
+          </div>
         </>
       )}
 
-      {actionError && <p role="alert">{actionError}</p>}
+      {actionError && <p role="alert" className="alert alert--danger">{actionError}</p>}
     </section>
   )
 }
@@ -266,7 +274,7 @@ function SubmissionResult({ submission, onContinue }) {
   const last = submission.session.status === 'FINISHED'
 
   return (
-    <div>
+    <div className="card">
       {submission.expired ? (
         <p>O tempo acabou antes de o código chegar: não foi avaliado.</p>
       ) : (
@@ -277,7 +285,7 @@ function SubmissionResult({ submission, onContinue }) {
 
       {submission.compilationError && (
         <>
-          <p role="alert">O código não compilou:</p>
+          <p role="alert" className="alert alert--danger">O código não compilou:</p>
           <pre>{submission.compilationError}</pre>
         </>
       )}

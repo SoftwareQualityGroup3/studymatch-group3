@@ -46,6 +46,7 @@ describe('componentes do design system', () => {
 
     expect(screen.getByRole('heading', { name: 'Grupo 1' })).toBeTruthy()
     expect(screen.getByText('Score: 72/100')).toBeTruthy()
+    expect(screen.getByRole('img', { name: /Nível médio do grupo 1/ })).toBeTruthy()
     expect(screen.getByText('Ana')).toBeTruthy()
     expect(screen.getByText('Teste de nível')).toBeTruthy()
     expect(screen.getByText('Sem evidência de competências — acolhido neste grupo.')).toBeTruthy()

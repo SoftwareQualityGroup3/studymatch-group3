@@ -91,10 +91,12 @@ describe('GroupGenerationPage', () => {
 
     expect(await screen.findByText('Grupo 1')).toBeTruthy()
     expect(screen.getByText(/Ana → Rui · Bases de dados · \+6/)).toBeTruthy()
-    expect(screen.getByText(/Bases de dados: 16\/20; origem: Notas; confiança: 90%/)).toBeTruthy()
+    expect(screen.getByText(/Bases de dados: 16\/20; origem:/)).toBeTruthy()
+    expect(screen.getByText('Notas')).toBeTruthy()
+    expect(screen.getByText(/confiança: 90%/)).toBeTruthy()
     expect(screen.getByText('Equilíbrio: 0,75')).toBeTruthy()
     expect(screen.getByText('Todos ensinam e aprendem.')).toBeTruthy()
-    expect(screen.getByText(/Bases de dados: Verde/)).toBeTruthy()
+    expect(screen.getByText(/Verde — 2 ou mais membros fortes/)).toBeTruthy()
   })
 
   it('mostra o estado amarelo e o vermelho com cor e texto', async () => {
@@ -108,8 +110,8 @@ describe('GroupGenerationPage', () => {
 
     renderPage()
 
-    const yellow = await screen.findByText(/Matemática: Amarelo — 1 membro forte/)
-    const red = screen.getByText(/Programação: Vermelho — nenhum membro forte/)
+    const yellow = await screen.findByText(/Amarelo — 1 membro forte/)
+    const red = screen.getByText(/Vermelho — nenhum membro forte/)
     expect(yellow.textContent).toContain('🟡')
     expect(red.textContent).toContain('🔴')
   })
