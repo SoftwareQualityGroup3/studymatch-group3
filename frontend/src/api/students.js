@@ -1,3 +1,5 @@
+import { apiFetch } from './http'
+
 // o vite faz proxy de /api para o backend (ver vite.config.js)
 const STUDENTS_URL = '/api/students'
 
@@ -17,6 +19,8 @@ function defaultMessage(status) {
   switch (status) {
     case 400:
       return 'Os dados enviados não são válidos. Corrija os campos assinalados.'
+    case 403:
+      return 'Não tem permissão para esta operação.'
     case 404:
       return 'Estudante não encontrado.'
     case 409:
@@ -40,7 +44,7 @@ async function readBody(response) {
 async function request(url, options) {
   let response
   try {
-    response = await fetch(url, options)
+    response = await apiFetch(url, options)
   } catch {
     // o fetch só falha assim quando nem chegou a haver resposta
     // (backend desligado, sem rede...), por isso o estado fica a 0
@@ -60,6 +64,16 @@ async function request(url, options) {
   return body
 }
 
+// o id tem de ser um número inteiro positivo: qualquer outra coisa nem chega a ir ao servidor
+// assim o que vem da barra de endereço nunca entra no caminho do pedido tal como foi escrito
+function validId(id) {
+  const number = Number(id)
+  if (!Number.isInteger(number) || number < 1) {
+    throw new ApiError(404, 'Estudante não encontrado.')
+  }
+  return number
+}
+
 // opções dos pedidos que enviam dados em json (post e put)
 function jsonOptions(method, data) {
   return {
@@ -70,13 +84,15 @@ function jsonOptions(method, data) {
 }
 
 // get /api/students
-export function listStudents() {
-  return request(STUDENTS_URL)
+// com texto filtra no backend por nome ou número (get /api/students?q=...)
+export function listStudents(query) {
+  const text = query?.trim()
+  return request(text ? `${STUDENTS_URL}?${new URLSearchParams({ q: text })}` : STUDENTS_URL)
 }
 
 // get /api/students/{id}
 export function getStudent(id) {
-  return request(`${STUDENTS_URL}/${id}`)
+  return request(`${STUDENTS_URL}/${validId(id)}`)
 }
 
 // post /api/students (responde 201 com o estudante criado)
@@ -86,15 +102,15 @@ export function createStudent(data) {
 
 // put /api/students/{id}
 export function updateStudent(id, data) {
-  return request(`${STUDENTS_URL}/${id}`, jsonOptions('PUT', data))
+  return request(`${STUDENTS_URL}/${validId(id)}`, jsonOptions('PUT', data))
 }
 
 // put /api/students/{id}/self-assessment (responde 200 com as notas guardadas)
 export function saveSelfAssessment(id, data) {
-  return request(`${STUDENTS_URL}/${id}/self-assessment`, jsonOptions('PUT', data))
+  return request(`${STUDENTS_URL}/${validId(id)}/self-assessment`, jsonOptions('PUT', data))
 }
 
 // get /api/students/{id}/profile (responde 200 com o perfil calculado na hora)
 export function getStudentProfile(id) {
-  return request(`${STUDENTS_URL}/${id}/profile`)
+  return request(`${STUDENTS_URL}/${validId(id)}/profile`)
 }

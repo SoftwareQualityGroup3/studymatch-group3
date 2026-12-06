@@ -38,6 +38,15 @@ describe('api de estudantes', () => {
     expect(students).toEqual([{ id: 1 }])
   })
 
+  it('pesquisa estudantes por texto com o parâmetro q', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(mockResponse(200, [{ id: 2 }]))
+    vi.stubGlobal('fetch', fetchMock)
+
+    await listStudents('  ana silva ')
+
+    expect(fetchMock).toHaveBeenCalledWith('/api/students?q=ana+silva', undefined)
+  })
+
   it('obtém um estudante pelo id', async () => {
     const fetchMock = vi.fn().mockResolvedValue(mockResponse(200, { id: 4 }))
     vi.stubGlobal('fetch', fetchMock)

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { listStudents } from '../api/students'
+import { canManageStudents, currentUser } from '../auth/permissions'
 
 function StudentListPage() {
   // estudantes que vêm do backend
@@ -30,8 +31,8 @@ function StudentListPage() {
     <section>
       <h2>Estudantes</h2>
 
-      {/* leva ao formulário de criar */}
-      <Link to="/students/new">Novo estudante</Link>
+      {/* leva ao formulário de criar; só os Serviços Académicos criam estudantes */}
+      {canManageStudents(currentUser()) && <Link to="/students/new">Novo estudante</Link>}
 
       {/* só aparece enquanto espera pela resposta */}
       {loading && <p>A carregar...</p>}

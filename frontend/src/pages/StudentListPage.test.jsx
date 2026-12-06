@@ -3,6 +3,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import StudentListPage from './StudentListPage'
 import { listStudents } from '../api/students'
+import { clearSession, saveSession } from '../auth/session'
 
 vi.mock('../api/students', () => ({
   listStudents: vi.fn(),
@@ -10,6 +11,7 @@ vi.mock('../api/students', () => ({
 
 afterEach(() => {
   cleanup()
+  clearSession()
 })
 
 function renderPage() {
@@ -23,6 +25,11 @@ function renderPage() {
 describe('StudentListPage', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    // por omissão os testes correm como Serviços Académicos, que veem todos os controlos
+    saveSession({
+      token: 'abc',
+      user: { id: 1, username: 'admin', role: 'SERVICOS_ACADEMICOS', studentId: null },
+    })
   })
 
   it('apresenta os estudantes numa tabela com ligação para o detalhe', async () => {

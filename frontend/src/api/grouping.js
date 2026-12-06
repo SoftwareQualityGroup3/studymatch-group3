@@ -1,10 +1,12 @@
+import { apiFetch } from './http'
 import { ApiError } from './students'
 
 async function request(url, options) {
   let response
 
   try {
-    response = await fetch(url, options)
+    // apiFetch em vez de fetch: junta as credenciais da sessão e trata o 401 (volta ao login)
+    response = await apiFetch(url, options)
   } catch {
     throw new ApiError(0, 'Não foi possível contactar o servidor.')
   }
