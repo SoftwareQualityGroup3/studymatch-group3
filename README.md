@@ -152,7 +152,7 @@ $env:DB_NAME = "studymatch"
 O `clean verify` descarrega as dependências, compila, executa os testes unitários (JUnit 5) e produz o artefacto. Termina com `BUILD SUCCESS` e gera:
 
 ```text
-backend/target/studymatch-backend-0.0.1-SNAPSHOT.jar
+backend/target/studymatch-backend-1.0.0.jar
 ```
 
 ### Passo 5: Correr o backend (terminal 1)
@@ -181,7 +181,7 @@ Se mudaste o `ADMIN_USERNAME`, usa o teu valor em vez de `admin`.
 Em alternativa, é possível arrancar o artefacto gerado no passo 4, a partir da pasta `backend/`:
 
 ```bash
-java -jar target/studymatch-backend-0.0.1-SNAPSHOT.jar
+java -jar target/studymatch-backend-1.0.0.jar
 ```
 
 ### Passo 6: Correr o frontend (terminal 2)

@@ -90,7 +90,7 @@ $env:DB_NAME = "studymatch"
 O comando resolve as dependências, compila, executa os testes unitários (JUnit 5) e produz o artefacto:
 
 ```text
-backend/target/studymatch-backend-0.0.1-SNAPSHOT.jar
+backend/target/studymatch-backend-1.0.0.jar
 ```
 
 Só o `StudyMatchApplicationTest` precisa de MySQL; os restantes testes do backend são unitários e correm sem base de dados.
@@ -109,7 +109,7 @@ No primeiro arranque, o Flyway aplica as migrações `V1` a `V11` (estudantes, u
 Alternativa, usando o artefacto do passo 4 (a partir de `backend/`):
 
 ```bash
-java -jar target/studymatch-backend-0.0.1-SNAPSHOT.jar
+java -jar target/studymatch-backend-1.0.0.jar
 ```
 
 Verificar:
