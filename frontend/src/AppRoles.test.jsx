@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
@@ -41,7 +41,9 @@ function renderAs(user, path = '/') {
 
 // nomes das ligações que estão no menu
 function menuLinks() {
-  return screen.getAllByRole('link').map((link) => link.textContent)
+  // só os links do menu principal (o link para saltar o menu não conta)
+  const menu = screen.getByRole('navigation', { name: 'Menu principal' })
+  return within(menu).getAllByRole('link').map((link) => link.textContent)
 }
 
 describe('rotas e menus por papel', () => {

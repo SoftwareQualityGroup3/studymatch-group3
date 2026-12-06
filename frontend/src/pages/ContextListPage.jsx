@@ -36,7 +36,7 @@ function ContextListPage() {
 
       {created && <p role="status" className="alert alert--success">Contexto "{created}" criado.</p>}
 
-      {loading && <p className="muted">A carregar...</p>}
+      {loading && <p role="status" className="muted">A carregar...</p>}
 
       {error && <p role="alert" className="alert alert--danger">{error}</p>}
 

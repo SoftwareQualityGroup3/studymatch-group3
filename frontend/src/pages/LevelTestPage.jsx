@@ -18,6 +18,18 @@ import useCountdown from '../levelTests/useCountdown'
 // o servidor ainda aceita a resposta durante uns segundos de tolerância
 const EXPIRY_CHECK_MS = 3000
 
+// aviso do tempo para leitores de ecrã: o cronómetro muda todos os segundos e não pode ser
+// lido sempre, por isso só se anuncia quando faltam 60, 30 e 10 segundos e quando acaba
+// (a frase só muda nesses momentos, por isso só aí é lida) (WCAG 4.1.3)
+function timeWarning(remaining, expired) {
+  if (expired) return 'Tempo esgotado.'
+  if (remaining === null) return ''
+  if (remaining <= 10) return 'Restam 10 segundos.'
+  if (remaining <= 30) return 'Restam 30 segundos.'
+  if (remaining <= 60) return 'Restam 60 segundos.'
+  return ''
+}
+
 // em que ecrã está, a partir do estado da sessão que o backend devolve
 // um teste terminado não tem item atual
 function screenFor(session) {
@@ -177,7 +189,7 @@ function LevelTestPage() {
     <section>
       <h2>Teste de nível: {label}</h2>
 
-      {screen.phase === 'loading' && <p className="muted">A carregar...</p>}
+      {screen.phase === 'loading' && <p role="status" className="muted">A carregar...</p>}
 
       {screen.phase === 'error' && (
         <>
@@ -222,6 +234,12 @@ function LevelTestPage() {
               Tempo restante: {formatClock(remaining)}
               {expired && ' — tempo esgotado, a passar à seguinte...'}
             </p>
+          )}
+
+          {!screen.submission && remaining !== null && (
+            <div className="sr-only" aria-live="polite" aria-atomic="true">
+              {timeWarning(remaining, expired)}
+            </div>
           )}
 
           {competency === 'MATHEMATICS' && <p className="alert">Resolva no papel.</p>}

@@ -39,7 +39,7 @@ function StudentListPage() {
       )}
 
       {/* só aparece enquanto espera pela resposta */}
-      {loading && <p className="muted">A carregar...</p>}
+      {loading && <p role="status" className="muted">A carregar...</p>}
 
       {/* só aparece se o pedido falhou */}
       {error && <p role="alert" className="alert alert--danger">{error}</p>}

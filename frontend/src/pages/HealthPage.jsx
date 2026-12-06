@@ -32,7 +32,7 @@ function HealthPage() {
       <h2>Estado do sistema</h2>
 
       {/* só aparece enquanto espera pela resposta */}
-      {loading && <p className="muted">A carregar...</p>}
+      {loading && <p role="status" className="muted">A carregar...</p>}
 
       {/* só aparece se o pedido falhou */}
       {error && <p className="alert alert--danger">Não foi possível obter o estado da aplicação.</p>}

@@ -24,7 +24,7 @@ function StudentDetailPage() {
       {canListStudents(user) && <Link to="/students">Voltar à lista</Link>}
 
       {/* só aparece enquanto espera pela resposta */}
-      {loading && <p className="muted">A carregar...</p>}
+      {loading && <p role="status" className="muted">A carregar...</p>}
 
       {success && <p role="status" className="alert alert--success">{success}</p>}
 

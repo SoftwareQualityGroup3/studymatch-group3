@@ -107,7 +107,7 @@ function ProfileSection({ studentId, canTakeTests = false }) {
       <h3>Perfil</h3>
 
       {/* só aparece enquanto espera pela resposta */}
-      {loading && <p className="muted">A carregar...</p>}
+      {loading && <p role="status" className="muted">A carregar...</p>}
 
       {/* só aparece se não conseguiu carregar o perfil */}
       {!loading && result.error && <p role="alert" className="alert alert--danger">{result.error}</p>}

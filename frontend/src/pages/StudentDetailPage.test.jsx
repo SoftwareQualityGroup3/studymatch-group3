@@ -200,6 +200,8 @@ describe('StudentDetailPage', () => {
       </MemoryRouter>,
     )
 
-    expect((await screen.findByRole('status')).textContent).toBe('Alterações guardadas.')
+    // o texto de sucesso é uma zona de estado, lida pelo leitor de ecrã
+    const message = await screen.findByText('Alterações guardadas.')
+    expect(message.getAttribute('role')).toBe('status')
   })
 })

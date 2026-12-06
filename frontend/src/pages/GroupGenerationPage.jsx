@@ -114,7 +114,7 @@ function GroupGenerationPage() {
         </button>
       </div>
 
-      {loading && <p className="muted">A carregar o histórico…</p>}
+      {loading && <p role="status" className="muted">A carregar o histórico…</p>}
       {error && <p role="alert" className="alert alert--danger">{error}</p>}
 
       {!loading && generations.length === 0 && !error && (
@@ -134,7 +134,7 @@ function GroupGenerationPage() {
         </label>
       )}
 
-      {loadingGeneration && <p className="muted">A carregar os grupos…</p>}
+      {loadingGeneration && <p role="status" className="muted">A carregar os grupos…</p>}
 
       <div className="stack">
         {generation?.groups?.map((group) => (

@@ -206,6 +206,32 @@ describe('LevelTestPage: pergunta de escolha', () => {
     expect(screen.getByRole('timer').textContent).toContain('01:25')
   })
 
+  it('avisa o leitor de ecrã só quando faltam 60, 30 e 10 segundos e quando o tempo acaba', async () => {
+    await openQuestion()
+    const live = () => document.querySelector('[aria-live="polite"]').textContent
+
+    // com 90 segundos ainda não diz nada
+    expect(live()).toBe('')
+
+    await advance(30_000)
+    expect(live()).toBe('Restam 60 segundos.')
+
+    await advance(30_000)
+    expect(live()).toBe('Restam 30 segundos.')
+
+    await advance(20_000)
+    expect(live()).toBe('Restam 10 segundos.')
+
+    await advance(10_000)
+    expect(live()).toBe('Tempo esgotado.')
+  })
+
+  it('o cronómetro em si não é lido a cada segundo', async () => {
+    await openQuestion()
+
+    expect(screen.getByRole('timer').closest('[aria-live="polite"]')).toBeNull()
+  })
+
   it('não tem botão nem ligação para voltar atrás durante o teste', async () => {
     await openQuestion()
 
@@ -378,7 +404,7 @@ describe('LevelTestPage: Programação', () => {
     expect(screen.getByText('Soma dois inteiros.')).toBeTruthy()
     expect(screen.getByText('Devolve a soma.')).toBeTruthy()
     expect(screen.getByText('int soma(int a, int b)')).toBeTruthy()
-    expect(screen.getByText('Exemplos')).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'Exemplos', level: 3 })).toBeTruthy()
     expect(screen.getAllByRole('listitem')).toHaveLength(2)
     const editor = screen.getByLabelText('O seu código')
     expect(editor.tagName).toBe('TEXTAREA')

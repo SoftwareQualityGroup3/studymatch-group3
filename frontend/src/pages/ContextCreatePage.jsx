@@ -127,7 +127,7 @@ function ContextCreatePage() {
           <input value={name} onChange={(event) => setName(event.target.value)} maxLength={150} required />
         </label>
 
-        {loading && <p className="muted">A carregar...</p>}
+        {loading && <p role="status" className="muted">A carregar...</p>}
 
         {loadError && <p role="alert" className="alert alert--danger">{loadError}</p>}
 
