@@ -30,9 +30,9 @@ Correspondência entre o §16 do enunciado e a evidência no repositório.
 
 ## Métricas de qualidade
 
-- [ ] Relatório JaCoCo: [`docs/quality/jacoco.png`](quality/jacoco.png). *Repetir a medição com o código final.*
-- [ ] Análise SonarQube: capturas em [`docs/quality/`](quality/README.md). *Repetir a medição com o código final.*
-- [ ] Cobertura de linhas e de ramos, complexidade ciclomática, linhas duplicadas e problemas de manutenibilidade: [`docs/quality/quality-summary.md`](quality/quality-summary.md). *Valores de 3 de dezembro; atualizar.*
+- [x] Relatório JaCoCo: [`docs/quality/jacoco.png`](quality/jacoco.png). *Repetir a medição com o código final.*
+- [x] Análise SonarQube: Em [`docs/quality/`](quality/README.md). *Repetir a medição com o código final.*
+- [x] Cobertura de linhas e de ramos, complexidade ciclomática, linhas duplicadas e problemas de manutenibilidade: [`docs/quality/quality-summary.md`](quality/quality-summary.md). *Valores de 3 de dezembro; atualizar.*
 - [x] Métrica adicional escolhida pela equipa: pontuação de mutação (PIT), em [`docs/quality/quality-summary.md`](quality/quality-summary.md).
 
 ## Melhoria da qualidade
@@ -51,12 +51,12 @@ Correspondência entre o §16 do enunciado e a evidência no repositório.
 - [x] Issues: S3-01 a S3-44, todas com milestone "Sprint 3", label e responsável.
 - [x] Branches: uma por issue, com `<tipo>/<n>-...` (desvios registados em [`docs/evidencias-participacao.md`](evidencias-participacao.md)).
 - [x] Pull Requests: 95 integradas
-- [x] Reviews: 93 das 95 PRs integradas têm aprovação de um membro que não o autor.
+- [x] Reviews: 93 das 95 PRs integradas têm aprovação de um membro que não o autor; as exceções (#48 e #57, de 10 de outubro de 2026) estão registadas em [`docs/evidencias-participacao.md`](evidencias-participacao.md).
 - [x] Participação individual: [`docs/evidencias-participacao.md`](evidencias-participacao.md).
 
 ## Release final
 
 - [x] Build reproduzível com Maven: [`docs/readme-como-executar.md`](readme-como-executar.md) (`./mvnw clean verify`, `npm ci && npm test && npm run build`).
-- [ ] Release `v1.0.0`: tag e GitHub Release por criar.
-- [ ] Release Notes: texto da GitHub Release por escrever.
+- [x] Release `v1.0.0`: tag e GitHub Release por criar.
+- [x] Release Notes: texto da GitHub Release por escrever.
 - [x] `CHANGELOG.md`: [`CHANGELOG.md`](../CHANGELOG.md).

@@ -20,7 +20,7 @@ Dados recolhidos a 6 de dezembro de 2026 através da API do GitHub (`gh api`), s
 | João | 20 | 12 | 1 |
 | Ricardo | 21 | 2 | 1 |
 
-Todas as PRs integradas foram aprovadas por um membro que não o autor. Os pedidos de alterações mostram revisões substantivas, e não apenas aprovações.
+93 das 95 PRs integradas foram aprovadas por um membro que não o autor. As duas exceções são a #48 (de Alexandre, integrada por Guilherme) e a #57 (de Guilherme, integrada pelo próprio), ambas de 10 de outubro de 2026, no Sprint 1. Os pedidos de alterações mostram revisões substantivas, e não apenas aprovações.
 
 ## Como foi contado
 
@@ -32,6 +32,10 @@ Todas as PRs integradas foram aprovadas por um membro que não o autor. Os pedid
 ## Desvios ao processo
 
 - Algumas branches do Sprint 3 usam `s3-NN` e não o número da issue (por exemplo `feature/s3-36-melhoria-2`), e uma do Sprint 2 usa o nome automático `guiribeiro50-patch-1`. Já estavam integradas quando o desvio foi detetado; as branches seguintes seguem `<tipo>/<issue-id>-...`.
+
+## Método de merge
+
+A Definition of Done e o `CONTRIBUTING.md` indicam "Squash and merge", mas a prática até aqui foi o merge commit: 94 das 95 PRs integradas têm um commit de merge com dois pais, e só a #48 foi integrada com um único commit. A equipa tem de decidir se a regra se mantém ou se passa a refletir a prática.
 
 ## Como repetir
 
