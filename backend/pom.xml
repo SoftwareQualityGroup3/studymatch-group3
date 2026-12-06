@@ -13,7 +13,7 @@
 
     <groupId>pt.studymatch</groupId>
     <artifactId>studymatch-backend</artifactId>
-    <version>0.0.1-SNAPSHOT</version>
+    <version>1.0.0</version>
     <name>studymatch-backend</name>
     <description>StudyMatch backend</description>
 
