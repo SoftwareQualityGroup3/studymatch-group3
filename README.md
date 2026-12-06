@@ -15,16 +15,17 @@ Principais áreas funcionais:
 - **Estratégia de Cold Start** (`docs/use-cases/cold-start.md`)
 - **Contexto de Agrupamento** (`docs/use-cases/contexto-agrupamento.md`)
 
-### Âmbito do Sprint 2 (Student Profile & Cold Start)
+### Âmbito do Sprint 3 (Papéis, Testes de Nível e Formação de Grupos)
 
-O Sprint 2 entrega uma fatia vertical funcional **Frontend → API → Lógica de negócio → Persistência**:
+O Sprint 3 acrescenta, sobre a fatia vertical do Sprint 2 (**Frontend → API → Lógica de negócio → Persistência**), o seguinte:
 
-- **Estudantes:** criar, listar, consultar e atualizar, com pesquisa por texto (`q`) e filtro por curso (`course`) na API.
-- **Histórico académico:** resultados por unidade curricular, com ano letivo e semestre.
-- **Perfil de competências:** calculado a partir das notas, com pontuação (0–20), número de evidências e origem.
-- **Cold start:** autoavaliação de 1 a 5 por competência, cuja influência diminui à medida que surgem notas.
+- **Autenticação e papéis:** a API exige autenticação (HTTP Basic, palavras-passe com BCrypt) em tudo menos em `GET /api/health`. Há três papéis, **Estudante**, **Docente** e **Serviços Académicos**, com regras de acesso por endpoint (ADR-006). O primeiro utilizador de Serviços Académicos nasce das variáveis `ADMIN_USERNAME` e `ADMIN_PASSWORD`, e é ele que cria os restantes. O frontend tem login, logout e menus por papel.
+- **Testes de nível (cold start):** o estudante faz testes de Matemática, Bases de Dados, Engenharia de Software e Programação. O perfil passa a combinar as notas e o resultado do teste, com um valor de confiança (ADR-004). A autoavaliação de 1 a 5 saiu do ecrã do estudante. O teste de Programação corre o código num contentor Docker.
+- **Contextos de agrupamento:** o docente cria contextos e escolhe os estudantes que participam.
+- **Formação de grupos:** a geração de grupos de 4 ou 5 estudantes usa a estratégia "Troca Justa e Resiliência" (ADR-005) e guarda cada geração, com a explicação de cada grupo (score, mapa de ajuda, resiliência e razões). O estudante vê os seus grupos.
+- **Qualidade, segurança e desempenho:** dataset de demonstração (perfil `demo`), testes manuais de segurança, análise do ZAP, teste de carga com JMeter e métricas de qualidade (JaCoCo, PIT e SonarQube). Ver a secção 8.
 
-A formação automática de grupos está fora do âmbito deste sprint. As decisões de design (modelo, fórmula do perfil, cold start) estão em [`docs/decisoes-sprint2.md`](docs/decisoes-sprint2.md).
+As decisões do Sprint 3 estão em [`docs/decisoes-sprint3.md`](docs/decisoes-sprint3.md); as do Sprint 2 (modelo, fórmula do perfil, cold start) em [`docs/decisoes-sprint2.md`](docs/decisoes-sprint2.md).
 
 ---
 
@@ -39,8 +40,9 @@ A formação automática de grupos está fora do âmbito deste sprint. As decis�
 
 ## 3. Stack Tecnológica
 
-- **Backend:** Java 21, Spring Boot 4.1.1 (Web, Data JPA, Validation), Flyway, MySQL 8.4 LTS, build com Maven Wrapper
-- **Frontend:** React, Vite, Vitest (`frontend/`)
+- **Backend:** Java 21, Spring Boot 4.1.1 (Web, Data JPA, Validation, Security), Flyway, MySQL 8.4 LTS, build com Maven Wrapper
+- **Frontend:** React, React Router, Vite, Vitest (`frontend/`)
+- **Executor de código:** imagem Docker `studymatch-executor` (`executor/`), só para o teste de Programação
 - **Base de Dados:** MySQL local, com duas bases: `studymatch` (desenvolvimento) e `studymatch_test` (testes)
 - **Testes:** JUnit 5, Mockito e MockMvc no backend; Vitest e React Testing Library no frontend
 
@@ -62,7 +64,7 @@ O **Docker** só é necessário para o teste de Programação, que corre o códi
 docker build -t studymatch-executor executor
 ```
 
-Se o backend arrancar a partir de um IDE e não encontrar o comando `docker`, indica o caminho completo em `studymatch.executor.docker-command` (por omissão é `docker`). A segurança do executor está descrita em [`docs/security/code-runner.md`](docs/security/code-runner.md).
+O `clean verify` do backend não precisa do Docker. Se o backend arrancar a partir de um IDE e não encontrar o comando `docker`, indica o caminho completo em `studymatch.executor.docker-command` (por omissão é `docker`). A segurança do executor está descrita em [`docs/security/code-runner.md`](docs/security/code-runner.md).
 
 ---
 
@@ -98,7 +100,12 @@ Na raiz do projeto:
 cp .env.example .env
 ```
 
-Editar o `.env` e trocar `DB_PASSWORD` pela password do passo 1. Os restantes valores já estão certos para a configuração acima.
+Editar o `.env` e definir:
+
+- `DB_PASSWORD`: a password do passo 1;
+- `ADMIN_USERNAME` e `ADMIN_PASSWORD`: o utilizador inicial de Serviços Académicos. É criado no arranque do backend se ainda não existir nenhum utilizador desse papel; sem estas duas variáveis não há ninguém que consiga entrar e criar utilizadores (o backend regista um aviso). Trocar `ADMIN_PASSWORD` por uma password à escolha.
+
+Os restantes valores (`DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`) já estão certos para a configuração acima.
 
 ### Passo 3: Carregar as variáveis no terminal
 
@@ -157,13 +164,19 @@ cd backend
 ./mvnw spring-boot:run          # Windows: .\mvnw.cmd spring-boot:run
 ```
 
-No primeiro arranque o Flyway cria as tabelas e carrega as unidades curriculares (migrações `V1` a `V5`). O backend fica em `http://localhost:8080`. Para confirmar:
+No primeiro arranque o Flyway cria as tabelas e carrega as unidades curriculares (migrações `V1` a `V11`). O backend fica em `http://localhost:8080`. Para confirmar:
 
 ```bash
 curl -i http://localhost:8080/api/health
 ```
 
-Resposta esperada (`200`): `{ "status": "UP", "database": "UP" }`.
+Resposta esperada (`200`): `{ "status": "UP", "database": "UP" }`. O `health` é o único endpoint público; os outros respondem `401` sem credenciais. Para confirmar o utilizador inicial (trocar `<password>` pelo `ADMIN_PASSWORD`):
+
+```bash
+curl -u admin:<password> http://localhost:8080/api/me
+```
+
+Se mudaste o `ADMIN_USERNAME`, usa o teu valor em vez de `admin`.
 
 Em alternativa, é possível arrancar o artefacto gerado no passo 4, a partir da pasta `backend/`:
 
@@ -180,6 +193,8 @@ npm run dev
 ```
 
 Abrir <http://localhost:5173>. O Vite reencaminha os pedidos `/api` para `localhost:8080`, por isso o backend tem de estar a correr.
+
+A aplicação abre no ecrã de **Entrar**. Entrar com o utilizador inicial (`ADMIN_USERNAME` e `ADMIN_PASSWORD`, papel Serviços Académicos): o menu mostra "Estudantes" e "Novo utilizador". Os Serviços Académicos criam daí os utilizadores Docente e Estudante; cada papel vê um menu diferente. A sessão fica só no `sessionStorage` do separador e desaparece ao fechá-lo.
 
 ### Passo 7: Testar e compilar o frontend
 
@@ -241,6 +256,8 @@ Para confirmar, com o backend a correr:
 curl -u demo.docente1:StudyMatchDemo1 http://localhost:8080/api/me
 ```
 
+No frontend, entrar com um destes utilizadores. Por exemplo, com `demo.docente1` o menu tem "Contextos": abrir o contexto "Demo - turma completa (Docente 1)", ir a "Gerar grupos" e gerar os grupos (23 estudantes dão 5, 5, 5, 4 e 4). Com `demo001` o estudante vê o seu perfil, os testes de nível (o de Programação precisa do Docker, ver a secção 4) e "Os meus grupos". Os cenários completos estão em [`docs/readme-como-executar.md`](docs/readme-como-executar.md).
+
 > A palavra-passe de demonstração é pública: usar este perfil só em desenvolvimento, nunca em produção.
 
 ---
@@ -253,6 +270,7 @@ curl -u demo.docente1:StudyMatchDemo1 http://localhost:8080/api/me
 | Correr o backend | `backend/` | `./mvnw spring-boot:run` |
 | Instalar dependências do frontend | `frontend/` | `npm ci` |
 | Correr o frontend | `frontend/` | `npm run dev` |
+| Imagem do executor (teste de Programação, opcional) | raiz | `docker build -t studymatch-executor executor` |
 | Testes do frontend | `frontend/` | `npm test` |
 | Build do frontend | `frontend/` | `npm run build` |
 
@@ -271,6 +289,9 @@ No Windows, usar `.\mvnw.cmd` em vez de `./mvnw`.
 | `StudyMatchApplicationTest` falha com erro de ligação | MySQL parado ou variáveis em falta; este é o único teste que precisa de base de dados |
 | `Permission denied` ao correr `./mvnw` | Falta a permissão de execução: `chmod +x backend/mvnw` |
 | Frontend mostra erros ao carregar dados | Backend não está a correr |
+| Login recusado ("Utilizador ou palavra-passe incorretos") | Credenciais erradas, ou ainda não existe o utilizador (definir `ADMIN_USERNAME` e `ADMIN_PASSWORD` no `.env` antes de arrancar o backend, ou usar o perfil `demo`) |
+| Aviso "Não existe nenhum utilizador de Serviços Académicos" no arranque | `ADMIN_USERNAME` e `ADMIN_PASSWORD` por definir no terminal (passo 3) |
+| "Sem permissão" (`403`) | O papel do utilizador não pode usar aquela página (ver o ADR-006) |
 | O teste de Programação responde 503 | Docker parado ou imagem em falta (`docker build -t studymatch-executor executor`) |
 
 Mais detalhe em [`docs/readme-como-executar.md`](docs/readme-como-executar.md).
@@ -281,6 +302,11 @@ Mais detalhe em [`docs/readme-como-executar.md`](docs/readme-como-executar.md).
 
 - [`docs/readme-como-executar.md`](docs/readme-como-executar.md) — guia de execução detalhado
 - [`docs/database-setup.md`](docs/database-setup.md) — base de dados e variáveis de ambiente
-- [`docs/decisoes-sprint2.md`](docs/decisoes-sprint2.md) — decisões de design do Sprint 2
+- [`docs/decisoes-sprint2.md`](docs/decisoes-sprint2.md) e [`docs/decisoes-sprint3.md`](docs/decisoes-sprint3.md) — decisões de design dos Sprints 2 e 3
+- [`docs/decisions/`](docs/decisions/) — ADR-004 (cold start), ADR-005 (matching "Troca Justa e Resiliência") e ADR-006 (papéis e autenticação); estratégia em [`docs/matching-strategy.md`](docs/matching-strategy.md)
+- [`docs/security/`](docs/security/) — testes manuais de segurança, relatório do ZAP e segurança do executor de código
+- [`docs/performance/jmeter-report.md`](docs/performance/jmeter-report.md) e [`performance/README.md`](performance/README.md) — teste de carga com JMeter
+- [`docs/quality/`](docs/quality/) e [`docs/testing/`](docs/testing/) — métricas de qualidade, melhorias, estratégia de testes e registo de regressão
+- [`postman/`](postman/) — coleção Postman e ambiente local
 - [`docs/architecture.md`](docs/architecture.md) e [`docs/tech-stack.md`](docs/tech-stack.md) — arquitetura e stack
 - [`CONTRIBUTING.md`](CONTRIBUTING.md) e [`DevelopmentWorkflow.md`](DevelopmentWorkflow.md) — processo de trabalho (Issue → Branch → PR → Review → Merge)
