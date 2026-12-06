@@ -19,7 +19,7 @@ function ProgrammingQuestion({ item, disabled, onSubmitCode, onDontKnow }) {
 
       {programming?.examples?.length > 0 && (
         <>
-          <h4>Exemplos</h4>
+          <h3>Exemplos</h3>
           <ul>
             {programming.examples.map((example) => (
               <li key={`${example.input}->${example.output}`}>

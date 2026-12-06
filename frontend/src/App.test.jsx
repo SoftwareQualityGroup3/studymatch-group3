@@ -42,6 +42,23 @@ describe('App', () => {
     getHealth.mockResolvedValue({ status: 'UP', database: 'UP' })
   })
 
+  it('tem como primeiro elemento um link para saltar o menu e ir para o conteúdo', () => {
+    renderAt('/students')
+
+    const skip = screen.getByRole('link', { name: 'Saltar para o conteúdo' })
+    const links = screen.getAllByRole('link')
+
+    expect(links[0]).toBe(skip)
+    expect(skip.getAttribute('href')).toBe('#conteudo')
+    expect(screen.getByRole('main').getAttribute('id')).toBe('conteudo')
+  })
+
+  it('cada página tem o seu título no separador', () => {
+    renderAt('/health')
+
+    expect(document.title).toBe('Estado do sistema · StudyMatch')
+  })
+
   it('apresenta o nome StudyMatch', () => {
     renderAt('/students')
 

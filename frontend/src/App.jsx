@@ -3,6 +3,7 @@ import { AuthProvider, useAuth } from './auth/AuthContext'
 import RequireRole from './auth/RequireRole'
 import { menuFor, ROLE_LABELS, ROLES } from './auth/roles'
 import LevelTestsSection from './components/LevelTestsSection'
+import RouteAnnouncer, { MAIN_ID } from './components/RouteAnnouncer'
 import ContextCreatePage from './pages/ContextCreatePage'
 import ContextListPage from './pages/ContextListPage'
 import CreateUserPage from './pages/CreateUserPage'
@@ -103,9 +104,22 @@ function Header() {
 function AppContent() {
   return (
     <div className="app">
-      <Header />
+      {/* primeiro elemento da página: quem usa o teclado salta o menu e vai direto ao conteúdo (WCAG 2.4.1) */}
+      <a
+        className="skip-link"
+        href={`#${MAIN_ID}`}
+        onClick={(event) => {
+          event.preventDefault()
+          document.getElementById(MAIN_ID)?.focus()
+        }}
+      >
+        Saltar para o conteúdo
+      </a>
 
-      <main className="container app-main">
+      <Header />
+      <RouteAnnouncer />
+
+      <main id={MAIN_ID} tabIndex={-1} className="container app-main">
         <Routes>
         <Route path="/login" element={<LoginPage />} />
         <Route path="/" element={<RequireRole><HomeRedirect /></RequireRole>} />

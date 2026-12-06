@@ -397,3 +397,42 @@ label.field {
     text-align: right;
     font-variant-numeric: tabular-nums;
 }
+
+/* ---------- acessibilidade (S3-44) ---------- */
+
+/* texto só para leitores de ecrã (avisos de página e de tempo) */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* link para saltar o menu: escondido até receber o foco do teclado */
+.skip-link {
+    position: absolute;
+    left: var(--space-3);
+    top: var(--space-3);
+    z-index: 100;
+    padding: var(--space-2) var(--space-4);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-primary-contrast);
+    background: var(--color-primary);
+    border-radius: var(--radius-sm);
+    transform: translateY(-300%);
+}
+
+.skip-link:focus {
+    transform: translateY(0);
+    color: var(--color-primary-contrast);
+}
+
+/* a zona principal só recebe o foco por código (depois de mudar de página): não é um controlo */
+#conteudo:focus {
+    outline: none;
+}

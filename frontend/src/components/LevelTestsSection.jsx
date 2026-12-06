@@ -55,7 +55,7 @@ function LevelTestsSection({ studentId }) {
     <section data-testid="level-tests">
       <h3>Testes de nível</h3>
 
-      {loading && <p className="muted">A carregar...</p>}
+      {loading && <p role="status" className="muted">A carregar...</p>}
 
       {!loading && result.error && <p role="alert" className="alert alert--danger">{result.error}</p>}
 

@@ -45,7 +45,7 @@ function MyGroupsPage() {
     <section>
       <h2>Os meus grupos</h2>
 
-      {loading && <p className="muted">A carregar...</p>}
+      {loading && <p role="status" className="muted">A carregar...</p>}
 
       {error && <p role="alert" className="alert alert--danger">{error}</p>}
 

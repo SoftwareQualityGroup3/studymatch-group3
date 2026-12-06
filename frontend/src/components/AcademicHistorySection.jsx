@@ -120,7 +120,7 @@ function AcademicHistorySection({ studentId, onRecordCreated, canRegister = true
     <section>
       <h3>Histórico académico</h3>
 
-      {loading && <p className="muted">A carregar histórico...</p>}
+      {loading && <p role="status" className="muted">A carregar histórico...</p>}
 
       {loadError && (
         <p role="alert" className="alert alert--danger">{loadError}</p>
