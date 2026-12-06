@@ -40,7 +40,8 @@ function ContextCreatePage() {
       }
     }
 
-    loadStudents()
+    // o void diz que a promessa é ignorada de propósito: os erros já são tratados dentro da função
+    void loadStudents()
 
     // uma resposta antiga não pode apagar a de uma pesquisa mais recente
     return () => {
