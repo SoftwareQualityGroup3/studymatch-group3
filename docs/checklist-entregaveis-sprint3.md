@@ -57,6 +57,6 @@ Correspondência entre o §16 do enunciado e a evidência no repositório.
 ## Release final
 
 - [x] Build reproduzível com Maven: [`docs/readme-como-executar.md`](readme-como-executar.md) (`./mvnw clean verify`, `npm ci && npm test && npm run build`).
-- [ ] Release `v1.0.0`: tag e GitHub Release por criar.
-- [ ] Release Notes: texto da GitHub Release por escrever.
+- [x] Release `v1.0.0`: tag e GitHub Release publicadas a 6 de dezembro de 2026 ([v1.0.0](https://github.com/SoftwareQualityGroup3/studymatch-group3/releases/tag/v1.0.0)).
+- [x] Release Notes: texto publicado na GitHub Release `v1.0.0` (funcionalidade, melhorias, limitações conhecidas e instruções de execução).
 - [x] `CHANGELOG.md`: [`CHANGELOG.md`](../CHANGELOG.md).
