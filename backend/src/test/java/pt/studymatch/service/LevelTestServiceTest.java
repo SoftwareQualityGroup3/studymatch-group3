@@ -27,6 +27,7 @@ import pt.studymatch.domain.Student;
 import pt.studymatch.domain.TestAnswer;
 import pt.studymatch.domain.TestSession;
 import pt.studymatch.dto.AnswerRequest;
+import pt.studymatch.dto.CodeSubmissionRequest;
 import pt.studymatch.dto.TestSessionResponse;
 import pt.studymatch.exception.StudentNotFoundException;
 import pt.studymatch.exception.TestConflictException;
@@ -246,5 +247,130 @@ class LevelTestServiceTest {
         assertEquals(SessionStatus.FINISHED, response.status());
         assertEquals(new BigDecimal("20.00"), response.score());
         assertNull(response.currentItem());
+    }
+
+    // ---- Programação, com o executor falso (sem Docker) ----
+
+    private final FakeCodeRunner runner = new FakeCodeRunner();
+    private LevelTestService programmingService;
+
+    // 4 problemas (pesos 1, 2, 3 e 4); cada um tem 10 testes ocultos
+    private void givenProgrammingSession() {
+        ProgrammingProblems problems = mock(ProgrammingProblems.class);
+        List<ProgrammingProblem.TestCase> tests = IntStream.rangeClosed(1, 10)
+            .mapToObj(i -> new ProgrammingProblem.TestCase(String.valueOf(i), String.valueOf(i)))
+            .toList();
+        when(problems.problem(any())).thenReturn(new ProgrammingProblem("p", "solve", tests));
+
+        programmingService = new LevelTestService(studentRepository, questionRepository,
+            sessionRepository, answerRepository, clock, runner, problems);
+
+        session = new TestSession(student, Competency.PROGRAMMING, NOW);
+        items = new ArrayList<>();
+        for (int level = 1; level <= 4; level++) {
+            Question question = new Question("p" + level, Competency.PROGRAMMING, level, 1,
+                "Problema " + level, "a", "b", "c", "d", "A");
+            items.add(new TestAnswer(session, question, level));
+        }
+        items.get(0).start(NOW);
+
+        when(sessionRepository.findForUpdate(STUDENT_ID, Competency.PROGRAMMING))
+            .thenReturn(Optional.of(session));
+        when(sessionRepository.findByStudentIdAndCompetency(STUDENT_ID, Competency.PROGRAMMING))
+            .thenReturn(Optional.of(session));
+        when(answerRepository.findBySessionIdOrderByPosition(any())).thenReturn(items);
+    }
+
+    // submete código no problema da posição dada; o executor falso "passa" este número de testes
+    private void submit(int position, int passedTests) {
+        runner.setPassedTests(passedTests);
+        programmingService.submitCode(STUDENT_ID, new CodeSubmissionRequest(position, "code"));
+    }
+
+    private void dontKnow(int position) {
+        programmingService.answer(STUDENT_ID, Competency.PROGRAMMING,
+            new AnswerRequest(position, TestAnswer.DONT_KNOW));
+    }
+
+    private BigDecimal programmingScore() {
+        return programmingService.get(STUDENT_ID, Competency.PROGRAMMING).score();
+    }
+
+    @Test
+    void programmingAllTestsPassedScoresTwenty() {
+        givenProgrammingSession();
+
+        for (int position = 1; position <= 4; position++) {
+            submit(position, 10);
+        }
+
+        assertEquals(new BigDecimal("20.00"), programmingScore());
+    }
+
+    @Test
+    void programmingPartialResultsUseTheWeights() {
+        givenProgrammingSession();
+
+        // 20 × (1 × 5/10 + 2 × 0 + 3 × 0 + 4 × 10/10) / 10 = 9
+        submit(1, 5);
+        submit(2, 0);
+        submit(3, 0);
+        submit(4, 10);
+
+        assertEquals(new BigDecimal("9.00"), programmingScore());
+    }
+
+    @Test
+    void programmingOnlyTheHardestProblemSolvedScoresEight() {
+        givenProgrammingSession();
+
+        // "Não sei" nos três primeiros e o quarto (peso 4) completo: 20 × 4 / 10
+        dontKnow(1);
+        dontKnow(2);
+        dontKnow(3);
+        submit(4, 10);
+
+        assertEquals(new BigDecimal("8.00"), programmingScore());
+    }
+
+    @Test
+    void programmingProblemsNotSubmittedScoreZero() {
+        givenProgrammingSession();
+
+        for (int position = 1; position <= 4; position++) {
+            dontKnow(position);
+        }
+
+        assertEquals(new BigDecimal("0.00"), programmingScore());
+    }
+
+    @Test
+    void programmingCompilationErrorScoresZero() {
+        givenProgrammingSession();
+        runner.setCompilationError("';' expected");
+
+        for (int position = 1; position <= 4; position++) {
+            submit(position, 10);
+        }
+
+        assertEquals(new BigDecimal("0.00"), programmingScore());
+    }
+
+    // ---- sem desconto nos erros ----
+
+    @Test
+    void aWrongAnswerScoresTheSameAsDontKnow() {
+        for (String option : List.of("B", TestAnswer.DONT_KNOW)) {
+            givenSessionInProgress();
+            // os primeiros 19 itens certos; no último, errar ou dizer "Não sei"
+            for (int position = 1; position <= 19; position++) {
+                answer(position, "A");
+            }
+
+            TestSessionResponse response = answer(20, option);
+
+            // 20 × 190 / 210 = 18,095
+            assertEquals(new BigDecimal("18.10"), response.score());
+        }
     }
 }
