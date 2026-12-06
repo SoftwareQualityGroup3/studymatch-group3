@@ -1,0 +1,188 @@
+/* Design system do StudyMatch: estilos base (S3-42)
+   Só usa variáveis do tokens.css. Botões, campos e tabelas são estilizados pelo
+   próprio elemento; cartões, selos e alertas por classe. */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: var(--font-family);
+    font-size: var(--font-size-base);
+    line-height: var(--line-height);
+    color: var(--color-text);
+    background: var(--color-bg);
+}
+
+h1,
+h2,
+h3 {
+    line-height: 1.25;
+    margin: 0 0 var(--space-4);
+}
+
+h1 { font-size: var(--font-size-2xl); }
+h2 { font-size: var(--font-size-xl); }
+h3 { font-size: var(--font-size-lg); }
+
+a {
+    color: var(--color-primary);
+}
+
+a:hover {
+    color: var(--color-primary-hover);
+}
+
+/* foco sempre visível para quem usa o teclado */
+:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+}
+
+/* ---------- botões ---------- */
+button,
+.button {
+    display: inline-block;
+    padding: var(--space-2) var(--space-4);
+    font: inherit;
+    font-weight: var(--font-weight-bold);
+    color: var(--color-primary-contrast);
+    background: var(--color-primary);
+    border: 1px solid var(--color-primary);
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    cursor: pointer;
+}
+
+button:hover,
+.button:hover {
+    background: var(--color-primary-hover);
+    border-color: var(--color-primary-hover);
+    color: var(--color-primary-contrast);
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.button--secondary {
+    color: var(--color-primary);
+    background: var(--color-surface);
+}
+
+.button--secondary:hover {
+    color: var(--color-primary-hover);
+    background: var(--color-info-bg);
+}
+
+.button--danger {
+    background: var(--color-danger);
+    border-color: var(--color-danger);
+}
+
+.button--danger:hover {
+    background: var(--color-danger);
+    border-color: var(--color-danger);
+}
+
+/* ---------- campos de formulário ---------- */
+label {
+    display: block;
+    margin-bottom: var(--space-1);
+    font-weight: var(--font-weight-bold);
+}
+
+input,
+select,
+textarea {
+    width: 100%;
+    max-width: 28rem;
+    padding: var(--space-2) var(--space-3);
+    font: inherit;
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+}
+
+/* caixas de seleção e botões de opção mantêm o tamanho próprio */
+input[type='checkbox'],
+input[type='radio'] {
+    width: auto;
+    max-width: none;
+}
+
+input:disabled,
+select:disabled,
+textarea:disabled {
+    background: var(--color-bg);
+    color: var(--color-text-muted);
+}
+
+input[aria-invalid='true'],
+select[aria-invalid='true'],
+textarea[aria-invalid='true'] {
+    border-color: var(--color-danger);
+}
+
+/* ---------- tabelas ---------- */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--color-surface);
+}
+
+th,
+td {
+    padding: var(--space-2) var(--space-3);
+    text-align: left;
+    border-bottom: 1px solid var(--color-border);
+}
+
+th {
+    font-weight: var(--font-weight-bold);
+    background: var(--color-bg);
+}
+
+/* ---------- cartões ---------- */
+.card {
+    padding: var(--space-4);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+}
+
+/* ---------- selos (o texto diz sempre o que a cor diz) ---------- */
+.badge {
+    display: inline-block;
+    padding: 0 var(--space-2);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text);
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pill);
+}
+
+.badge--success { color: var(--color-success); background: var(--color-success-bg); border-color: var(--color-success); }
+.badge--warning { color: var(--color-warning); background: var(--color-warning-bg); border-color: var(--color-warning); }
+.badge--danger  { color: var(--color-danger);  background: var(--color-danger-bg);  border-color: var(--color-danger); }
+.badge--info    { color: var(--color-info);    background: var(--color-info-bg);    border-color: var(--color-info); }
+
+/* ---------- alertas ---------- */
+.alert {
+    padding: var(--space-3) var(--space-4);
+    color: var(--color-info);
+    background: var(--color-info-bg);
+    border: 1px solid var(--color-info);
+    border-radius: var(--radius-md);
+}
+
+.alert--success { color: var(--color-success); background: var(--color-success-bg); border-color: var(--color-success); }
+.alert--warning { color: var(--color-warning); background: var(--color-warning-bg); border-color: var(--color-warning); }
+.alert--danger  { color: var(--color-danger);  background: var(--color-danger-bg);  border-color: var(--color-danger); }

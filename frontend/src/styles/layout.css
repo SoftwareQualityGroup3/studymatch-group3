@@ -1,0 +1,164 @@
+/* Design system do StudyMatch: layout base (S3-42) */
+
+.app {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+/* contentor central */
+.container {
+    width: 100%;
+    max-width: var(--container-max);
+    margin: 0 auto;
+    padding: 0 var(--space-4);
+}
+
+/* cabeçalho */
+.app-header {
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+    box-shadow: var(--shadow-sm);
+}
+
+.app-header__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-5);
+    min-height: var(--header-height);
+    padding-top: var(--space-2);
+    padding-bottom: var(--space-2);
+}
+
+/* logótipo (só texto, não é ligação) */
+.app-logo {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+    font-size: var(--font-size-lg);
+    color: var(--color-primary);
+}
+
+.app-logo__mark {
+    display: inline-block;
+    padding: var(--space-1) var(--space-2);
+    font-size: var(--font-size-sm);
+    color: var(--color-primary-contrast);
+    background: var(--color-primary);
+    border-radius: var(--radius-sm);
+}
+
+/* menu */
+.app-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-4);
+}
+
+.app-nav a {
+    padding: var(--space-1) 0;
+    color: var(--color-text);
+    text-decoration: none;
+    border-bottom: 3px solid transparent;
+}
+
+.app-nav a:hover {
+    color: var(--color-primary);
+}
+
+/* página atual: sublinhado e negrito, nunca só a cor */
+.app-nav a.active {
+    font-weight: var(--font-weight-bold);
+    color: var(--color-primary);
+    border-bottom-color: var(--color-primary);
+}
+
+/* utilizador e botão de sair */
+.app-user {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    margin-left: auto;
+    font-size: var(--font-size-sm);
+}
+
+/* conteúdo e rodapé */
+.app-main {
+    flex: 1;
+    padding-top: var(--space-5);
+    padding-bottom: var(--space-6);
+}
+
+.app-footer {
+    padding: var(--space-4) 0;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+    background: var(--color-surface);
+    border-top: 1px solid var(--color-border);
+}
+
+.app-footer p {
+    margin: 0;
+}
+
+/* ---------- responsivo (S3-42) ----------
+   O CSS acima já é para telemóvel (360 px). Daqui para a frente só se acrescenta. */
+
+/* texto comprido (emails, nomes) não alarga a página */
+.app-main {
+    min-width: 0;
+    overflow-wrap: break-word;
+    /* uma tabela larga desloca-se na horizontal dentro do conteúdo, sem partir a página */
+    overflow-x: auto;
+}
+
+/* telemóvel: alvos de toque confortáveis e utilizador numa linha própria */
+@media (max-width: 639px) {
+    .app-header__inner {
+        gap: var(--space-2) var(--space-4);
+    }
+
+    .app-nav a {
+        padding: var(--space-2) 0;
+    }
+
+    .app-user {
+        width: 100%;
+        margin-left: 0;
+        justify-content: space-between;
+    }
+
+    button,
+    .button {
+        min-height: 2.75rem;
+    }
+
+    h1 {
+        font-size: var(--font-size-xl);
+    }
+
+    h2 {
+        font-size: var(--font-size-lg);
+    }
+
+    th,
+    td {
+        padding: var(--space-2);
+    }
+}
+
+/* tablet e desktop: mais espaço à volta do conteúdo */
+@media (min-width: 640px) {
+    .container {
+        padding: 0 var(--space-5);
+    }
+}
+
+@media (min-width: 960px) {
+    .app-main {
+        padding-top: var(--space-6);
+    }
+}

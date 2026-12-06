@@ -1,0 +1,65 @@
+/* Design system do StudyMatch: tokens (S3-42)
+   Todas as páginas usam estas variáveis, nunca valores soltos.
+   Os pontos de quebra não se podem guardar em variáveis CSS (não funcionam em @media):
+   - telemóvel: a partir de 360 px (base)
+   - tablet:    min-width: 640px
+   - desktop:   min-width: 960px */
+
+:root {
+    /* cores de marca */
+    --color-primary: #1d4ed8;
+    --color-primary-hover: #1e40af;
+    --color-primary-contrast: #ffffff;
+
+    /* texto e superfícies */
+    --color-text: #1f2937;
+    --color-text-muted: #4b5563;
+    --color-bg: #f3f4f6;
+    --color-surface: #ffffff;
+    --color-border: #d1d5db;
+
+    /* estados (sempre acompanhados de texto ou ícone, nunca só cor) */
+    --color-success: #166534;
+    --color-success-bg: #dcfce7;
+    --color-warning: #854d0e;
+    --color-warning-bg: #fef9c3;
+    --color-danger: #991b1b;
+    --color-danger-bg: #fee2e2;
+    --color-info: #1e40af;
+    --color-info-bg: #dbeafe;
+
+    /* foco visível para quem navega com o teclado */
+    --color-focus: #b45309;
+
+    /* tipografia */
+    --font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --font-size-sm: 0.875rem;
+    --font-size-base: 1rem;
+    --font-size-lg: 1.25rem;
+    --font-size-xl: 1.5rem;
+    --font-size-2xl: 1.875rem;
+    --font-weight-normal: 400;
+    --font-weight-bold: 600;
+    --line-height: 1.5;
+
+    /* espaçamento (escala de 4 px) */
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-5: 1.5rem;
+    --space-6: 2rem;
+    --space-7: 3rem;
+
+    /* forma */
+    --radius-sm: 4px;
+    --radius-md: 8px;
+    --radius-pill: 999px;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.08);
+    --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.12);
+
+    /* layout */
+    --container-max: 64rem;
+    --header-height: 3.5rem;
+}
