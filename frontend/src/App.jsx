@@ -1,4 +1,4 @@
-import { Link, Navigate, Route, Routes } from 'react-router-dom'
+import { Navigate, NavLink, Route, Routes } from 'react-router-dom'
 import { AuthProvider, useAuth } from './auth/AuthContext'
 import RequireRole from './auth/RequireRole'
 import { menuFor, ROLE_LABELS, ROLES } from './auth/roles'
@@ -61,39 +61,40 @@ function MyLevelTests() {
 }
 
 // o cabeçalho com o menu do papel e o botão para sair
+// o cabeçalho: logótipo, menu do papel (com a página atual marcada) e o utilizador
 function Header() {
   const { user, signOut } = useAuth()
 
   return (
-    <>
-      <h1>StudyMatch</h1>
+    <header className="app-header">
+      <div className="container app-header__inner">
+        <h1 className="app-logo">
+          <span className="app-logo__mark" aria-hidden="true">SM</span>
+          StudyMatch
+        </h1>
 
-      <nav>
-        {menuFor(user).map((item) => (
-          <span key={item.to}>
-            <Link to={item.to}>{item.label}</Link>{' '}
-          </span>
-        ))}
-        <Link to="/health">Estado do sistema</Link>
+        <nav className="app-nav" aria-label="Menu principal">
+          {menuFor(user).map((item) => (
+            <NavLink key={item.to} to={item.to}>
+              {item.label}
+            </NavLink>
+          ))}
+          <NavLink to="/health">Estado do sistema</NavLink>
+          {!user && <NavLink to="/login">Entrar</NavLink>}
+        </nav>
 
-        {user ? (
-          <>
-            {' '}
+        {user && (
+          <div className="app-user">
             <span>
               {user.username} ({ROLE_LABELS[user.role] ?? user.role})
-            </span>{' '}
-            <button type="button" onClick={signOut}>
+            </span>
+            <button type="button" className="button--secondary" onClick={signOut}>
               Terminar sessão
             </button>
-          </>
-        ) : (
-          <>
-            {' '}
-            <Link to="/login">Entrar</Link>
-          </>
+          </div>
         )}
-      </nav>
-    </>
+      </div>
+    </header>
   )
 }
 
@@ -101,10 +102,11 @@ function Header() {
 // cada rota diz que papéis a podem ver; sem a lista basta estar autenticado
 function AppContent() {
   return (
-    <main>
+    <div className="app">
       <Header />
 
-      <Routes>
+      <main className="container app-main">
+        <Routes>
         <Route path="/login" element={<LoginPage />} />
         <Route path="/" element={<RequireRole><HomeRedirect /></RequireRole>} />
         <Route path="/students" element={<RequireRole roles={LIST_ROLES}><StudentListPage /></RequireRole>} />
@@ -128,8 +130,15 @@ function AppContent() {
         <Route path="/health" element={<HealthPage />} />
         {/* geração e histórico de grupos de um contexto; o backend confirma se o docente é o dono */}
         <Route path="/grouping-contexts/:contextId/groups" element={<RequireRole roles={GENERATION_ROLES}><GroupGenerationPage /></RequireRole>} />
-      </Routes>
-    </main>
+        </Routes>
+      </main>
+
+      <footer className="app-footer">
+        <div className="container">
+          <p>StudyMatch · Grupo 3 · Qualidade de Software</p>
+        </div>
+      </footer>
+    </div>
   )
 }
 
