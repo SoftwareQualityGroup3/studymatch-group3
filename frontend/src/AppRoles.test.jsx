@@ -11,6 +11,11 @@ vi.mock('./pages/StudentDetailPage', () => ({ default: () => <p>Detalhe do estud
 vi.mock('./pages/StudentCreatePage', () => ({ default: () => <p>Criar estudante</p> }))
 vi.mock('./pages/StudentEditPage', () => ({ default: () => <p>Editar estudante</p> }))
 vi.mock('./pages/MyGroupsPage', () => ({ default: () => <p>Os meus grupos (página)</p> }))
+vi.mock('./pages/LevelTestPage', () => ({ default: () => <p>Teste de nível (página)</p> }))
+vi.mock('./pages/GroupGenerationPage', () => ({ default: () => <p>Geração de grupos</p> }))
+vi.mock('./components/LevelTestsSection', () => ({
+  default: ({ studentId }) => <p>Testes de nível do estudante {studentId}</p>,
+}))
 vi.mock('./pages/HealthPage', () => ({ default: () => <p>Estado do sistema</p> }))
 
 const STUDENT = { id: 2, username: 'ana', role: 'ESTUDANTE', studentId: 7 }
@@ -48,11 +53,11 @@ describe('rotas e menus por papel', () => {
     expect(await screen.findByRole('heading', { name: 'Entrar' })).toBeTruthy()
   })
 
-  it('o estudante só vê "O meu perfil" e a raiz leva ao seu estudante', async () => {
+  it('o estudante vê o seu menu e a raiz leva ao seu estudante', async () => {
     renderAs(STUDENT, '/')
 
     expect(await screen.findByText('Detalhe do estudante')).toBeTruthy()
-    expect(menuLinks()).toEqual(['O meu perfil', 'Os meus grupos', 'Estado do sistema'])
+    expect(menuLinks()).toEqual(['O meu perfil', 'Testes de nível', 'Os meus grupos', 'Estado do sistema'])
     expect(screen.getByText('ana (Estudante)')).toBeTruthy()
   })
 
@@ -94,6 +99,63 @@ describe('rotas e menus por papel', () => {
     renderAs(TEACHER, '/students/new')
     expect(screen.getByRole('heading', { name: 'Sem permissão' })).toBeTruthy()
 
+  })
+
+  it('o estudante abre "Testes de nível" com os testes do seu estudante', async () => {
+    renderAs(STUDENT, '/my-tests')
+
+    expect(await screen.findByText('Testes de nível do estudante 7')).toBeTruthy()
+  })
+
+  it('um estudante sem estudante associado vê um aviso em "Testes de nível"', () => {
+    renderAs({ ...STUDENT, studentId: null }, '/my-tests')
+
+    expect(screen.getByRole('alert').textContent).toContain('não está ligada a nenhum estudante')
+  })
+
+  it('o docente e os Serviços Académicos não abrem "Testes de nível"', () => {
+    renderAs(TEACHER, '/my-tests')
+    expect(screen.getByRole('heading', { name: 'Sem permissão' })).toBeTruthy()
+
+    cleanup()
+    renderAs(SERVICES, '/my-tests')
+    expect(screen.getByRole('heading', { name: 'Sem permissão' })).toBeTruthy()
+  })
+
+  it('o estudante abre os seus testes de nível', async () => {
+    renderAs(STUDENT, '/students/7/tests/JAVA')
+
+    expect(await screen.findByText('Teste de nível (página)')).toBeTruthy()
+  })
+
+  it('o docente e os Serviços Académicos não abrem os testes de nível', () => {
+    renderAs(TEACHER, '/students/7/tests/JAVA')
+    expect(screen.getByRole('heading', { name: 'Sem permissão' })).toBeTruthy()
+
+    cleanup()
+    renderAs(SERVICES, '/students/7/tests/JAVA')
+    expect(screen.getByRole('heading', { name: 'Sem permissão' })).toBeTruthy()
+  })
+
+  it('o docente e os Serviços Académicos abrem a geração de grupos de um contexto', async () => {
+    renderAs(TEACHER, '/grouping-contexts/9/groups')
+    expect(await screen.findByText('Geração de grupos')).toBeTruthy()
+
+    cleanup()
+    renderAs(SERVICES, '/grouping-contexts/9/groups')
+    expect(await screen.findByText('Geração de grupos')).toBeTruthy()
+  })
+
+  it('o estudante não abre a geração de grupos', () => {
+    renderAs(STUDENT, '/grouping-contexts/9/groups')
+
+    expect(screen.getByRole('heading', { name: 'Sem permissão' })).toBeTruthy()
+  })
+
+  it('sem sessão a geração de grupos manda para o login', async () => {
+    renderAs(null, '/grouping-contexts/9/groups')
+
+    expect(await screen.findByRole('heading', { name: 'Entrar' })).toBeTruthy()
   })
 
   it('os Serviços Académicos veem estudantes e novo utilizador, e gerem estudantes', async () => {

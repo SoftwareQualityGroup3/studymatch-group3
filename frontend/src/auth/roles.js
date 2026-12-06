@@ -18,9 +18,13 @@ export function menuFor(user) {
     case ROLES.STUDENT: {
       // "Os meus grupos" não precisa de estudante associado: sem ele o backend devolve uma lista vazia
       const items = [{ to: '/my-groups', label: 'Os meus grupos' }]
-      // o perfil só aparece se a conta estiver ligada a um estudante (e é sempre o dele)
+      // o perfil e os testes de nível só aparecem se a conta estiver ligada a um estudante (e são sempre os dele)
       return user.studentId
-        ? [{ to: `/students/${user.studentId}`, label: 'O meu perfil' }, ...items]
+        ? [
+            { to: `/students/${user.studentId}`, label: 'O meu perfil' },
+            { to: '/my-tests', label: 'Testes de nível' },
+            ...items,
+          ]
         : items
     }
     case ROLES.TEACHER:
