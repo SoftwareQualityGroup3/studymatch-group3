@@ -44,6 +44,20 @@ npx newman run postman/StudyMatch.postman_collection.json \
 
 A password não fica no repositório; é passada no comando a partir do `ADMIN_PASSWORD` do `.env`.
 
+#### Fluxo completo e geração de grupos (S3-30)
+
+As pastas 4 e 5 da coleção testam o fluxo inteiro até aos grupos: criam 9 estudantes, lançam notas, leem os perfis, criam um contexto (docente), geram os grupos e comparam o `GET` com a geração. Verificam que cada estudante aparece uma só vez, que os grupos têm 4 ou 5 estudantes e que 7 estudantes dão 422 com a mensagem do erro. Precisam de um utilizador docente, por isso correm com o perfil `demo` (README, passo 8) e os utilizadores demo. Para correr a coleção completa (PowerShell):
+
+```powershell
+npx --yes newman run postman\StudyMatch.postman_collection.json `
+  --env-var baseUrl=http://localhost:8080 `
+  --env-var saUsername=demo.sa --env-var saPassword=StudyMatchDemo1 `
+  --env-var docenteUsername=demo.docente2 --env-var docentePassword=StudyMatchDemo1 `
+  --env-var estudanteUsername=demo001 --env-var estudantePassword=StudyMatchDemo1
+```
+
+Cada corrida usa números e nomes novos (levam a hora da corrida), por isso a coleção pode correr várias vezes seguidas sem falhar. A API não tem pedidos de apagar; para limpar os dados de teste da base demo, correr `postman/cleanup-s3-30.sql` (instruções no próprio ficheiro). Só apaga dados com os prefixos da coleção e não toca nos estudantes e utilizadores demo.
+
 ## Inventário revisto nesta etapa
 
 | Ficheiro | Cobertura revista |

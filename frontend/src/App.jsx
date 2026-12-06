@@ -11,6 +11,7 @@ import StudentCreatePage from './pages/StudentCreatePage'
 import StudentDetailPage from './pages/StudentDetailPage'
 import StudentEditPage from './pages/StudentEditPage'
 import StudentListPage from './pages/StudentListPage'
+import GroupGenerationPage from './pages/GroupGenerationPage'
 
 // quem lista estudantes e quem os gere
 const LIST_ROLES = [ROLES.TEACHER, ROLES.ACADEMIC_SERVICES]
@@ -97,6 +98,10 @@ function AppContent() {
         <Route path="/users/new" element={<RequireRole roles={MANAGE_ROLES}><CreateUserPage /></RequireRole>} />
         {/* o estado do sistema é público, como no backend */}
         <Route path="/health" element={<HealthPage />} />
+        <Route
+          path="/grouping-contexts/:contextId/groups"
+          element={<GroupGenerationPage />}
+        />
       </Routes>
     </main>
   )

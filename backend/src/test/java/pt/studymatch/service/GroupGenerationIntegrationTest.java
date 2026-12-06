@@ -1,6 +1,7 @@
 package pt.studymatch.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -13,14 +14,17 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.transaction.annotation.Transactional;
 
 import pt.studymatch.domain.AppUser;
+import pt.studymatch.domain.Competency;
 import pt.studymatch.domain.GroupingContext;
 import pt.studymatch.domain.Role;
 import pt.studymatch.domain.Student;
 import pt.studymatch.dto.GenerationResponse;
+import pt.studymatch.dto.GroupResponse;
 import pt.studymatch.dto.MyGroupResponse;
 import pt.studymatch.repository.AppUserRepository;
 import pt.studymatch.repository.GroupingContextRepository;
 import pt.studymatch.repository.StudentRepository;
+import pt.studymatch.service.matching.TrocaJustaGroupMatcher;
 
 // precisa de MySQL (DB_NAME=studymatch_test); no fim a transação é anulada
 @SpringBootTest
@@ -58,7 +62,14 @@ class GroupGenerationIntegrationTest {
         entityManager.flush();
         entityManager.clear();
 
-        assertEquals(first, service.findById(first.id()));
+        GenerationResponse loaded = service.findById(first.id());
+        assertEquals(first, loaded);
+        assertEquals(TrocaJustaGroupMatcher.STRATEGY_NAME, loaded.strategy());
+        for (GroupResponse group : loaded.groups()) {
+            // a explicação é guardada com a geração e volta completa (S3-17)
+            assertFalse(group.explanation().reasons().isEmpty());
+            assertEquals(Competency.values().length, group.explanation().resilience().size());
+        }
 
         GenerationResponse second = service.generate(contextId);
         entityManager.flush();

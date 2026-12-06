@@ -14,3 +14,6 @@ frontend/dist/
 .vscode/
 # Relatórios HTML do ZAP (gerados; o .md e o .json ficam no repositório)
 docs/security/zap/out/*.html
+# JMeter: o dashboard HTML é gerado (fica no .zip) e o log não interessa
+performance/results/report-*/
+jmeter.log

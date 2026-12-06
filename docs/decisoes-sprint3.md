@@ -27,8 +27,8 @@ e utilizador inicial) fica em `UserControllerTest`, `UserServiceTest` e
 
 - Cada geração é imutável: gerar de novo cria outra e mantém o histórico.
 - Cada grupo guarda em JSON os membros, os perfis e a explicação no momento da geração.
-- O algoritmo está atrás da interface `GroupMatcher`. A `SequentialGroupMatcher` é provisória
-  (divide por ordem de id, score 0) até à S3-15.
+- O algoritmo está atrás da interface `GroupMatcher`. A implementação em uso é a `TrocaJustaGroupMatcher`
+  (S3-15), que calcula os tamanhos com o `GroupSizePlanner` (S3-13) e forma os grupos com o `GroupOptimizer`.
 - Um recurso inexistente responde 404; um recurso de outro docente responde 403.
 - Em `GET /api/me/groups`, uma competência está coberta se pelo menos um membro tiver
   nível >= 12 e confiança >= 0,4. Não são devolvidos scores nem níveis individuais.
@@ -46,4 +46,6 @@ O matching está dividido em duas classes puras, sem BD nem Spring:
 
 `ScoreTerms` passa a guardar também o Equilíbrio, para o J ser reconstruível a partir dos termos guardados.
 
-A explicação detalhada de cada grupo (quem ajuda quem, resiliência por competência) fica para a S3-17: o otimizador só preenche os estudantes acolhidos.
+A explicação de cada grupo (mapa de ajuda, resiliência por competência, razões em texto e estudantes acolhidos) é calculada pelo `GroupExplainer` (S3-17), que o otimizador chama no fim, uma vez por grupo, e fica guardada no JSON da geração.
+
+A `TrocaJustaGroupMatcher` liga o `GroupSizePlanner` ao `GroupOptimizer` e substitui a `SequentialGroupMatcher`, que foi removida.

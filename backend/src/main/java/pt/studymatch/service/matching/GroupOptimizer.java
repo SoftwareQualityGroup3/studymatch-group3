@@ -19,6 +19,7 @@ public final class GroupOptimizer {
     private static final int MAX_PASSES = 1000;
 
     private final GroupEvaluator evaluator;
+    private final GroupExplainer explainer;
     private final int welcomedLimit;
     private final List<MatchingStudent> students;
     private final List<Integer> sizes;
@@ -27,6 +28,7 @@ public final class GroupOptimizer {
         this.students = students.stream().sorted(Comparator.comparing(MatchingStudent::id)).toList();
         this.sizes = sizes.stream().sorted(Comparator.reverseOrder()).toList();
         this.evaluator = new GroupEvaluator(GroupEvaluator.globalMean(this.students), previousGroups);
+        this.explainer = new GroupExplainer(previousGroups);
 
         long withoutEvidence = this.students.stream().filter(GroupOptimizer::hasNoEvidence).count();
         this.welcomedLimit = (int) Math.ceil((double) withoutEvidence / this.sizes.size());
@@ -106,48 +108,70 @@ public final class GroupOptimizer {
         }
     }
 
-    /** Procura a troca que mais aumenta J; devolve false se nenhuma melhorar. */
+    /** Aplica a troca que mais aumenta J; devolve false se nenhuma melhorar. */
     private boolean applyBestSwap(List<List<MatchingStudent>> groups) {
+        Swap best = findBestSwap(groups);
+        if (best == null) {
+            return false;
+        }
+        apply(groups, best);
+        return true;
+    }
+
+    /** Percorre os pares de grupos por ordem e guarda a melhor troca; null se nenhuma melhorar. */
+    private Swap findBestSwap(List<List<MatchingStudent>> groups) {
+        Swap best = null;
         double bestGain = MIN_GAIN;
-        int bestA = -1;
-        int bestB = -1;
-        int bestX = -1;
-        int bestY = -1;
 
         for (int a = 0; a < groups.size(); a++) {
             for (int b = a + 1; b < groups.size(); b++) {
-                double before = evaluator.evaluate(groups.get(a)).j() + evaluator.evaluate(groups.get(b)).j();
-
-                for (int x = 0; x < groups.get(a).size(); x++) {
-                    for (int y = 0; y < groups.get(b).size(); y++) {
-                        List<MatchingStudent> newA = swapped(groups.get(a), x, groups.get(b).get(y));
-                        List<MatchingStudent> newB = swapped(groups.get(b), y, groups.get(a).get(x));
-
-                        if (welcomed(newA) > welcomedLimit || welcomed(newB) > welcomedLimit) {
-                            continue;
-                        }
-
-                        double gain = evaluator.evaluate(newA).j() + evaluator.evaluate(newB).j() - before;
-                        if (gain > bestGain) {
-                            bestGain = gain;
-                            bestA = a;
-                            bestB = b;
-                            bestX = x;
-                            bestY = y;
-                        }
-                    }
+                Swap candidate = bestSwapBetween(groups.get(a), a, groups.get(b), b, bestGain);
+                if (candidate != null) {
+                    best = candidate;
+                    bestGain = candidate.gain();
                 }
             }
         }
+        return best;
+    }
 
-        if (bestA < 0) {
-            return false;
+    /** Melhor troca entre dois grupos com ganho superior a minGain; null se não houver. */
+    private Swap bestSwapBetween(List<MatchingStudent> groupA, int a,
+                                 List<MatchingStudent> groupB, int b,
+                                 double minGain) {
+        double before = evaluator.evaluate(groupA).j() + evaluator.evaluate(groupB).j();
+        Swap best = null;
+        double bestGain = minGain;
+
+        for (int x = 0; x < groupA.size(); x++) {
+            for (int y = 0; y < groupB.size(); y++) {
+                List<MatchingStudent> newA = swapped(groupA, x, groupB.get(y));
+                List<MatchingStudent> newB = swapped(groupB, y, groupA.get(x));
+
+                if (exceedsWelcomedLimit(newA, newB)) {
+                    continue;
+                }
+
+                double gain = evaluator.evaluate(newA).j() + evaluator.evaluate(newB).j() - before;
+                if (gain > bestGain) {
+                    bestGain = gain;
+                    best = new Swap(a, x, b, y, gain);
+                }
+            }
         }
+        return best;
+    }
 
-        MatchingStudent fromA = groups.get(bestA).get(bestX);
-        groups.get(bestA).set(bestX, groups.get(bestB).get(bestY));
-        groups.get(bestB).set(bestY, fromA);
-        return true;
+    private boolean exceedsWelcomedLimit(List<MatchingStudent> newA, List<MatchingStudent> newB) {
+        return welcomed(newA) > welcomedLimit || welcomed(newB) > welcomedLimit;
+    }
+
+    private static void apply(List<List<MatchingStudent>> groups, Swap swap) {
+        List<MatchingStudent> groupA = groups.get(swap.groupA());
+        List<MatchingStudent> groupB = groups.get(swap.groupB());
+        MatchingStudent fromA = groupA.get(swap.indexA());
+        groupA.set(swap.indexA(), groupB.get(swap.indexB()));
+        groupB.set(swap.indexB(), fromA);
     }
 
     private static List<MatchingStudent> swapped(List<MatchingStudent> group, int index, MatchingStudent replacement) {
@@ -169,17 +193,11 @@ public final class GroupOptimizer {
     private MatchedGroup toMatchedGroup(List<MatchingStudent> group) {
         GroupEvaluation evaluation = evaluator.evaluate(group);
 
-        List<Long> welcomedIds = group.stream()
-            .filter(GroupOptimizer::hasNoEvidence)
-            .map(MatchingStudent::id)
-            .toList();
-
         return new MatchedGroup(
             group.stream().map(MatchingStudent::id).toList(),
             evaluation.score(),
             evaluation.terms(),
-            // o conteúdo completo da explicação é a S3-17
-            new GroupExplanation(List.of(), List.of(), List.of(), welcomedIds));
+            explainer.explain(group));
     }
 
     private static boolean hasNoEvidence(MatchingStudent student) {
@@ -188,5 +206,9 @@ public final class GroupOptimizer {
 
     private static long welcomed(List<MatchingStudent> group) {
         return group.stream().filter(GroupOptimizer::hasNoEvidence).count();
+    }
+
+    /** Troca do estudante indexA do grupo groupA com o estudante indexB do grupo groupB. */
+    private record Swap(int groupA, int indexA, int groupB, int indexB, double gain) {
     }
 }

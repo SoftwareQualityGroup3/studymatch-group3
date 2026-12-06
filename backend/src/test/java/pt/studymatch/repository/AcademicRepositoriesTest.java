@@ -9,6 +9,7 @@ import java.util.Map;
 
 import jakarta.persistence.EntityManager;
 
+import org.hibernate.SessionFactory;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
@@ -21,7 +22,10 @@ import pt.studymatch.domain.Competency;
 import pt.studymatch.domain.CourseUnit;
 import pt.studymatch.domain.Student;
 
-@DataJpaTest(properties = "spring.jpa.hibernate.ddl-auto=validate")
+@DataJpaTest(properties = {
+    "spring.jpa.hibernate.ddl-auto=validate",
+    "spring.jpa.properties.hibernate.generate_statistics=true"
+})
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 class AcademicRepositoriesTest {
 
@@ -66,6 +70,34 @@ class AcademicRepositoriesTest {
             1.0,
             loaded.weightFor(Competency.PROGRAMMING),
             0.0001);
+    }
+
+    @Test
+    void loadsAcademicRecordsWithASingleQuery() {
+        Student student = studentRepository.saveAndFlush(student("TEST-REPO-N1"));
+        for (int i = 1; i <= 5; i++) {
+            CourseUnit courseUnit = courseUnitRepository.saveAndFlush(
+                courseUnit("TEST-UC-N1-" + i));
+            academicRecordRepository.saveAndFlush(
+                record(student, courseUnit, 10 + i));
+        }
+        entityManager.clear();
+
+        var statistics = entityManager.getEntityManagerFactory()
+            .unwrap(SessionFactory.class)
+            .getStatistics();
+        statistics.clear();
+
+        var records = academicRecordRepository
+            .findByStudent_Id(student.getId());
+        // acede a tudo o que o cálculo do perfil usa
+        records.forEach(r -> {
+            r.getStudent().getId();
+            r.getCourseUnit().weightFor(Competency.PROGRAMMING);
+        });
+
+        assertEquals(5, records.size());
+        assertEquals(1, statistics.getPrepareStatementCount());
     }
 
     @Test
