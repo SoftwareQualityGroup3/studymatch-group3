@@ -1,6 +1,6 @@
 # Métricas de qualidade — primeira medição
 
-Primeira medição do backend, feita no âmbito da Issue #142 (S3-33). Deve ser repetida depois do congelamento de funcionalidades, com os mesmos comandos, para permitir a comparação.
+Primeira medição do backend, feita no âmbito da Issue #142 (S3-33). Foi repetida depois do congelamento de funcionalidades, com os mesmos comandos: ver a [medição final](medicao-final.md) (6 de dezembro de 2026).
 
 - **Data:** 1 de dezembro de 2026
 - **Código medido:** `main` no commit `4133b7f` (merge da PR #162), apenas com a configuração das ferramentas adicionada
