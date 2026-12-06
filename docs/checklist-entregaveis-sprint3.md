@@ -30,10 +30,10 @@ Correspondência entre o §16 do enunciado e a evidência no repositório.
 
 ## Métricas de qualidade
 
-- [ ] Relatório JaCoCo: [`docs/quality/jacoco.png`](quality/jacoco.png). *Repetir a medição com o código final.*
-- [ ] Análise SonarQube: capturas em [`docs/quality/`](quality/README.md). *Repetir a medição com o código final.*
-- [ ] Cobertura de linhas e de ramos, complexidade ciclomática, linhas duplicadas e problemas de manutenibilidade: [`docs/quality/quality-summary.md`](quality/quality-summary.md). *Valores de 3 de dezembro; atualizar.*
-- [x] Métrica adicional escolhida pela equipa: pontuação de mutação (PIT), em [`docs/quality/quality-summary.md`](quality/quality-summary.md).
+- [x] Relatório JaCoCo: [`docs/quality/final-jacoco.png`](quality/final-jacoco.png), medição final de 6 de dezembro.
+- [x] Análise SonarQube: capturas em [`docs/quality/medicao-final.md`](quality/medicao-final.md), medição final de 6 de dezembro.
+- [x] Cobertura de linhas e de ramos, complexidade ciclomática, linhas duplicadas e problemas de manutenibilidade: [`docs/quality/medicao-final.md`](quality/medicao-final.md), com a interpretação em [`docs/quality/quality-summary.md`](quality/quality-summary.md).
+- [x] Métrica adicional escolhida pela equipa: pontuação de mutação (PIT), em [`docs/quality/quality-summary.md`](quality/quality-summary.md) e, com o código final, em [`docs/quality/medicao-final.md`](quality/medicao-final.md).
 
 ## Melhoria da qualidade
 

@@ -6,6 +6,7 @@ Interpretação das métricas da S3-33 (#142), feita no âmbito da Issue #143 (S
 - **Código medido:** `main` no commit `8c75929` (merge da PR #174), com 240 testes (0 falhas, 0 erros)
 - **Âmbito:** só o backend
 - **Ferramentas:** JaCoCo e PIT executados de novo nesta data; SonarQube com os valores da [primeira medição](README.md) (1 de dezembro), que não foi repetida
+- **Atualização:** os valores deste documento são de 3 de dezembro. A medição final, com o código do Sprint 3 e o SonarQube repetido, está em [`medicao-final.md`](medicao-final.md)
 
 A medição da S3-33 foi feita antes de entrar o código de geração de grupos (PR #172) e o carregador de dados de demonstração (PR #174). Por isso, o JaCoCo e o PIT foram executados de novo, com os mesmos comandos do [README](README.md). Ao PIT foram acrescentadas as opções `-DoutputFormats=CSV,HTML -DtimestampedReports=false`, para obter a lista de mutantes.
 

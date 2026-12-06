@@ -17,13 +17,14 @@ Primeira versão completa do StudyMatch: identidade e trajetória académica dos
 - **Dataset de demonstração** (S3-20): perfil Spring `demo` com dados fictícios para a demonstração, o Postman, o JMeter e o ZAP.
 - **Build reproduzível e instruções de execução** (S3-39): README do Sprint 3 e guia de execução atualizados (pré-requisitos, `.env` com o utilizador inicial, Docker para o executor, perfil `demo` e cenários de demonstração, [`docs/readme-como-executar.md`](docs/readme-como-executar.md)).
 - **Design system e redesenho de todas as páginas** (S3-42 e S3-43): estilos e componentes comuns, gráfico de radar em SVG para as quatro competências, no perfil e nos cartões de grupo ([`docs/design-system.md`](docs/design-system.md)).
+- **Preparação da demonstração final** (S3-41): Definition of Done do Sprint 3, guião da demonstração com os 11 pontos, checklist dos entregáveis e evidência de participação por membro ([`docs/guiao-demo.md`](docs/guiao-demo.md), [`docs/checklist-entregaveis-sprint3.md`](docs/checklist-entregaveis-sprint3.md), [`docs/evidencias-participacao.md`](docs/evidencias-participacao.md)).
 - **Acessibilidade** (S3-44): título por página, link para saltar o menu, anúncio da mudança de página, avisos de carregamento e do tempo do teste para leitores de ecrã. Lighthouse 100 e axe sem violações em todas as páginas ([`docs/quality/accessibility.md`](docs/quality/accessibility.md)).
 
 #### Testes e qualidade
 - Testes automáticos novos de estudante, perfil, cold start, contexto de agrupamento, matching, persistência, explicação, papéis e permissões (S3-21 a S3-27), mais a regressão dos Sprints anteriores com o registo das alterações aos testes (S3-28, [`docs/testing/regression-log.md`](docs/testing/regression-log.md)). Estratégia em [`docs/testing/test-strategy.md`](docs/testing/test-strategy.md).
 - Coleção Postman com cinco testes: sucesso, dados inválidos, persistência, workflow completo e geração de grupos (S3-29 e S3-30).
 - Desempenho com JMeter: baseline e teste de carga, que fez 5000 pedidos sem nenhum erro (S3-31 e S3-32, [`docs/performance/jmeter-report.md`](docs/performance/jmeter-report.md)).
-- Cobertura, SonarQube e mutação (JaCoCo, SonarQube e PIT) com resumo de qualidade e métrica adicional (S3-33 e S3-34, [`docs/quality/`](docs/quality/README.md)).
+- Cobertura, SonarQube e mutação (JaCoCo, SonarQube e PIT) com resumo de qualidade e métrica adicional (S3-33 e S3-34, [`docs/quality/`](docs/quality/README.md)), e medição final com o código do Sprint 3: cobertura de linhas 83,3%, de ramos 80,6%, pontuação de mutação 81,1% e quality gate aprovado ([`docs/quality/medicao-final.md`](docs/quality/medicao-final.md)).
 - **Melhoria 1** (S3-35): o `GroupOptimizer.applyBestSwap` passou de complexidade cognitiva 22 para 1, sem alterar o comportamento ([`docs/quality/improvement-1.md`](docs/quality/improvement-1.md)).
 - **Melhoria 2** (S3-36): o carregamento dos registos académicos passou de 13 para 6 consultas à base de dados, ao evitar o problema N+1 ([`docs/quality/improvement-2.md`](docs/quality/improvement-2.md)).
 
